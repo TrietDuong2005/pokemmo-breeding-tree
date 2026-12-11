@@ -1,0 +1,11 @@
+Đặt ảnh item vào thư mục này với đúng tên sau:
+
+hp.png    = Power Weight (truyền HP)
+atk.png   = Power Bracer (truyền Atk)
+def.png   = Power Belt (truyền Def)
+spa.png   = Power Lens (truyền SpA)
+spd.png   = Power Band (truyền SpD)
+spe.png   = Power Anklet (truyền Spe)
+ever.png  = Everstone
+
+Dùng được .png, .gif hoặc .webp. File này có thể xoá.

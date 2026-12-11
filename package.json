@@ -1,0 +1,78 @@
+{
+  "name": "pokemmo-breeding-tree",
+  "productName": "Cay lai tao PokeMMO",
+  "version": "1.0.0",
+  "description": "Công cụ lên kế hoạch lai tạo IV và nature cho PokeMMO",
+  "main": "electron/main.js",
+  "author": "Triet",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "dist:all": "electron-builder --win --mac --linux"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.triet.pokemmobreedingtree",
+    "productName": "Cay lai tao PokeMMO",
+    "copyright": "Công cụ do người chơi làm, không liên quan đến PokeMMO",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "index.html",
+      "images/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "!images/**/DOC-TOI.txt"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "Cay-lai-tao-PokeMMO-${version}-${target}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Cây lai tạo PokeMMO",
+      "artifactName": "Cay-lai-tao-PokeMMO-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Cay-lai-tao-PokeMMO-Portable-${version}.${ext}"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "category": "Game"
+    },
+    "publish": {
+      "provider": "github",
+      "releaseType": "release"
+    }
+  }
+}

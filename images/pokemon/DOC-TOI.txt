@@ -1,0 +1,11 @@
+Đặt ảnh Pokémon vào thư mục này, tên theo số Pokédex có 3 chữ số:
+
+001.png = Bulbasaur
+025.png = Pikachu
+147.png = Dratini
+...
+649.png = Genesect
+
+Dùng được .png, .gif hoặc .webp.
+Nếu ảnh của bạn đặt tên kiểu khác, chạy: python tools/doi-ten-anh.py "thư mục ảnh của bạn"
+File này có thể xoá.

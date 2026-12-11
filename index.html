@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cây lai tạo PokeMMO</title>
+<meta name="claude:search" content="Công cụ vẽ cây lai tạo (breeding tree) IV và nature cho game PokeMMO. Người dùng chọn các chỉ số cần 31, nature, loài Pokémon cho từng con và giá item; app vẽ cây ngang dạng thẻ với dải IV 6 ô, nhóm trứng, giới tính, kiểm tra cặp lai hợp lệ, đếm Power item, Everstone và tổng chi phí. Giống breeding calculator, IV planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gọn, như sổ ghi của người nuôi ở nhà trẻ Pokémon; công cụ đang dùng dở
+   IDEA: bảng phả hệ breeding: thẻ từng con, đi từ con gốc (trái) tới con cuối (phải)
+   PICTURE: chính cái cây, to, chiếm phần lớn màn hình đầu
+   COLOUR and TYPE: dải đỏ Pokéball, nền trắng/đen than, 6 màu chỉ số làm điểm nhấn; Rubik
+   LAYOUT: cột cài đặt bên trái, cây + tóm tắt + chi tiết bên phải; dưới 900px xếp chồng */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131316);--panel:light-dark(#f6f6f4,#1d1d22);--card:light-dark(#ffffff,#202026);--line:light-dark(#d9d8d3,#3a3a43);--ink:light-dark(#1b1b1f,#ecebe8);--mute:light-dark(#66656d,#9d9ca6);--red:#d9262c;--nat:light-dark(#2b2d42,#cfd2e0);--natInk:light-dark(#fff,#16161b);--empty:light-dark(#c9c8c2,#4a4a52);--male:#3a7bd5;--fem:#e0559a;--ok:#23a566;--lit:light-dark(#e3f8ea,#163a26);--ha:light-dark(#1478c8,#5cb8f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--male);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--red);color:#fff;padding:18px max(4vw,16px) 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.top h1{font-size:clamp(24px,3vw,32px);font-weight:700}
+.top p{margin:0;opacity:.9;font-size:15px}
+</style>
+<style>
+.tabs{display:flex;gap:4px;padding:0 max(4vw,16px);background:var(--red);border-top:1px solid rgba(255,255,255,.18)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:#fff;opacity:.78;padding:0 14px;min-height:44px;font-weight:500;font-size:15px}
+.tabs button[aria-selected=true]{opacity:1;border-color:#fff}
+[hidden]{display:none!important}
+</style>
+<header class="top"><h1>Cây lai tạo PokeMMO</h1><p>Chọn chỉ số 31, nature và loài cho từng con, app vẽ cây, kiểm tra cặp lai và tính chi phí.</p></header>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="pTree" aria-selected="true">Cây lai</button><button role="tab" data-tab="pImg" aria-selected="false">Quản lý ảnh</button><button role="tab" data-tab="pInv" aria-selected="false">Kho &amp; tối ưu</button><button role="tab" data-tab="pHist" aria-selected="false">Lịch sử lai</button></nav>
+<style>
+.acl{position:fixed;z-index:20;max-width:92vw;overflow-x:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:4px;max-height:330px;overflow:auto}
+.acl button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 10px;min-height:40px}
+.acl button.on,.acl button:hover{background:var(--panel)}
+.acl b{font-weight:500;font-size:15px;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acl .tys{margin-left:auto;display:flex;gap:4px;flex:none}.acl .ty{flex:none}
+.acl img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated}
+</style>
+<div class="acl" id="acl" role="listbox" hidden></div>
+
+<style>
+.wrap{display:grid;grid-template-columns:320px minmax(0,1fr);min-height:calc(100vh - 70px)}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:18px 18px 28px;display:flex;flex-direction:column;gap:20px}
+.side h2{font-size:13px;font-weight:500;color:var(--mute);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--c);background:transparent;border-radius:999px;padding:0 12px;min-height:40px;font-weight:500;font-size:15px}
+.chip[aria-pressed=true]{background:var(--c);color:var(--t,#fff)}
+.order{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ord{display:flex;align-items:center;border-radius:999px;background:var(--c);color:var(--t,#fff);font-weight:500;font-size:14px;overflow:hidden}
+.ord span{padding:0 6px}
+.ord button{background:none;border:0;color:inherit;width:30px;height:36px;font-size:13px}
+.ord button:disabled{opacity:.35;cursor:default}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.row{display:flex;gap:10px;align-items:center}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}
+.sw input{width:20px;height:20px;accent-color:var(--red)}
+input[type=text],input[type=number],select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-size:16px}
+.prices{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px 10px;align-items:center;font-size:14px}
+.prices input{text-align:right;min-height:40px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-weight:500}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.warn{border-color:var(--red);color:var(--red)}
+.eg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:13px}
+.eg span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--bg)}
+</style>
+<div class="wrap" id="pTree">
+<aside class="side" id="side">
+  <section>
+    <h2>Pokémon mục tiêu</h2>
+    <input type="text" id="mon" data-ac placeholder="Ví dụ: Gible" aria-label="Loài Pokémon mục tiêu" autocomplete="off">
+    <div class="eg" id="monInfo"></div>
+    <p class="hint">Loài này được điền sẵn cho dòng ♀ (dòng giữ loài). Các con ♂ bạn chọn loài trong thẻ của từng con gốc.</p>
+  </section>
+  <section>
+    <h2>Chỉ số cần 31</h2>
+    <div class="chips" id="statChips"></div>
+    <div class="order" id="order"></div>
+    <p class="hint" id="orderHint"></p>
+  </section>
+  <section>
+    <h2>Kho Pokémon</h2>
+    <p class="hint" id="invSum" style="margin:0 0 10px"></p>
+    <div class="row" style="flex-wrap:wrap"><button class="btn pri" id="optBtn">Tạo cây tối ưu từ kho</button><button class="btn" id="goInv">Mở kho</button></div>
+    <div id="optRes" style="margin-top:10px"></div>
+  </section>
+  <section class="plannote" id="planNote" hidden><b>Đang dùng cây tối ưu theo kho</b><span id="planTxt" style="color:var(--mute)"></span><button class="btn" id="planOff">Về cây chuẩn</button></section>
+  <section>
+    <h2>Hidden Ability</h2>
+    <label class="hachk"><input type="checkbox" id="haNeed"> <span id="haGemSide"></span> Con cuối cần HA</label>
+    <p class="hint" id="haHint">Bấm viên kim cương trên thẻ con gốc để chọn con mang HA.</p>
+  </section>
+  <section>
+    <h2>Nature</h2>
+    <label class="sw"><input type="checkbox" id="natOn"> Ép nature bằng Everstone</label>
+    <select id="nature" aria-label="Chọn nature"></select>
+  </section>
+  <section>
+    <h2>Giá (PokéYen)</h2>
+    <div class="prices" id="prices"></div>
+    <span hidden></span>
+    <label class="sw" style="font-size:14px"><input type="checkbox" id="gRoot"> Tính cả chọn giới tính cho con cuối</label>
+    <p class="hint">Giá item và con gốc là số mẫu, sửa theo GTL. Chọn giới tính: tỉ lệ 1:1 là 5.000, 3:1 là 10.000.</p>
+  </section>
+  <section class="row" style="flex-wrap:wrap">
+    <button class="btn pri" id="histBtn">Lưu vào lịch sử</button>
+    <button class="btn" id="copyBtn">Sao chép danh sách mua</button>
+    <button class="btn warn" id="resetBtn">Xoá tiến độ</button>
+  </section>
+</aside>
+
+<style>
+.main{display:flex;flex-direction:column;min-width:0}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-bottom:1px solid var(--line)}
+.sum div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:-1px}
+.sum b{display:block;font-size:24px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum small{font-size:13px;color:var(--mute)}
+.sum .big b{color:var(--red);font-size:clamp(24px,2.6vw,32px)}
+.sum .big{grid-column:span 2}
+.sum .act b{color:#a0731a}
+.sum .bad b{color:var(--red)}
+.need{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+.need .lab{color:var(--mute);margin-right:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;background:var(--c);color:var(--t,#fff);font-weight:500;white-space:nowrap;font-size:14px}
+.pill.o{background:transparent;color:var(--ink);border:2px solid var(--c)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar .prog{flex:1 1 160px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar .prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.bar .z{display:flex;gap:4px}
+.bar .z button{width:44px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.bar .z button.w{width:auto;padding:0 12px;font-weight:500}
+.treebox{position:relative;min-height:420px;max-height:78vh;overflow:auto;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
+.treebox svg{display:block;margin:0 auto}
+.nd{cursor:pointer}
+.nd:focus{outline:none}
+.hab{cursor:pointer}.hab:hover circle,.hab:hover rect{stroke:var(--ha)}
+.info:hover circle:nth-child(2){stroke:var(--ink)}
+.nd:focus-visible .cd{stroke:var(--male);stroke-width:3}
+.lnk{fill:none;stroke:var(--mute);stroke-width:2}
+.lnk.d{stroke:var(--ok)}
+.tg{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;min-height:40px;cursor:pointer;white-space:nowrap}
+.tg input{appearance:none;width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .2s}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg input:checked{background:var(--ok)}.tg input:checked::after{transform:translateX(18px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
+.toast.on{opacity:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 18px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+<main class="main">
+  <div class="robar" id="roBar" hidden><span>Đang xem lịch sử: <b id="roName"></b> <span id="roDate"></span></span><button class="btn" id="roUse">Lai lại cây này</button><button class="btn pri" id="roExit">Quay lại cây đang làm</button></div>
+  <div class="sum" id="sum"></div>
+  <div class="need" id="need"></div>
+  <div class="bar">
+    <button class="sbtn" id="sideBtn" aria-controls="side" aria-expanded="true"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 3v14" stroke="currentColor" stroke-width="1.8"/></svg><span id="sideTxt">Ẩn menu</span></button>
+    <span id="progTxt" style="font-size:14px;white-space:nowrap"></span>
+    <div class="prog"><i id="progBar"></i></div>
+    <label class="tg"><input type="checkbox" id="hideOn"> Ẩn bước đã qua</label>
+    <div class="z"><button id="zOut" aria-label="Thu nhỏ">−</button><button id="zIn" aria-label="Phóng to">+</button><button class="w" id="zFit">Vừa khung</button></div>
+  </div>
+  <div class="treebox" id="box"><svg id="tree" role="img" aria-label="Cây lai tạo"></svg></div>
+  <div class="legend">
+    <span>Đi từ trái (con gốc) sang phải (con cuối).</span>
+    <span>Ô IV tô màu = 31, ô trống = ngẫu nhiên.</span>
+    <span>Nhãn cạnh thẻ = item con đó cầm khi đem lai.</span>
+    <span>Dấu ! đỏ = cặp lai có vấn đề.</span>
+    <span>Bấm vào thẻ khi đã có / đã lai xong con đó: thẻ sáng lên. Bấm lại để bỏ.</span>
+    <span>Nút ⓘ góc thẻ mở cửa sổ chi tiết: chọn loài, HA, chiêu trứng, ghi chú.</span>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+<style>
+.det{border-top:1px solid var(--line);padding:18px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px 28px}
+.det h3{font-size:22px;font-weight:700;margin-bottom:8px;padding-right:48px}
+.det dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 12px;margin:0;font-size:15px}
+.det dt{color:var(--mute)}
+.det dd{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.det .acts{display:flex;flex-direction:column;gap:10px}
+.det .acts label{font-size:13px;color:var(--mute)}
+.mini{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:14px}
+.g-m{color:var(--male);font-weight:700}.g-f{color:var(--fem);font-weight:700}
+.gb{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff!important;font-size:20px;font-weight:900;line-height:1}
+.gb.g-m{background:var(--male)}.gb.g-f{background:var(--fem)}
+.msg{border-radius:10px;padding:8px 12px;font-size:14px;border:1px solid var(--line)}
+.msg.ok{border-color:var(--ok);color:var(--ok)}.msg.bad{border-color:var(--red);color:var(--red)}
+.wrap.noside{grid-template-columns:minmax(0,1fr)}.wrap.noside .side{display:none}
+.sbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:14px;white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:15;background:rgba(10,10,14,.5);display:grid;place-items:center;padding:16px}
+.mbox{position:relative;width:min(980px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:pop .16s ease-out}
+.mbox .det{border-top:0;padding:62px 24px 22px}
+.mx{position:absolute;top:12px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1;z-index:1}
+.mnav{display:flex;gap:8px;flex-wrap:wrap;padding:0 24px 20px}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+body.mopen{overflow:hidden}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--line);order:2}.main{order:1}.treebox{max-height:70vh}}
+@media(max-width:600px){.det{grid-template-columns:minmax(0,1fr)}.det dl{grid-template-columns:7.5em minmax(0,1fr)}.sum b{font-size:20px}}
+</style>
+  <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-label="Chi tiết con Pokémon"><button class="mx" id="mClose" aria-label="Đóng">×</button><section class="det" id="det"></section>
+    <div class="mnav"><button class="btn" id="mParent">Đi tới con lai ra từ con này</button></div></div></div>
+</main>
+</div>
+
+<style>
+.img{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 48px;display:flex;flex-direction:column;gap:30px}
+.img h2{font-size:22px;font-weight:700;margin-bottom:4px}
+.img .sub{margin:0 0 14px;color:var(--mute);font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;transition:border-color .15s}
+.tile.drag{border-color:var(--ok);border-style:dashed}
+.thumb{width:84px;height:84px;border-radius:12px;display:grid;place-items:center;background:var(--panel);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.ph{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--t,#fff);font-weight:700;font-size:14px;background:var(--c)}
+.tile b{font-size:15px;line-height:1.2}
+.tile small{color:var(--mute);font-size:13px;margin-top:-6px}
+.tile .row{gap:6px;justify-content:center;flex-wrap:wrap}
+.addsp{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.addsp input{max-width:280px}
+.backup{display:grid;gap:10px;max-width:760px}
+.backup textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;font:13px/1.4 ui-monospace,Menlo,monospace}
+.usage{font-size:14px;color:var(--mute)}
+</style>
+<section class="img" id="pImg" hidden>
+  <div>
+    <h2>Ảnh item</h2>
+    <p class="sub">Chọn ảnh cho từng Power item và Everstone. Ảnh hiện ở nhãn item phía dưới mỗi thẻ trong cây. Kéo thả ảnh vào ô cũng được.</p>
+    <div class="tiles" id="itemTiles"></div>
+  </div>
+  <div>
+    <h2>Ảnh Pokémon</h2>
+    <p class="sub">Ảnh gắn theo tên loài, hiện ở góc trái thẻ thay cho vòng tròn chỉ số. Các loài đang dùng trong cây được liệt kê sẵn.</p>
+    <div class="addsp"><input type="text" id="newSp" data-ac placeholder="Tên loài, ví dụ: Ditto" autocomplete="off" aria-label="Tên loài để thêm ảnh"><button class="btn pri" id="newSpBtn">Chọn ảnh cho loài này</button><button class="btn" id="multiBtn">Thêm nhiều ảnh một lúc</button></div>
+    <p class="sub" style="margin-top:-6px">“Thêm nhiều ảnh”: đặt tên file theo số Pokédex (1.png, 147.png, 001.png) hoặc theo tên loài (gible.png, Mr. Mime.png), app tự ghép ảnh với loài. Hỗ trợ số 1 đến 649.</p>
+    <div class="tiles" id="spTiles"></div>
+  </div>
+  <div>
+    <h2>Sao lưu</h2>
+    <p class="sub">Ảnh và tiến độ được lưu trong trình duyệt này và tự mở lại lần sau. Muốn chuyển sang máy khác thì sao chép bản sao lưu rồi dán vào ô bên dưới ở máy kia.</p>
+    <div class="backup">
+      <div class="row" style="flex-wrap:wrap"><button class="btn" id="bkCopy">Sao chép bản sao lưu</button><span class="usage" id="usage"></span></div>
+      <textarea id="bkText" placeholder="Dán bản sao lưu vào đây" aria-label="Dán bản sao lưu"></textarea>
+      <div class="row"><button class="btn pri" id="bkLoad">Khôi phục từ bản sao lưu</button></div>
+    </div>
+  </div>
+</section>
+<style>
+.robar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 18px;background:#7b4fd6;color:#fff;font-size:15px}
+.robar>span{flex:1 1 220px}.robar .btn{border-color:#fff;background:transparent;color:#fff}.robar .btn.pri{background:#fff;color:#7b4fd6}
+body.ro .side{opacity:.5;pointer-events:none}
+.hist{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 48px}
+.hist h2{font-size:22px;font-weight:700;margin-bottom:4px}
+.hlist{display:grid;gap:12px;margin-top:16px}
+.hi{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px}
+.hi .av{width:56px;height:56px;border-radius:12px;background:var(--panel);display:grid;place-items:center;overflow:hidden;font-weight:700;color:var(--mute)}
+.hi .av img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.hi b{font-size:17px}.hi .meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
+.hi .st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;color:#fff;background:var(--ok)}.hi .st.w{background:#d9a700}
+.hi .pg{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px;max-width:360px}.hi .pg i{display:block;height:100%;background:var(--ok)}
+.hi .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:600px){.hi{grid-template-columns:48px minmax(0,1fr)}.hi .acts{grid-column:1/-1;justify-content:flex-start}.hi .av{width:48px;height:48px}}
+.sk{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;background:var(--panel)}
+.sk h4{margin:0;font-size:15px}
+.sk .note{font-size:13px;color:var(--mute);margin:0}
+.ha{color:var(--ha);font-weight:700}
+.ty{display:inline-flex;align-items:center;justify-content:center;border-radius:5px;padding:2px 9px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1.3;white-space:nowrap;vertical-align:middle}.ty.sm{font-size:10.5px;padding:2px 7px}
+.eg .ty{border:0;border-radius:6px;padding:0 10px;font-size:11px}
+.gem{display:inline-block;width:16px;height:16px;vertical-align:-2px}
+.hachk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:16px;cursor:pointer;border:2px solid var(--ha);border-radius:10px;padding:6px 12px;background:var(--card)}
+.hachk input{width:20px;height:20px;accent-color:var(--ha)}
+.harad{display:flex;flex-wrap:wrap;gap:6px}
+.harad label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.harad input{accent-color:var(--ha)}
+</style>
+<style>
+.inv{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 48px;display:flex;flex-direction:column;gap:22px}
+.inv h2{font-size:22px;font-weight:700;margin-bottom:4px}
+.inv .sub{margin:0;color:var(--mute);font-size:15px;max-width:820px}
+.addf{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;display:grid;gap:12px}
+.addf .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.addf label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.ilist{display:grid;gap:10px}
+.ie{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}
+.ie .l{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ie .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ie input{width:110px;min-height:38px;text-align:right}
+.ie .q{width:64px}
+@media(max-width:600px){.ie{grid-template-columns:minmax(0,1fr)}.ie .r{justify-content:flex-start}}
+.cmp{border-left:4px solid #a0731a;background:var(--panel);border-radius:8px;padding:10px 14px;font-size:14px}
+.res{border:2px solid var(--ok);border-radius:14px;padding:14px 16px;display:grid;gap:8px;background:var(--card)}
+.res b.big{font-size:26px}
+.plannote{border:2px solid #a0731a;border-radius:12px;padding:10px 12px;font-size:14px;display:grid;gap:8px;background:var(--card)}
+</style>
+<section class="inv" id="pInv" hidden>
+  <div><h2>Kho Pokémon có sẵn hoặc định mua</h2>
+  <p class="sub">Thêm những con bạn đã có hoặc thấy rẻ trên GTL, ví dụ một con F2 2x31 với 2 chỉ số bất kỳ. App sẽ dựng lại cây, chọn cách tách chỉ số ở từng tầng sao cho dùng được các con trong kho và tổng chi phí thấp nhất. Các chỉ số không cần nằm sát nhau như trong cây chuẩn.</p></div>
+  <div class="cmp" id="cmpTxt"></div>
+  <div class="addf">
+    <div style="font-weight:700">Thêm vào kho</div>
+    <div class="chips" id="invChips"></div>
+    <div class="grid">
+      <label>Loài (không bắt buộc)<input type="text" id="invSp" data-ac autocomplete="off" placeholder="Ví dụ: Dratini"></label>
+      <label>Giới tính<select id="invG"><option value="">Bất kỳ</option><option value="m">♂ Đực</option><option value="f">♀ Cái</option></select></label>
+      <label>Giá mỗi con (¥)<input type="number" id="invPrice" min="0" step="500" placeholder="0"></label>
+      <label>Số lượng<input type="number" id="invQty" min="1" step="1" value="1"></label>
+    </div>
+    <div class="row"><button class="btn pri" id="invAdd">Thêm vào kho</button><span class="hint" id="invHint" style="margin:0"></span></div>
+  </div>
+  <div class="ilist" id="invList"></div>
+  <p class="cmp" style="border-color:var(--ok)">Kho dùng chung cho mọi cây lai. Muốn dựng cây tận dụng các con trong kho, sang tab <b>Cây lai</b> và bấm “Tạo cây tối ưu từ kho” ở cột trái. Khi một bước lai có dùng con trong kho được đánh dấu xong, con đó tự bị trừ khỏi kho; bỏ đánh dấu thì được trả lại.</p>
+</section>
+<section class="hist" id="pHist" hidden>
+  <h2>Lịch sử lai</h2>
+  <p class="sub" style="margin:0;color:var(--mute)">Mỗi cây được lưu kèm cấu hình, loài, ghi chú và tiến độ. Cây tự lưu khi bạn đánh dấu con cuối đã lai xong; bạn cũng có thể bấm “Lưu vào lịch sử” bất cứ lúc nào.</p>
+  <div class="hlist" id="hList"></div>
+</section>
+<input type="file" id="fileIn" accept="image/*" hidden>
+<input type="file" id="multiIn" accept="image/*" multiple hidden>
+
+<script>
+{
+const ST=[ /* màu theo icon item trong game: Weight xanh lá, Bracer đỏ, Belt cam, Lens tím hồng, Band vàng, Anklet xanh dương */
+ {k:'hp',n:'HP',item:'Power Weight',c:'#4fc463',t:'#0c3a15'},
+ {k:'atk',n:'Atk',item:'Power Bracer',c:'#dd3d3d',t:'#ffffff'},
+ {k:'def',n:'Def',item:'Power Belt',c:'#e0a14a',t:'#3b2500'},
+ {k:'spa',n:'SpA',item:'Power Lens',c:'#c24bc4',t:'#ffffff'},
+ {k:'spd',n:'SpD',item:'Power Band',c:'#e3d94c',t:'#383200'},
+ {k:'spe',n:'Spe',item:'Power Anklet',c:'#4dbde0',t:'#073a4a'}];
+const SM=Object.fromEntries(ST.map(s=>[s.k,s]));
+const NAT=[['Hardy',''],['Lonely','atk','def'],['Brave','atk','spe'],['Adamant','atk','spa'],['Naughty','atk','spd'],['Bold','def','atk'],['Docile',''],['Relaxed','def','spe'],['Impish','def','spa'],['Lax','def','spd'],['Timid','spe','atk'],['Hasty','spe','def'],['Serious',''],['Jolly','spe','spa'],['Naive','spe','spd'],['Modest','spa','atk'],['Mild','spa','def'],['Quiet','spa','spe'],['Bashful',''],['Rash','spa','spd'],['Calm','spd','atk'],['Gentle','spd','def'],['Sassy','spd','spe'],['Careful','spd','spa'],['Quirky','']];
+const PR=[['brace','Power item (mỗi cái)',10000],['ever','Everstone',5000],['gender','Chọn giới tính (mỗi lần)',5000],['base','Con gốc 1x31',3000],['natb','Con gốc có nature',3000]];
+const EG=['','Monster','Water 1','Bug','Flying','Field','Fairy','Grass','Human-Like','Water 3','Mineral','Amorphous','Water 2','Ditto','Dragon','Undiscovered'];
+/* Tên loài, nhóm trứng, tỉ lệ giới tính (gender_rate: phần tám là cái, -1 vô giới), mã chuỗi tiến hoá; Gen 1–5, nguồn PokeAPI */
+const RAW="Bulbasaur:1.7:1:1:12.4;Ivysaur:1.7:1:1:12.4;Venusaur:1.7:1:1:12.4;Charmander:1.14:1:2:10;Charmeleon:1.14:1:2:10;Charizard:1.14:1:2:10.3;Squirtle:1.2:1:3:11;Wartortle:1.2:1:3:11;Blastoise:1.2:1:3:11;Caterpie:3:4:4:7;Metapod:3:4:4:7;Butterfree:3:4:4:7.3;Weedle:3:4:5:7.4;Kakuna:3:4:5:7.4;Beedrill:3:4:5:7.4;Pidgey:4:4:6:1.3;Pidgeotto:4:4:6:1.3;Pidgeot:4:4:6:1.3;Rattata:5:4:7:1;Raticate:5:4:7:1;Spearow:4:4:8:1.3;Fearow:4:4:8:1.3;Ekans:5.14:4:9:4;Arbok:5.14:4:9:4;Pikachu:5.6:4:10:13;Raichu:5.6:4:10:13;Sandshrew:5:4:11:5;Sandslash:5:4:11:5;Nidoran♀:1.5:8:12:4;Nidorina:15:8:12:4;Nidoqueen:15:8:12:4.5;Nidoran♂:1.5:0:13:4;Nidorino:1.5:0:13:4;Nidoking:1.5:0:13:4.5;Clefairy:6:6:14:1;Clefable:6:6:14:1;Vulpix:5:6:15:10;Ninetales:5:6:15:10;Jigglypuff:6:6:16:1;Wigglytuff:6:6:16:1;Zubat:4:4:17:4.3;Golbat:4:4:17:4.3;Oddish:7:4:18:12.4;Gloom:7:4:18:12.4;Vileplume:7:4:18:12.4;Paras:3.7:4:19:7.12;Parasect:3.7:4:19:7.12;Venonat:3:4:20:7.4;Venomoth:3:4:20:7.4;Diglett:5:4:21:5;Dugtrio:5:4:21:5;Meowth:5:4:22:1;Persian:5:4:22:1;Psyduck:2.5:4:23:11;Golduck:2.5:4:23:11;Mankey:5:4:24:2;Primeape:5:4:24:2;Growlithe:5:2:25:10;Arcanine:5:2:25:10;Poliwag:2:4:26:11;Poliwhirl:2:4:26:11;Poliwrath:2:4:26:11.2;Abra:8:2:27:14;Kadabra:8:2:27:14;Alakazam:8:2:27:14;Machop:8:2:28:2;Machoke:8:2:28:2;Machamp:8:2:28:2;Bellsprout:7:4:29:12.4;Weepinbell:7:4:29:12.4;Victreebel:7:4:29:12.4;Tentacool:9:4:30:11.4;Tentacruel:9:4:30:11.4;Geodude:10:4:31:6.5;Graveler:10:4:31:6.5;Golem:10:4:31:6.5;Ponyta:5:4:32:10;Rapidash:5:4:32:10;Slowpoke:1.2:4:33:11.14;Slowbro:1.2:4:33:11.14;Magnemite:10:-1:34:13.9;Magneton:10:-1:34:13.9;Farfetch’d:4.5:4:35:1.3;Doduo:4:4:36:1.3;Dodrio:4:4:36:1.3;Seel:2.5:4:37:11;Dewgong:2.5:4:37:11.15;Grimer:11:4:38:4;Muk:11:4:38:4;Shellder:9:4:39:11;Cloyster:9:4:39:11.15;Gastly:11:4:40:8.4;Haunter:11:4:40:8.4;Gengar:11:4:40:8.4;Onix:10:4:41:6.5;Drowzee:8:4:42:14;Hypno:8:4:42:14;Krabby:9:4:43:11;Kingler:9:4:43:11;Voltorb:10:-1:44:13;Electrode:10:-1:44:13;Exeggcute:7:4:45:12.14;Exeggutor:7:4:45:12.14;Cubone:1:4:46:5;Marowak:1:4:46:5;Hitmonlee:8:0:47:2;Hitmonchan:8:0:47:2;Lickitung:1:4:48:1;Koffing:11:4:49:4;Weezing:11:4:49:4;Rhyhorn:1.5:4:50:5.6;Rhydon:1.5:4:50:5.6;Chansey:6:8:51:1;Tangela:7:4:52:12;Kangaskhan:1:8:53:1;Horsea:2.14:4:54:11;Seadra:2.14:4:54:11;Goldeen:12:4:55:11;Seaking:12:4:55:11;Staryu:9:-1:56:11;Starmie:9:-1:56:11.14;Mr. Mime:8:4:57:14;Scyther:3:4:58:7.3;Jynx:8:8:59:15.14;Electabuzz:8:2:60:13;Magmar:8:2:61:10;Pinsir:3:4:62:7;Tauros:5:0:63:1;Magikarp:12.14:4:64:11;Gyarados:12.14:4:64:11.3;Lapras:1.2:4:65:11.15;Ditto:13:-1:66:1;Eevee:5:1:67:1;Vaporeon:5:1:67:11;Jolteon:5:1:67:13;Flareon:5:1:67:10;Porygon:10:-1:68:1;Omanyte:2.9:1:69:6.11;Omastar:2.9:1:69:6.11;Kabuto:2.9:1:70:6.11;Kabutops:2.9:1:70:6.11;Aerodactyl:4:1:71:6.3;Snorlax:1:1:72:1;Articuno:15:-1:73:15.3;Zapdos:15:-1:74:13.3;Moltres:15:-1:75:10.3;Dratini:2.14:4:76:16;Dragonair:2.14:4:76:16;Dragonite:2.14:4:76:16.3;Mewtwo:15:-1:77:14;Mew:15:-1:78:14;Chikorita:1.7:1:79:12;Bayleef:1.7:1:79:12;Meganium:1.7:1:79:12;Cyndaquil:5:1:80:10;Quilava:5:1:80:10;Typhlosion:5:1:80:10;Totodile:1.2:1:81:11;Croconaw:1.2:1:81:11;Feraligatr:1.2:1:81:11;Sentret:5:4:82:1;Furret:5:4:82:1;Hoothoot:4:4:83:1.3;Noctowl:4:4:83:1.3;Ledyba:3:4:84:7.3;Ledian:3:4:84:7.3;Spinarak:3:4:85:7.4;Ariados:3:4:85:7.4;Crobat:4:4:17:4.3;Chinchou:12:4:86:11.13;Lanturn:12:4:86:11.13;Pichu:15:4:10:13;Cleffa:15:6:14:1;Igglybuff:15:6:16:1;Togepi:15:1:87:1;Togetic:4.6:1:87:1.3;Natu:4:4:88:14.3;Xatu:4:4:88:14.3;Mareep:1.5:4:89:13;Flaaffy:1.5:4:89:13;Ampharos:1.5:4:89:13;Bellossom:7:4:18:12;Marill:2.6:4:90:11;Azumarill:2.6:4:90:11;Sudowoodo:10:4:91:6;Politoed:2:4:26:11;Hoppip:6.7:4:92:12.3;Skiploom:6.7:4:92:12.3;Jumpluff:6.7:4:92:12.3;Aipom:5:4:93:1;Sunkern:7:4:94:12;Sunflora:7:4:94:12;Yanma:3:4:95:7.3;Wooper:2.5:4:96:11.5;Quagsire:2.5:4:96:11.5;Espeon:5:1:67:14;Umbreon:5:1:67:17;Murkrow:4:4:97:17.3;Slowking:1.2:4:33:11.14;Misdreavus:11:4:98:8;Unown:15:-1:99:14;Wobbuffet:11:4:100:14;Girafarig:5:4:101:1.14;Pineco:3:4:102:7;Forretress:3:4:102:7.9;Dunsparce:5:4:103:1;Gligar:3:4:104:5.3;Steelix:10:4:41:9.5;Snubbull:5.6:6:105:1;Granbull:5.6:6:105:1;Qwilfish:12:4:106:11.4;Scizor:3:4:58:7.9;Shuckle:3:4:107:7.6;Heracross:3:4:108:7.2;Sneasel:5:4:109:17.15;Teddiursa:5:4:110:1;Ursaring:5:4:110:1;Slugma:11:4:111:10;Magcargo:11:4:111:10.6;Swinub:5:4:112:15.5;Piloswine:5:4:112:15.5;Corsola:2.9:6:113:11.6;Remoraid:2.12:4:114:11;Octillery:2.12:4:114:11;Delibird:2.5:4:115:15.3;Mantine:2:4:116:11.3;Skarmory:4:4:117:9.3;Houndour:5:4:118:17.10;Houndoom:5:4:118:17.10;Kingdra:2.14:4:54:11.16;Phanpy:5:4:119:5;Donphan:5:4:119:5;Porygon2:10:-1:68:1;Stantler:5:4:120:1;Smeargle:5:4:121:1;Tyrogue:15:0:47:2;Hitmontop:8:0:47:2;Smoochum:15:8:59:15.14;Elekid:15:2:60:13;Magby:15:2:61:10;Miltank:5:8:122:1;Blissey:6:8:51:1;Raikou:15:-1:123:13;Entei:15:-1:124:10;Suicune:15:-1:125:11;Larvitar:1:4:126:6.5;Pupitar:1:4:126:6.5;Tyranitar:1:4:126:6.17;Lugia:15:-1:127:14.3;Ho-Oh:15:-1:128:10.3;Celebi:15:-1:129:14.12;Treecko:1.14:1:130:12;Grovyle:1.14:1:130:12;Sceptile:1.14:1:130:12;Torchic:5:1:131:10;Combusken:5:1:131:10.2;Blaziken:5:1:131:10.2;Mudkip:1.2:1:132:11;Marshtomp:1.2:1:132:11.5;Swampert:1.2:1:132:11.5;Poochyena:5:4:133:17;Mightyena:5:4:133:17;Zigzagoon:5:4:134:1;Linoone:5:4:134:1;Wurmple:3:4:135:7;Silcoon:3:4:135:7;Beautifly:3:4:135:7.3;Cascoon:3:4:135:7;Dustox:3:4:135:7.4;Lotad:2.7:4:136:11.12;Lombre:2.7:4:136:11.12;Ludicolo:2.7:4:136:11.12;Seedot:5.7:4:137:12;Nuzleaf:5.7:4:137:12.17;Shiftry:5.7:4:137:12.17;Taillow:4:4:138:1.3;Swellow:4:4:138:1.3;Wingull:2.4:4:139:11.3;Pelipper:2.4:4:139:11.3;Ralts:8.11:4:140:14;Kirlia:8.11:4:140:14;Gardevoir:8.11:4:140:14;Surskit:2.3:4:141:7.11;Masquerain:2.3:4:141:7.3;Shroomish:6.7:4:142:12;Breloom:6.7:4:142:12.2;Slakoth:5:4:143:1;Vigoroth:5:4:143:1;Slaking:5:4:143:1;Nincada:3:4:144:7.5;Ninjask:3:4:144:7.3;Shedinja:10:-1:144:7.8;Whismur:1.5:4:145:1;Loudred:1.5:4:145:1;Exploud:1.5:4:145:1;Makuhita:8:2:146:2;Hariyama:8:2:146:2;Azurill:15:6:90:1;Nosepass:10:4:147:6;Skitty:5.6:6:148:1;Delcatty:5.6:6:148:1;Sableye:8:4:149:17.8;Mawile:5.6:4:150:9;Aron:1:4:151:9.6;Lairon:1:4:151:9.6;Aggron:1:4:151:9.6;Meditite:8:4:152:2.14;Medicham:8:4:152:2.14;Electrike:5:4:153:13;Manectric:5:4:153:13;Plusle:6:4:154:13;Minun:6:4:155:13;Volbeat:3.8:0:156:7;Illumise:3.8:8:157:7;Roselia:6.7:4:158:12.4;Gulpin:11:4:159:4;Swalot:11:4:159:4;Carvanha:12:4:160:11.17;Sharpedo:12:4:160:11.17;Wailmer:5.12:4:161:11;Wailord:5.12:4:161:11;Numel:5:4:162:10.5;Camerupt:5:4:162:10.5;Torkoal:5:4:163:10;Spoink:5:4:164:14;Grumpig:5:4:164:14;Spinda:5.8:4:165:1;Trapinch:3.14:4:166:5;Vibrava:3.14:4:166:5.16;Flygon:3.14:4:166:5.16;Cacnea:7.8:4:167:12;Cacturne:7.8:4:167:12.17;Swablu:4.14:4:168:1.3;Altaria:4.14:4:168:16.3;Zangoose:5:4:169:1;Seviper:5.14:4:170:4;Lunatone:10:-1:171:6.14;Solrock:10:-1:172:6.14;Barboach:12:4:173:11.5;Whiscash:12:4:173:11.5;Corphish:2.9:4:174:11;Crawdaunt:2.9:4:174:11.17;Baltoy:10:-1:175:5.14;Claydol:10:-1:175:5.14;Lileep:9:1:176:6.12;Cradily:9:1:176:6.12;Anorith:9:1:177:6.7;Armaldo:9:1:177:6.7;Feebas:2.14:4:178:11;Milotic:2.14:4:178:11;Castform:6.11:4:179:1;Kecleon:5:4:180:1;Shuppet:11:4:181:8;Banette:11:4:181:8;Duskull:11:4:182:8;Dusclops:11:4:182:8;Tropius:1.7:4:183:12.3;Chimecho:11:4:184:14;Absol:5:4:185:17;Wynaut:15:4:100:14;Snorunt:6.10:4:186:15;Glalie:6.10:4:186:15;Spheal:2.5:4:187:15.11;Sealeo:2.5:4:187:15.11;Walrein:2.5:4:187:15.11;Clamperl:2:4:188:11;Huntail:2:4:188:11;Gorebyss:2:4:188:11;Relicanth:2.12:1:189:11.6;Luvdisc:12:6:190:11;Bagon:14:4:191:16;Shelgon:14:4:191:16;Salamence:14:4:191:16.3;Beldum:10:-1:192:9.14;Metang:10:-1:192:9.14;Metagross:10:-1:192:9.14;Regirock:15:-1:193:6;Regice:15:-1:194:15;Registeel:15:-1:195:9;Latias:15:8:196:16.14;Latios:15:0:197:16.14;Kyogre:15:-1:198:11;Groudon:15:-1:199:5;Rayquaza:15:-1:200:16.3;Jirachi:15:-1:201:9.14;Deoxys:15:-1:202:14;Turtwig:1.7:1:203:12;Grotle:1.7:1:203:12;Torterra:1.7:1:203:12.5;Chimchar:5.8:1:204:10;Monferno:5.8:1:204:10.2;Infernape:5.8:1:204:10.2;Piplup:2.5:1:205:11;Prinplup:2.5:1:205:11;Empoleon:2.5:1:205:11.9;Starly:4:4:206:1.3;Staravia:4:4:206:1.3;Staraptor:4:4:206:1.3;Bidoof:2.5:4:207:1;Bibarel:2.5:4:207:1.11;Kricketot:3:4:208:7;Kricketune:3:4:208:7;Shinx:5:4:209:13;Luxio:5:4:209:13;Luxray:5:4:209:13;Budew:15:4:158:12.4;Roserade:6.7:4:158:12.4;Cranidos:1:1:211:6;Rampardos:1:1:211:6;Shieldon:1:1:212:6.9;Bastiodon:1:1:212:6.9;Burmy:3:4:213:7;Wormadam:3:8:213:7.12;Mothim:3:0:213:7.3;Combee:3:1:214:7.3;Vespiquen:3:8:214:7.3;Pachirisu:5.6:4:215:13;Buizel:2.5:4:216:11;Floatzel:2.5:4:216:11;Cherubi:6.7:4:217:12;Cherrim:6.7:4:217:12;Shellos:2.11:4:218:11;Gastrodon:2.11:4:218:11.5;Ambipom:5:4:93:1;Drifloon:11:4:219:8.3;Drifblim:11:4:219:8.3;Buneary:5.8:4:220:1;Lopunny:5.8:4:220:1;Mismagius:11:4:98:8;Honchkrow:4:4:97:17.3;Glameow:5:6:221:1;Purugly:5:6:221:1;Chingling:15:4:184:14;Stunky:5:4:223:4.17;Skuntank:5:4:223:4.17;Bronzor:10:-1:224:9.14;Bronzong:10:-1:224:9.14;Bonsly:15:4:91:6;Mime Jr.:15:4:57:14;Happiny:15:8:51:1;Chatot:4:4:228:1.3;Spiritomb:11:4:229:8.17;Gible:1.14:4:230:16.5;Gabite:1.14:4:230:16.5;Garchomp:1.14:4:230:16.5;Munchlax:15:1:72:1;Riolu:15:1:232:2;Lucario:5.8:1:232:2.9;Hippopotas:5:4:233:5;Hippowdon:5:4:233:5;Skorupi:3.9:4:234:4.7;Drapion:3.9:4:234:4.17;Croagunk:8:4:235:4.2;Toxicroak:8:4:235:4.2;Carnivine:7:4:236:12;Finneon:12:4:237:11;Lumineon:12:4:237:11;Mantyke:15:4:116:11.3;Snover:1.7:4:239:12.15;Abomasnow:1.7:4:239:12.15;Weavile:5:4:109:17.15;Magnezone:10:-1:34:13.9;Lickilicky:1:4:48:1;Rhyperior:1.5:4:50:5.6;Tangrowth:7:4:52:12;Electivire:8:2:60:13;Magmortar:8:2:61:10;Togekiss:4.6:1:87:1.3;Yanmega:3:4:95:7.3;Leafeon:5:1:67:12;Glaceon:5:1:67:15;Gliscor:3:4:104:5.3;Mamoswine:5:4:112:15.5;Porygon-Z:10:-1:68:1;Gallade:8.11:0:140:14.2;Probopass:10:4:147:6.9;Dusknoir:11:4:182:8;Froslass:6.10:8:186:15.8;Rotom:11:-1:240:13.8;Uxie:15:-1:241:14;Mesprit:15:-1:242:14;Azelf:15:-1:243:14;Dialga:15:-1:244:9.16;Palkia:15:-1:245:11.16;Heatran:15:4:246:10.9;Regigigas:15:-1:247:1;Giratina:15:-1:248:8.16;Cresselia:15:8:249:14;Phione:2.6:-1:250:11;Manaphy:2.6:-1:250:11;Darkrai:15:-1:252:17;Shaymin:15:-1:253:12;Arceus:15:-1:254:1;Victini:15:-1:255:14.10;Snivy:5.7:1:256:12;Servine:5.7:1:256:12;Serperior:5.7:1:256:12;Tepig:5:1:257:10;Pignite:5:1:257:10.2;Emboar:5:1:257:10.2;Oshawott:5:1:258:11;Dewott:5:1:258:11;Samurott:5:1:258:11;Patrat:5:4:259:1;Watchog:5:4:259:1;Lillipup:5:4:260:1;Herdier:5:4:260:1;Stoutland:5:4:260:1;Purrloin:5:4:261:17;Liepard:5:4:261:17;Pansage:5:1:262:12;Simisage:5:1:262:12;Pansear:5:1:263:10;Simisear:5:1:263:10;Panpour:5:1:264:11;Simipour:5:1:264:11;Munna:5:4:265:14;Musharna:5:4:265:14;Pidove:4:4:266:1.3;Tranquill:4:4:266:1.3;Unfezant:4:4:266:1.3;Blitzle:5:4:267:13;Zebstrika:5:4:267:13;Roggenrola:10:4:268:6;Boldore:10:4:268:6;Gigalith:10:4:268:6;Woobat:5.4:4:269:14.3;Swoobat:5.4:4:269:14.3;Drilbur:5:4:270:5;Excadrill:5:4:270:5.9;Audino:6:4:271:1;Timburr:8:2:272:2;Gurdurr:8:2:272:2;Conkeldurr:8:2:272:2;Tympole:2:4:273:11;Palpitoad:2:4:273:11.5;Seismitoad:2:4:273:11.5;Throh:8:0:274:2;Sawk:8:0:275:2;Sewaddle:3:4:276:7.12;Swadloon:3:4:276:7.12;Leavanny:3:4:276:7.12;Venipede:3:4:277:7.4;Whirlipede:3:4:277:7.4;Scolipede:3:4:277:7.4;Cottonee:7.6:4:278:12;Whimsicott:7.6:4:278:12;Petilil:7:8:279:12;Lilligant:7:8:279:12;Basculin:12:4:280:11;Sandile:5:4:281:5.17;Krokorok:5:4:281:5.17;Krookodile:5:4:281:5.17;Darumaka:5:4:282:10;Darmanitan:5:4:282:10;Maractus:7:4:283:12;Dwebble:3.10:4:284:7.6;Crustle:3.10:4:284:7.6;Scraggy:5.14:4:285:17.2;Scrafty:5.14:4:285:17.2;Sigilyph:4:4:286:14.3;Yamask:10.11:4:287:8;Cofagrigus:10.11:4:287:8;Tirtouga:2.9:1:288:11.6;Carracosta:2.9:1:288:11.6;Archen:4.9:1:289:6.3;Archeops:4.9:1:289:6.3;Trubbish:10:4:290:4;Garbodor:10:4:290:4;Zorua:5:1:291:17;Zoroark:5:1:291:17;Minccino:5:6:292:1;Cinccino:5:6:292:1;Gothita:8:6:293:14;Gothorita:8:6:293:14;Gothitelle:8:6:293:14;Solosis:11:4:294:14;Duosion:11:4:294:14;Reuniclus:11:4:294:14;Ducklett:2.4:4:295:11.3;Swanna:2.4:4:295:11.3;Vanillite:10:4:296:15;Vanillish:10:4:296:15;Vanilluxe:10:4:296:15;Deerling:5:4:297:1.12;Sawsbuck:5:4:297:1.12;Emolga:5:4:298:13.3;Karrablast:3:4:299:7;Escavalier:3:4:299:7.9;Foongus:7:4:300:12.4;Amoonguss:7:4:300:12.4;Frillish:11:4:301:11.8;Jellicent:11:4:301:11.8;Alomomola:2.12:4:302:11;Joltik:3:4:303:7.13;Galvantula:3:4:303:7.13;Ferroseed:7.10:4:304:12.9;Ferrothorn:7.10:4:304:12.9;Klink:10:-1:305:9;Klang:10:-1:305:9;Klinklang:10:-1:305:9;Tynamo:11:4:306:13;Eelektrik:11:4:306:13;Eelektross:11:4:306:13;Elgyem:8:4:307:14;Beheeyem:8:4:307:14;Litwick:11:4:308:8.10;Lampent:11:4:308:8.10;Chandelure:11:4:308:8.10;Axew:1.14:4:309:16;Fraxure:1.14:4:309:16;Haxorus:1.14:4:309:16;Cubchoo:5:4:310:15;Beartic:5:4:310:15;Cryogonal:10:-1:311:15;Shelmet:3:4:312:7;Accelgor:3:4:312:7;Stunfisk:2.11:4:313:5.13;Mienfoo:5.8:4:314:2;Mienshao:5.8:4:314:2;Druddigon:14.1:4:315:16;Golett:10:-1:316:5.8;Golurk:10:-1:316:5.8;Pawniard:8:4:317:17.9;Bisharp:8:4:317:17.9;Bouffalant:5:4:318:1;Rufflet:4:0:319:1.3;Braviary:4:0:319:1.3;Vullaby:4:8:320:17.3;Mandibuzz:4:8:320:17.3;Heatmor:5:4:321:10;Durant:3:4:322:7.9;Deino:14:4:323:17.16;Zweilous:14:4:323:17.16;Hydreigon:14:4:323:17.16;Larvesta:3:4:324:7.10;Volcarona:3:4:324:7.10;Cobalion:15:-1:325:9.2;Terrakion:15:-1:326:6.2;Virizion:15:-1:327:12.2;Tornadus:15:0:328:3;Thundurus:15:0:329:13.3;Reshiram:15:-1:330:16.10;Zekrom:15:-1:331:16.13;Landorus:15:0:332:5.3;Kyurem:15:-1:333:16.15;Keldeo:15:-1:334:11.2;Meloetta:15:-1:335:1.14;Genesect:15:-1:336:7.9";
+const DEX={},NAMES=[];
+RAW.split(';').forEach(r=>{const a=r.split(':');DEX[a[0].toLowerCase()]={n:a[0],g:a[1].split('.').map(Number),gr:+a[2],ch:+a[3],t:(a[4]||'').split('.').filter(Boolean).map(Number)};NAMES.push(a[0])});
+const info=s=>s?DEX[String(s).trim().toLowerCase()]||null:null;
+const eggTxt=i=>i.g.map(x=>EG[x]).join(' · ');
+/* Hệ và màu theo Pokédex */
+const TY=[null,['Normal','#A8A77A'],['Fighting','#C22E28'],['Flying','#A98FF3'],['Poison','#A33EA1'],['Ground','#E2BF65'],['Rock','#B6A136'],['Bug','#A6B91A'],['Ghost','#735797'],['Steel','#B7B7CE'],['Fire','#EE8130'],['Water','#6390F0'],['Grass','#7AC74C'],['Electric','#F7D02C'],['Psychic','#F95587'],['Ice','#96D9D6'],['Dragon','#6F35FC'],['Dark','#705746']]; /* PokeMMO tới Gen 5: chưa có hệ Fairy, hệ lấy theo Gen 5 */
+const tyInk=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>165?'#1d1d1f':'#fff'};
+const tyHtml=(i,sm)=>i&&i.t?i.t.map(t=>`<span class="ty${sm?' sm':''}" style="background:${TY[t][1]};color:${tyInk(TY[t][1])}">${TY[t][0]}</span>`).join(''):'';
+function tySvg(i,x,y,max){if(!i||!i.t)return '';let g='',cx=0;i.t.forEach(t=>{const [nm,c]=TY[t],w=nm.length*6.4+12;g+=`<rect x="${cx}" y="0" width="${w}" height="16" rx="4" fill="${c}"/><text x="${cx+w/2}" y="11.8" text-anchor="middle" font-size="10.5" font-weight="700" fill="${tyInk(c)}" letter-spacing=".3">${nm.toUpperCase()}</text>`;cx+=w+4});const k=max&&cx-4>max?max/(cx-4):1;return `<g transform="translate(${x} ${y}) scale(${k.toFixed(3)})">${g}</g>`}
+const gTxt=gr=>gr<0?'Vô giới':gr===0?'Chỉ ♂':gr===8?'Chỉ ♀':`♂ ${100-gr*12.5}% · ♀ ${gr*12.5}%`;
+
+const KEY='pokemmo-breed-v1';
+const fmt=n=>Math.round(n).toLocaleString('vi-VN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const $=id=>document.getElementById(id);
+
+let S={stats:['hp','atk','def','spa','spe'],nat:true,nature:'Adamant',mon:'',gRoot:false,hide:false,price:Object.fromEntries(PR.map(p=>[p[0],p[2]])),prog:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s,{price:Object.assign(S.price,s.price||{})})}catch(e){}
+let RO=null,BACK=null;
+const save=()=>{if(RO)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const IKEY='pokemmo-breed-img-v1';
+let IMG={item:{},sp:{}};
+try{const v=JSON.parse(localStorage.getItem(IKEY)||'null');if(v)IMG={item:v.item||{},sp:v.sp||{}}}catch(e){}
+function saveImg(){try{localStorage.setItem(IKEY,JSON.stringify(IMG));return true}catch(e){toast('Bộ nhớ trình duyệt đã đầy, xoá bớt ảnh rồi thử lại.');return false}}
+/* Ảnh mặc định đi kèm app: images/items/<hp|atk|def|spa|spd|spe|ever>.png và images/pokemon/<001..649>.png (hoặc .gif, .webp).
+   Ảnh người dùng tự chọn trong tab Quản lý ảnh luôn được ưu tiên hơn ảnh mặc định. */
+const DEF={};let defTimer=null;
+function defUrls(kind,key){if(kind==='item')return ['images/items/'+key+'.png','images/items/'+key+'.gif','images/items/'+key+'.webp'];
+  const i=info(key);if(!i)return [];const n=String(NAMES.indexOf(i.n)+1).padStart(3,'0');return ['png','gif','webp'].map(e=>`images/pokemon/${n}.${e}`)}
+function defImg(kind,key,noProbe){const k=kind+':'+key,v=DEF[k];if(v&&v!=='pending'&&v!=='no')return v;if(v||noProbe)return '';
+  DEF[k]='pending';const urls=defUrls(kind,key);
+  (function t(j){if(j>=urls.length){DEF[k]='no';return}const im=new Image();
+    im.onload=()=>{DEF[k]=urls[j];clearTimeout(defTimer);defTimer=setTimeout(()=>{try{drawTree();const a=document.activeElement;if(!$('modal').hidden&&!(a&&$('modal').contains(a)&&a.tagName==='INPUT'))drawDetail();if(!$('pImg').hidden)drawImg();if(!$('pHist').hidden)drawHist()}catch(e){}},80)};
+    im.onerror=()=>t(j+1);im.src=urls[j]})(0);return ''}
+const imgSp=(sp,noProbe)=>{if(!sp)return '';const i=info(sp),k=(i?i.n:sp).toLowerCase();return IMG.sp[k]||defImg('sp',k,noProbe)};
+const imgItem=k=>IMG.item[k]||defImg('item',k);
+let sel='r',zoom=1,tree=null,flat=[],resetArm=false;
+
+const sig=()=>S.stats.join('-')+(S.nat?'+N':'')+(S.plan?'#'+S.plan.id:'');
+const P=()=>{const k=sig(),p=S.prog[k]||(S.prog[k]={});p.done=p.done||{};p.names=p.names||{};p.flips=p.flips||{};p.sp=p.sp||{};p.ha=p.ha||{};p.mv=p.mv||{};p.cost=p.cost||{};p.buy=p.buy||{};p.iv=p.iv||{};return p};
+const HA=.6,pct=x=>Math.round(x*100)+'%';
+
+/* Con có tập chỉ số X được lai từ hai cha mẹ.
+   Không nature: A = X bỏ chỉ số cuối (cầm brace chỉ số đầu), B = X bỏ chỉ số đầu (cầm brace chỉ số cuối).
+   Có nature: A = X bỏ chỉ số cuối + nature (cầm Everstone), B = X đủ, không nature (cầm brace chỉ số cuối). */
+function build(X,nat,id,item,depth){
+  const n={id,X,nat,item,depth,kids:[]};
+  if(nat){if(X.length){const x=X[X.length-1];n.kids=[build(X.slice(0,-1),true,id+'0','ever',depth+1),build(X,false,id+'1',x,depth+1)]}}
+  else if(X.length>1){n.kids=[build(X.slice(0,-1),false,id+'0',X[0],depth+1),build(X.slice(1),false,id+'1',X[X.length-1],depth+1)]}
+  return n}
+function fromPlan(o,id,item,depth){const n={id,X:o.X.slice(),nat:!!o.nat,item,depth,kids:[],inv:o.inv||null,pf:o.f};
+  if(o.kids)n.kids=o.kids.map((k,i)=>fromPlan(k,id+i,k.item,depth+1));return n}
+function femaleIdx(p){let f=p.pf!==undefined?p.pf:(p.nat?0:1);if(P().flips[p.id])f=1-f;return f}
+/* ed: đã xong (tự đánh dấu, hoặc con ở tầng trên đã lai nên con này đã được dùng). hid: nằm dưới một con đã xong khi bật ẩn */
+function walk(n,parent,idx,cb){n.parent=parent;n.g=parent?(idx===femaleIdx(parent)?'f':'m'):null;n.fc=!parent||(parent.fc&&n.g==='f');
+  const pr0=P(),d=pr0.done;n.buy=!!(pr0.buy[n.id]&&n.kids.length);n.skip=!!(parent&&(parent.skip||parent.buy));n.cost=+pr0.cost[n.id]||0;n.self=!!d[n.id];n.ed=n.self||!!(parent&&parent.ed);n.hid=!!(parent&&(parent.hid||(S.hide&&parent.self)));n.col=S.hide&&n.self&&n.kids.length>0;cb(n);n.kids.forEach((k,i)=>walk(k,n,i,cb))}
+
+/* Loài: con gốc do người dùng chọn (dòng ♀ mặc định là loài mục tiêu); con lai ra theo loài của mẹ, hoặc của bên không phải Ditto */
+function spOf(n){
+  {const own=P().sp[n.id];if(own&&(!n.kids.length||P().buy[n.id]))return own}
+  if(!n.kids.length){return n.fc?S.mon:''}
+  const fi=femaleIdx(n),f=n.kids[fi],m=n.kids[1-fi],sf=spOf(f),i=info(sf);
+  const r=i&&i.g.includes(13)?spOf(m):sf;return baseOf(r)}
+/* Con nở ra là dạng đầu của chuỗi tiến hoá (bỏ dạng baby thuộc Undiscovered) */
+function baseOf(sp){const i=info(sp);if(!i)return sp;const b=NAMES.find(n=>{const d=DEX[n.toLowerCase()];return d.ch===i.ch&&!d.g.includes(15)});return b||i.n}
+
+function check(n){
+  const [a,b]=n.kids,sa=spOf(a),sb=spOf(b),ia=info(sa),ib=info(sb);
+  if(!sa||!sb)return{ok:null,msg:'Chưa đủ loài của hai bên để kiểm tra.'};
+  if(!ia||!ib)return{ok:null,msg:`Không tìm thấy “${!ia?sa:sb}” trong dữ liệu Gen 1–5.`};
+  if(ia.g.includes(15)||ib.g.includes(15))return{ok:false,msg:`${(ia.g.includes(15)?ia:ib).n} thuộc nhóm Undiscovered, không lai được.`};
+  const da=ia.g.includes(13),db=ib.g.includes(13);
+  if(da&&db)return{ok:false,msg:'Hai Ditto không lai với nhau được.'};
+  if(da||db)return{ok:true,msg:'Có Ditto nên không cần chung nhóm trứng, giới tính bên kia không quan trọng.'};
+  const sh=ia.g.filter(x=>ib.g.includes(x));
+  if(!sh.length)return{ok:false,msg:`Không chung nhóm trứng: ${ia.n} (${eggTxt(ia)}) và ${ib.n} (${eggTxt(ib)}).`};
+  for(const [k,i] of [[a,ia],[b,ib]]){
+    if(i.gr<0)return{ok:false,msg:`${i.n} vô giới, chỉ lai được với Ditto.`};
+    if(k.g==='f'&&i.gr===0)return{ok:false,msg:`${i.n} chỉ có giống đực, không làm ♀ được. Bấm “Đổi cặp ♂/♀”.`};
+    if(k.g==='m'&&i.gr===8)return{ok:false,msg:`${i.n} chỉ có giống cái, không làm ♂ được. Bấm “Đổi cặp ♂/♀”.`}}
+  return{ok:true,msg:`Lai được: chung nhóm ${sh.map(x=>EG[x]).join(', ')}.`}}
+
+const CW=208,CH=118,IH=30,LX=282,LY=184;
+function compute(){
+  tree=S.plan?fromPlan(S.plan.tree,'r',null,0):build(S.stats.slice(),S.nat,'r',null,0);flat=[];
+  walk(tree,null,0,n=>flat.push(n));
+  const vis=flat.filter(n=>!n.hid),maxD=Math.max(...vis.map(n=>n.depth));let ly=0;
+  (function lay(n){if(!n.kids.length||n.col){n.y=ly++*LY}else{n.kids.forEach(lay);n.y=(n.kids[0].y+n.kids[1].y)/2}n.x=(maxD-n.depth)*LX})(tree);
+  flat.forEach(n=>{n.sp=spOf(n);n.chk=n.kids.length?check(n):null});
+  const pr=P();
+  (function sk(n){n.kids.forEach(sk);
+    const isD=x=>{const i=info(x.sp);return !!(i&&i.g.includes(13))};
+    if(pr.ha[n.id]===1)n.ha=1;else if(pr.ha[n.id]===0||!n.kids.length)n.ha=0;
+    else{const fi=femaleIdx(n),f=n.kids[fi],m=n.kids[1-fi];n.ha=isD(f)?HA*m.ha:isD(m)?HA*f.ha:HA*f.ha}
+    if(pr.mv[n.id])n.mvAll=pr.mv[n.id].slice();
+    else if(!n.kids.length)n.mvAll=[];
+    else{const fi=femaleIdx(n),f=n.kids[fi],m=n.kids[1-fi],seen=new Set();n.mvAll=[...f.mvAll,...m.mvAll].filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}
+    n.mv=n.mvAll.slice(0,4)})(tree);
+  flat.forEach(n=>{const r=pr.iv[n.id];n.rec=r||null;n.miss=r?n.X.filter(k=>!r.s.includes(k)):[];n.natMiss=!!(r&&n.nat&&!r.n);n.ivBad=!!(r&&!n.skip&&(n.miss.length||n.natMiss))});
+  return {W:maxD*LX+CW+150,H:Math.max(ly,1)*LY,maxD,vis}}
+
+function stats(){
+  const leaves=flat.filter(n=>!n.kids.length),inner=flat.filter(n=>n.kids.length);
+  const per={};S.stats.forEach(k=>per[k]=0);let natBase=0;
+  let invN=0,invCost=0;leaves.forEach(l=>{if(l.inv){invN++;invCost+=l.inv.price||0}else if(l.nat&&!l.X.length)natBase++;else if(l.X.length===1)per[l.X[0]]++});
+  const brace={};S.stats.forEach(k=>brace[k]=0);let ever=0;
+  flat.forEach(n=>{if(!n.item)return;if(n.item==='ever')ever++;else brace[n.item]++});
+  const braceN=Object.values(brace).reduce((a,b)=>a+b,0);
+  const gender=inner.filter(n=>n.parent).length+(S.gRoot&&inner.length?1:0);
+  const p=S.price,baseN=leaves.length-natBase-invN;
+  const cost=braceN*p.brace+ever*p.ever+gender*p.gender+baseN*p.base+natBase*p.natb+invCost;
+  const bad=inner.filter(n=>n.chk&&n.chk.ok===false).length;
+  const ivBad=flat.filter(n=>n.ivBad).length,actual=flat.filter(n=>!n.skip).reduce((a,n)=>a+n.cost,0),bought=flat.filter(n=>n.buy&&!n.skip).length;
+  return {leaves,inner,per,natBase,brace,braceN,ever,gender,baseN,cost,bad,actual,bought,ivBad,invN,invCost}}
+
+function pieSvg(n,R){
+  if(!n.X.length)return `<circle r="${R}" fill="var(--empty)"/>`;
+  if(n.X.length===1)return `<circle r="${R}" fill="${SM[n.X[0]].c}"/>`;
+  const k=n.X.length;return n.X.map((s,i)=>{const a0=(-90+i*360/k)*Math.PI/180,a1=(-90+(i+1)*360/k)*Math.PI/180;
+    return `<path d="M0 0L${(R*Math.cos(a0)).toFixed(2)} ${(R*Math.sin(a0)).toFixed(2)}A${R} ${R} 0 0 1 ${(R*Math.cos(a1)).toFixed(2)} ${(R*Math.sin(a1)).toFixed(2)}Z" fill="${SM[s].c}" stroke="var(--card)" stroke-width="1.2"/>`}).join('')}
+
+function card(n){
+  const i=info(n.sp),R0=n.rec,cells=ST.map(s=>({l:s.n,c:s.c,ink:s.t,on:R0?R0.s.includes(s.k):n.X.includes(s.k),miss:n.miss.includes(s.k)}));
+  if(S.nat)cells.push({l:'Nat',c:'var(--nat)',on:R0?!!R0.n:n.nat,ink:'var(--natInk)',miss:n.natMiss});
+  const cw=(CW-16)/cells.length,bad=(n.chk&&n.chk.ok===false)||n.ivBad,selc=n.id===sel,lit=n.ed&&!n.skip;
+  const stroke=bad?'var(--red)':lit?'var(--ok)':selc?'var(--ink)':'var(--line)';
+  let g=`<g class="nd" tabindex="0" data-id="${n.id}" transform="translate(${n.x} ${n.y-CH/2})" role="button" aria-pressed="${lit}" aria-label="${esc(label(n)+(n.sp?' · '+n.sp:'')+(n.skip?' · bỏ qua':lit?' · đã xong':''))}"${n.skip?' opacity=".38"':''}>`;
+  g+=`<rect class="cd" width="${CW}" height="${CH}" rx="14" fill="${lit?'var(--lit)':'var(--card)'}" stroke="${stroke}" stroke-width="${bad||lit||selc?2.8:1.3}"${n.self?' filter="url(#glow)"':''}${lit&&!n.self?' stroke-dasharray="7 5"':''}/>`;
+  if(selc&&(lit||bad))g+=`<rect x="-6" y="-6" width="${CW+12}" height="${CH+12}" rx="18" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  const spImg=imgSp(n.sp);
+  if(spImg)g+=`<rect x="8" y="10" width="66" height="66" rx="12" fill="var(--panel)"/><image href="${spImg}" x="10" y="12" width="62" height="62" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/><g transform="translate(70 70)">${n.nat?'<circle r="14" fill="var(--nat)"/>':''}<circle r="11" fill="var(--card)"/>${pieSvg(n,10.5)}<text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.5)" stroke-width="2.5" paint-order="stroke">${n.X.length||'N'}</text></g>`;
+  else g+=`<g transform="translate(41 43)">${n.nat?'<circle r="29" fill="var(--nat)"/>':''}${pieSvg(n,24)}<text y="6.5" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="3.5" paint-order="stroke">${n.X.length||'N'}</text></g>`;
+  const nm=n.sp?(i?i.n:n.sp):(n.kids.length?'—':'Chọn loài…');
+  g+=`<text x="84" y="31" font-size="17" font-weight="700" fill="${n.sp?'var(--ink)':'var(--mute)'}"${n.sp?'':' font-style="italic"'}>${esc(cut(nm,10))}</text>`;
+  if(i){g+=tySvg(i,84,40,CW-84-10);g+=`<text x="84" y="70" font-size="11.5" fill="var(--mute)">${esc(cut(eggTxt(i),20))}</text>`}
+  else g+=`<text x="84" y="50" font-size="12.5" fill="var(--mute)">${esc(n.sp?'không rõ nhóm trứng':(n.nat?S.nature:''))}</text>`;
+  if(n.g)g+=`<g transform="translate(17 72)"><circle r="14" fill="${n.g==='m'?'var(--male)':'var(--fem)'}" stroke="var(--card)" stroke-width="2"/><text y="7" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="#fff" stroke-width="1">${n.g==='m'?'♂':'♀'}</text></g>`;
+  cells.forEach((c,k)=>{const x=8+k*cw;
+    g+=`<rect x="${x+1.5}" y="84" width="${cw-3}" height="26" rx="5" fill="${c.on?c.c:'none'}" stroke="${c.miss?'var(--red)':c.on?c.c:'var(--line)'}"${c.miss?' stroke-width="2.2" stroke-dasharray="3 2"':''}/><text x="${x+cw/2}" y="101.5" text-anchor="middle" font-size="12" font-weight="${c.on||c.miss?700:400}" fill="${c.on?(c.ink||'#fff'):c.miss?'var(--red)':'var(--mute)'}">${c.l}</text>`});
+  if(n.item){const isE=n.item==='ever',c=isE?'var(--nat)':SM[n.item].c,im=imgItem(n.item),ink=isE?'var(--natInk)':SM[n.item].t;
+    const t=isE?`Everstone · ${cut(S.nature,10)}`:`${SM[n.item].item} · ${SM[n.item].n}`;
+    g+=`<g transform="translate(0 ${CH+6})"><rect width="${CW}" height="${IH}" rx="${IH/2}" fill="${c}"/>${im?`<circle cx="${IH/2}" cy="${IH/2}" r="${IH/2-2}" fill="#fff" opacity=".95"/><image href="${im}" x="3" y="3" width="${IH-6}" height="${IH-6}" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/>`:''}<text x="${im?IH+6:CW/2}" y="${IH/2+4.5}"${im?'':' text-anchor="middle"'} font-size="13" font-weight="700" fill="${ink}">${esc(t)}</text></g>`}
+  g+=`<g class="info" data-info="${n.id}" transform="translate(${CW-20} 22)"><circle r="16" fill="transparent"/><circle r="12" fill="var(--card)" stroke="var(--mute)" stroke-width="1.5"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="var(--mute)">i</text></g>`;
+  if(bad)g+=`<circle cx="${CW-2}" cy="-2" r="11" fill="var(--red)"/><text x="${CW-2}" y="3.5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">!</text>`;
+  if(lit)g+=`<circle cx="0" cy="0" r="13" fill="var(--ok)"/><path d="M-6 0l4 4 8-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const tags=[];if(!n.parent)tags.push(['Con cuối'+(S.nat?' · '+S.nature:''),'var(--red)']);
+  let tx=18;const pill=(t,c)=>{const w=t.length*6.8+16;g+=`<rect x="${tx}" y="-10" width="${w}" height="19" rx="9.5" fill="${c}"/><text x="${tx+w/2}" y="3.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${esc(t)}</text>`;tx+=w+5};
+  tags.forEach(([t,c])=>pill(t,c));
+  const ov=P().ha[n.id];
+  if(n.ha>0){const t=n.ha>=1?'HA':pct(n.ha),w=t.length*7.2+34;
+    g+=`<g class="hab" data-ha="${n.id}"><rect x="${tx}" y="-11" width="${w}" height="21" rx="10.5" fill="var(--card)" stroke="var(--ha)" stroke-width="2"/>${gemSvg(tx+13,-.5,8,true)}<text x="${tx+25}" y="4" font-size="12" font-weight="700" fill="var(--ha)">${t}</text></g>`;tx+=w+5}
+  else if(!n.kids.length||ov===0){g+=`<g class="hab" data-ha="${n.id}"><title>Bấm để đánh dấu có Hidden Ability</title><circle cx="${tx+13}" cy="-.5" r="14" fill="var(--card)" stroke="var(--line)" stroke-width="1.3"/>${gemSvg(tx+13,-.5,8,false)}${ov===0?`<path d="M${tx+4} ${-9.5}l18 18" stroke="var(--red)" stroke-width="2"/>`:''}</g>`;tx+=31}
+  if(n.mv.length)pill(`★ ${n.mv.length} chiêu trứng`,'#0f8b8d');
+  if(n.ivBad)pill('IV lệch','var(--red)');else if(n.rec&&!n.skip)pill('IV đã kiểm','#2b8a3e');
+  if(n.inv)pill('Từ kho','#a0731a');
+  if(n.buy)pill('Đã mua','#44475a');else if(n.skip)pill('Bỏ qua','#8a8a93');
+  if(n.cost&&!n.skip)pill(fmt(n.cost)+' ¥','#a0731a');
+  return g+'</g>'}
+
+function drawTree(){
+  const L=compute(),pad=30,svg=$('tree');
+  flat.forEach(n=>{let c=0;const f=x=>x.kids.forEach(k=>{c++;f(k)});f(n);n.desc=c});
+  let s='<defs><filter id="glow" x="-20%" y="-30%" width="140%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#23a566" flood-opacity=".55"/></filter></defs>';
+  L.vis.forEach(n=>{if(!n.kids.length||n.col)return;n.kids.forEach(k=>{
+    const x1=k.x+CW,x2=n.x,m=(x1+x2)/2;
+    s+=`<path class="lnk${k.ed&&!k.skip?' d':''}" d="M${x1} ${k.y}H${m}V${n.y}H${x2}"/>`})});
+  L.vis.forEach(n=>{s+=card(n)});
+  const W=L.W+pad*2,H=L.H+pad*2;
+  svg.setAttribute('viewBox',`${-pad} ${-pad-CH/2} ${W} ${H}`);
+  svg.dataset.w=W;svg.dataset.h=H;svg.innerHTML=s;applyZoom()}
+function applyZoom(){const svg=$('tree');svg.setAttribute('width',+svg.dataset.w*zoom);svg.setAttribute('height',+svg.dataset.h*zoom)}
+function fit(){const svg=$('tree'),box=$('box');zoom=Math.max(.85,Math.min((box.clientWidth-8)/+svg.dataset.w,1.15));applyZoom()}
+
+function label(n){let t=n.X.length?`${n.X.length}x31 (${n.X.map(k=>SM[k].n).join(' / ')})`:'IV bất kỳ';if(n.nat)t+=` + ${S.nature}`;return t}
+function natTxt(){const r=NAT.find(x=>x[0]===S.nature);return r&&r[1]?`${S.nature} (+${SM[r[1]].n} −${SM[r[2]].n})`:S.nature}
+function spInfoHtml(sp){const i=info(sp);if(!sp)return '<span style="color:var(--mute)">Chưa chọn</span>';if(!i)return `<span style="color:var(--red)">Không có trong dữ liệu Gen 1–5</span>`;
+  return i.g.map(x=>`<span class="pill o" style="--c:var(--line)">${EG[x]}</span>`).join('')+`<span style="font-size:13px;color:var(--mute)">${gTxt(i.gr)}</span>`}
+
+function drawDetail(){
+  const n=flat.find(x=>x.id===sel)||tree;sel=n.id;const p=P();
+  const gen=Math.max(...flat.map(x=>x.depth))-n.depth+1;
+  const pills=(n.X.map(k=>`<span class="pill" style="--c:${SM[k].c};--t:${SM[k].t}">${SM[k].n} 31</span>`).join('')+(n.nat?`<span class="pill" style="--c:var(--nat);color:var(--natInk)">${esc(natTxt())}</span>`:''))||'<span>Không cần IV</span>';
+  let item='—';
+  if(n.item==='ever')item=`Everstone (truyền ${esc(S.nature)})`;else if(n.item)item=`${SM[n.item].item} (truyền ${SM[n.item].n})`;
+  const g=n.g?`<span class="gb g-${n.g}">${n.g==='m'?'♂':'♀'}</span><b class="g-${n.g}">${n.g==='m'?'Đực':'Cái'}</b>${n.g==='f'?' <span style="color:var(--mute);font-size:13px">(giữ loài)</span>':''}`:'—';
+  const kids=n.kids.length?n.kids.map(k=>`<button class="mini" data-go="${k.id}">${k.g==='m'?'♂':'♀'} ${esc(k.sp||'?')} · ${esc(label(k))}</button>`).join(''):'';
+  const leaf=!n.kids.length||!!n.buy;
+  const R=RO?' disabled':'';
+  const lk=leaf?lockFor(n):null;
+  const spField=leaf?`<label for="sp">Loài của con này</label><input type="text" id="sp" data-ac${R} autocomplete="off" placeholder="${n.fc&&S.mon?esc(S.mon):'Ví dụ: Ditto, Axew…'}" value="${esc(p.sp[n.id]||'')}">${lk?`<p class="note lockn">${lk.hint}</p>`:''}`:'';
+  const si=imgSp(n.sp);
+  $('det').innerHTML=`<div><h3>${si?`<img src="${si}" alt="" style="width:40px;height:40px;object-fit:contain;vertical-align:middle;margin-right:8px;image-rendering:pixelated">`:''}${n.parent?`Thế hệ ${gen}`:'Con cuối'} · ${esc(n.sp||'?')}</h3>
+  <dl><dt>Chỉ số</dt><dd>${pills}</dd>
+  ${info(n.sp)?`<dt>Hệ</dt><dd>${tyHtml(info(n.sp))}</dd>`:''}
+  <dt>Nhóm trứng</dt><dd id="egDd">${spInfoHtml(n.sp)}</dd>
+  <dt>Cầm khi lai</dt><dd>${n.item&&imgItem(n.item)?`<img src="${imgItem(n.item)}" alt="" style="width:26px;height:26px;object-fit:contain;image-rendering:pixelated">`:''}${item}</dd>
+  <dt>Giới tính</dt><dd>${g}${n.parent?' <button class="mini" id="flip"${R}>Đổi cặp ♂/♀</button>':''}</dd>
+  ${n.kids.length?`<dt>Lai từ</dt><dd>${kids}</dd><dt>Kiểm tra</dt><dd><span class="msg ${n.chk.ok===true?'ok':n.chk.ok===false?'bad':''}">${esc(n.chk.msg)}</span></dd>`:`<dt>Nguồn</dt><dd>Bắt hoặc mua trên GTL${n.fc?', dòng ♀ nên mặc định là loài mục tiêu':''}</dd>`}
+  ${!leaf?'<dt>Loài</dt><dd style="color:var(--mute);font-size:14px">Theo loài của con ♀ (hoặc bên không phải Ditto)</dd>':''}</dl></div>
+  <div class="acts">${spField}
+  ${n.sp?`<button class="btn" id="spImgBtn"${R}>${si?'Đổi ảnh':'Thêm ảnh'} cho ${esc(info(n.sp)?info(n.sp).n:n.sp)}</button>`:''}
+  ${ivBox(n,R)}
+  ${costBox(n,R)}
+  ${skillBox(n,R)}
+  <label for="nm">Ghi chú</label><input type="text" id="nm"${R} placeholder="Ví dụ: mua 12k, IV Spe 31" value="${esc(p.names[n.id]||'')}">
+  <div class="row" style="flex-wrap:wrap">${n.ed&&!n.self?'<span class="msg ok">Đã xong vì con ở tầng trên đã lai</span>':`<button class="btn ${n.self?'':'pri'}" id="doneBtn"${R}>${n.self?'Bỏ đánh dấu':leaf?'Đánh dấu đã có':'Đánh dấu đã lai xong'}</button>`}</div></div>`;
+  $('nm').oninput=e=>{const v=e.target.value.trim();if(v)p.names[n.id]=v;else delete p.names[n.id];save()};
+  if($('sp')&&lk){$('sp')._f=lk.f;$('sp')._all=true}
+  if($('sp'))$('sp').oninput=e=>{const v=e.target.value.trim(),i=info(v);if(v)p.sp[n.id]=i?i.n:v;else delete p.sp[n.id];save();drawTree();drawSummary();$('egDd').innerHTML=spInfoHtml(spOf(n))};
+  if($('sp'))$('sp').onchange=()=>drawDetail();
+  if($('doneBtn'))$('doneBtn').onclick=()=>toggle(n.id);
+  if($('spImgBtn'))$('spImgBtn').onclick=()=>{const i=info(n.sp);choose(['sp',(i?i.n:n.sp).toLowerCase()])};
+  if($('haChk'))$('haChk').onchange=e=>{if(e.target.checked)p.ha[n.id]=1;else delete p.ha[n.id];save();drawTree();drawSummary();drawSide();drawDetail()};
+  $('det').querySelectorAll('input[name=haR]').forEach(r=>r.onchange=()=>{if(r.value==='')delete p.ha[n.id];else p.ha[n.id]=+r.value;save();drawTree();drawSummary();drawSide();drawDetail()});
+  $('det').querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{if(RO)return;const r=p.iv[n.id]||(p.iv[n.id]={s:n.X.slice(),n:n.nat});const k=b.dataset.iv;
+    if(k==='nat')r.n=!r.n;else r.s=r.s.includes(k)?r.s.filter(x=>x!==k):ST.map(x=>x.k).filter(x=>x===k||r.s.includes(x));save();drawTree();drawSummary();drawDetail()});
+  if($('ivClear'))$('ivClear').onclick=()=>{delete p.iv[n.id];save();drawTree();drawSummary();drawDetail()};
+  $('det').querySelectorAll('[data-mvto]').forEach(b=>b.onclick=()=>moveRec(n.id,b.dataset.mvto));
+  if($('reorderBtn'))$('reorderBtn').onclick=()=>applyReorder(n.id);
+  if($('costIn'))$('costIn').oninput=e=>{const v=Math.max(0,+e.target.value||0);if(v)p.cost[n.id]=v;else delete p.cost[n.id];save();drawTree();drawSummary()};
+  if($('costIn'))$('costIn').onchange=()=>drawDetail();
+  if($('estBtn'))$('estBtn').onclick=()=>{p.cost[n.id]=breedEst(n);save();drawTree();drawSummary();drawDetail()};
+  if($('buyChk'))$('buyChk').onchange=e=>{if(e.target.checked){p.buy[n.id]=1;p.done[n.id]=1;toast('Đã đánh dấu mua trực tiếp. Kiểm tra mục “IV thực tế” xem con mua có đúng bộ 31 không.')}else{delete p.buy[n.id];delete p.done[n.id]}save();refresh()};
+  if($('mvIn'))$('mvIn').onchange=e=>{const a=e.target.value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);if(a.length)p.mv[n.id]=a;else delete p.mv[n.id];save();drawTree();drawSummary();drawDetail()};
+  if($('flip'))$('flip').onclick=()=>{p.flips[n.parent.id]=p.flips[n.parent.id]?0:1;save();refresh()};
+  $('det').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{sel=b.dataset.go;drawTree();drawDetail();if(!$('modal').hidden)navBtns();scrollTo(sel)})}
+
+/* Viên kim cương: biểu tượng Hidden Ability */
+function gemSvg(cx,cy,r,on){const p=(x,y)=>`${(cx+x*r).toFixed(1)} ${(cy+y*r).toFixed(1)}`;
+  return on?`<path d="M${p(-1,-.35)}L${p(-.55,-.9)}L${p(.55,-.9)}L${p(1,-.35)}L${p(0,1)}Z" fill="var(--ha)"/><path d="M${p(-1,-.35)}H${(cx+r).toFixed(1)}M${p(-.55,-.9)}L${p(-.25,-.35)}L${p(0,1)}L${p(.25,-.35)}L${p(.55,-.9)}" fill="none" stroke="#fff" stroke-width="1" stroke-opacity=".75"/>`
+   :`<path d="M${p(-1,-.35)}L${p(-.55,-.9)}L${p(.55,-.9)}L${p(1,-.35)}L${p(0,1)}Z" fill="none" stroke="var(--mute)" stroke-width="1.4" stroke-linejoin="round"/>`}
+const GEMH='<svg class="gem" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M-9 -3L-5 -8.5L5 -8.5L9 -3L0 9Z" fill="currentColor"/><path d="M-9 -3H9M-5 -8.5L-2 -3L0 9L2 -3L5 -8.5" fill="none" stroke="#fff" stroke-width="1.1" stroke-opacity=".75"/></svg>';
+function haToggle(id){if(RO){toast('Đang xem lịch sử nên không sửa được.');return}
+  const p=P(),n=flat.find(x=>x.id===id);if(!n)return;
+  if(!n.kids.length){if(p.ha[id]===1){delete p.ha[id];toast('Bỏ HA cho con này')}else{p.ha[id]=1;toast('Con này có Hidden Ability')}}
+  else{const v=p.ha[id];if(v===undefined){p.ha[id]=1;toast('Đã nở ra có HA')}else if(v===1){p.ha[id]=0;toast('Đã nở ra không có HA')}else{delete p.ha[id];toast('HA tự tính theo bố mẹ')}}
+  save();drawTree();drawSummary();drawSide();if(sel===id)drawDetail()}
+/* Khoá gợi ý loài cho con gốc: cùng nhóm trứng với con ghép cặp (hoặc loài mục tiêu), đúng giới tính của vị trí */
+function lockFor(n){
+  if(!n.parent)return null;
+  const sib=n.parent.kids.find(k=>k!==n),ps=spOf(sib),pi=info(ps),pD=!!(pi&&pi.g.includes(13));
+  const base=pD?null:(pi||info(S.mon)),groups=base?base.g.filter(x=>x!==15):null,role=n.g;
+  const f=d=>{if(d.g.includes(15))return false;if(d.g.includes(13))return !pD;if(pD)return true;
+    if(groups&&!d.g.some(x=>groups.includes(x)))return false;if(d.gr<0)return false;
+    if(role==='m'&&d.gr===8)return false;if(role==='f'&&d.gr===0)return false;return true};
+  const gtxt=role==='m'?'bỏ loài chỉ có giống cái':'bỏ loài chỉ có giống đực';
+  const hint=pD?`Con ghép cặp là Ditto nên gợi ý mọi loài lai được.`
+   :base?`<b class="ha">Đã khoá nhóm trứng.</b> Chỉ gợi ý loài cùng nhóm <b>${esc(groups.map(x=>EG[x]).join(' / '))}</b> với ${esc(base.n)}${pi?' (con ghép cặp)':' (loài mục tiêu)'}, ${gtxt}. Ditto luôn có ở cuối danh sách.`
+   :'Nhập loài mục tiêu hoặc loài của con ghép cặp để khoá nhóm trứng.';
+  return {f,hint}}
+/* IV thực tế: con mua (hoặc con nở ra) có thể không đúng bộ 31 như vị trí trong cây */
+const need=m=>m.X.length+(m.nat?1:0);
+function fitSlots(r,exclude){return flat.filter(m=>m.id!==exclude&&!m.ed&&!m.skip&&m.X.every(k=>r.s.includes(k))&&(!m.nat||r.n)&&need(m)>0)
+  .sort((a,b)=>need(b)-need(a)||a.depth-b.depth).slice(0,30)}
+function slotTxt(m){const gen=Math.max(...flat.map(x=>x.depth))-m.depth+1;return `${m.parent?'Thế hệ '+gen:'Con cuối'} · ${label(m)}${m.g?' · '+(m.g==='m'?'♂':'♀'):''}`}
+function bestOrder(r){const ks=S.stats,res=[];let best=null;
+  const perm=(a,l)=>{if(!a.length){res.push(l);return}a.forEach((x,i)=>perm(a.filter((_,j)=>j!==i),[...l,x]))};perm(ks,[]);
+  for(const o of res){let top=0,topX=null;(function w(n){const sz=n.X.length+(n.nat?1:0);if(n.X.every(k=>r.s.includes(k))&&(!n.nat||r.n)&&sz>top){top=sz;topX=n}n.kids.forEach(w)})(build(o.slice(),S.nat,'r',null,0));
+    const moves=o.reduce((a,x,i)=>a+(x!==ks[i]?1:0),0);if(top&&(!best||top>best.top||(top===best.top&&moves<best.moves)))best={o,top,moves,id:topX.id,X:topX.X,nat:topX.nat}}
+  return best}
+function ivBox(n,R){const p=P(),r=p.iv[n.id];
+  if(n.skip)return '';
+  const on=k=>r?(k==='nat'?!!r.n:r.s.includes(k)):(k==='nat'?n.nat:n.X.includes(k));
+  const chips=ST.map(s=>`<button class="chip" style="--c:${s.c};--t:${s.t}" data-iv="${s.k}" aria-pressed="${on(s.k)}"${R}>${s.n}</button>`).join('')+(S.nat?`<button class="chip" style="--c:var(--nat);--t:var(--natInk)" data-iv="nat" aria-pressed="${on('nat')}"${R}>${esc(S.nature)}</button>`:'');
+  let st='';
+  if(!r)st=`<p class="note">Chưa kiểm. Nếu con ${n.buy?'mua về':'thực tế'} có bộ 31 khác trong cây, bấm các ô trên cho đúng IV thật của nó.</p>`;
+  else if(!n.miss.length&&!n.natMiss){const extra=r.s.filter(k=>!n.X.includes(k));st=`<p class="msg ok">Khớp với vị trí này${extra.length?`, dư thêm ${extra.map(k=>SM[k].n).join(', ')} 31 (không ảnh hưởng)`:''}.</p>`}
+  else{const miss=[...n.miss.map(k=>SM[k].n),...(n.natMiss?[S.nature]:[])];
+    const c=fitSlots(r,n.id);
+    st=`<p class="msg bad">Thiếu ${esc(miss.join(', '))} nên con này không dùng được ở vị trí này.</p>`;
+    if(c.length)st+=`<p class="note">Các vị trí con này dùng được (chưa làm), vị trí lớn nhất trước. Bấm để chuyển con này sang đó, giá và ghi chú đi theo:</p><div class="harad">${(()=>{const seen={};c.forEach(m=>{const t=slotTxt(m);(seen[t]=seen[t]||[]).push(m)});return Object.entries(seen).map(([t,ms])=>`<button class="mini" data-mvto="${ms[0].id}"${R}>${esc(t)}${ms.length>1?` (${ms.length} chỗ)`:''}</button>`).join('')})()}</div>`;
+    const b=bestOrder(r);
+    if(b&&!S.plan&&b.top>(c[0]?need(c[0]):0))st+=`<p class="note">Hoặc đổi thứ tự chỉ số thành <b>${b.o.map(k=>SM[k].n).join(' → ')}</b> để có vị trí ${b.X.length}x31${b.nat?' + nature':''} (${esc(b.X.map(k=>SM[k].n).join(' / '))}) khớp con này. Cây hiện tại được lưu vào lịch sử trước khi đổi.</p><button class="mini" id="reorderBtn"${R}>Đổi thứ tự và đặt con này vào</button>`;
+    else if(!c.length)st+=`<p class="note">Không có vị trí nào trong cây dùng được bộ IV này.</p>`}
+  return `<div class="sk"><h4>IV thực tế của con này</h4><div class="chips">${chips}</div>${r?`<button class="mini" id="ivClear"${R} style="justify-self:start">Đặt lại như trong cây</button>`:''}${st}</div>`}
+function moveRec(from,to){const p=P(),src=flat.find(x=>x.id===from),dst=flat.find(x=>x.id===to);if(!src||!dst)return;
+  ['iv','cost','names','mv','ha'].forEach(f=>{if(p[f][from]!==undefined){p[f][to]=p[f][from];delete p[f][from]}});
+  if(!src.kids.length&&p.sp[from]){if(!dst.kids.length)p.sp[to]=p.sp[from];delete p.sp[from]}
+  const wasDone=p.done[from];delete p.done[from];delete p.buy[from];
+  if(wasDone||src.buy){p.done[to]=1;if(dst.kids.length&&src.buy)p.buy[to]=1}
+  save();sel=to;refresh();navBtns();scrollTo(to);toast('Đã chuyển con này sang vị trí mới')}
+function applyReorder(from){if(RO)return;const p=P(),src=flat.find(x=>x.id===from),r=p.iv[from];if(!r)return;const b=bestOrder(r);if(!b)return;
+  const rec={iv:r,cost:p.cost[from],names:p.names[from],mv:p.mv[from],ha:p.ha[from],buy:!!src.buy,done:!!p.done[from]};
+  addHist();S.stats=b.o.slice();S.curHist=null;const q=P();
+  ['iv','cost','names','mv','ha'].forEach(f=>{if(rec[f]!==undefined)q[f][b.id]=rec[f]});
+  if(rec.done||rec.buy){q.done[b.id]=1;if(rec.buy&&b.id.length<99)q.buy[b.id]=1}
+  save();sel=b.id;refresh();fit();navBtns();setTimeout(()=>scrollTo(b.id),50);toast('Đã đổi thứ tự chỉ số; cây cũ nằm trong lịch sử')}
+/* Chi phí lai ước tính của một lần lai: item hai con bố mẹ cầm + chọn giới tính (nếu con này còn đem đi lai tiếp) */
+function breedEst(n){if(!n.kids.length)return 0;const pr=S.price;let c=0;
+  n.kids.forEach(k=>{if(k.item==='ever')c+=pr.ever;else if(k.item)c+=pr.brace});
+  if(n.parent||S.gRoot)c+=pr.gender;return c}
+function costBox(n,R){const p=P(),leaf=!n.kids.length,v=p.cost[n.id]||'';
+  if(n.skip)return `<div class="sk"><h4>Chi phí thực tế</h4><p class="note">Con này được bỏ qua vì con ở tầng trên đã mua trực tiếp, chi phí không được tính.</p></div>`;
+  const est=breedEst(n);
+  return `<div class="sk"><h4>Chi phí thực tế</h4>
+  ${leaf?'':`<label class="sw" style="font-size:15px"><input type="checkbox" id="buyChk"${n.buy?' checked':''}${R}> Mua trực tiếp con này (bỏ qua các con phía trước)</label>`}
+  <label for="costIn" style="font-size:13px;color:var(--mute)">${leaf||n.buy?'Giá đã mua (¥)':'Chi phí đã bỏ ra cho lần lai này (¥)'}</label>
+  <input type="number" id="costIn" min="0" step="500" inputmode="numeric" placeholder="0" value="${v}"${R}>
+  ${!leaf&&!n.buy?`<button class="mini" id="estBtn"${R}>Điền theo giá item: ${fmt(est)} ¥</button>`:''}
+  <p class="note">Để trống thì tính là 0. ${leaf?'Nhập giá mua con gốc này.':n.buy?'Các con phía trước không cần lai nữa nên không tính tiền.':'Ví dụ tiền Power item, Everstone, chọn giới tính đã dùng.'}</p></div>`}
+function skillBox(n,R){
+  const p=P(),hs=p.ha[n.id],leaf=!n.kids.length;
+  const opt=(v,t)=>`<option value="${v}"${String(hs??'')===String(v)?' selected':''}>${t}</option>`;
+  let haTxt;
+  if(n.ha>=1)haTxt='Con này có Hidden Ability.';
+  else if(n.ha>0)haTxt=`Tỉ lệ con này ra Hidden Ability: <span class="ha">${pct(n.ha)}</span>. Mỗi lần lai ♀ có HA truyền ${pct(HA)}, ♂ chỉ truyền khi lai với Ditto; bố mẹ mất sau mỗi lần lai nên tỉ lệ nhân dồn qua từng đời.`;
+  else haTxt=leaf?'Tick ô trên (hoặc bấm viên kim cương trên thẻ) nếu con gốc này có Hidden Ability.':'0%: không có con ♀ (hoặc con ghép với Ditto) nào phía trước mang HA.';
+  const own=p.mv[n.id];
+  const fromKids=!leaf&&!own?n.mvAll:[];
+  const mvTxt=n.mv.length?`Dự kiến biết: <b>${esc(n.mv.join(', '))}</b>${!leaf&&!own?' (100% nếu là chiêu trứng của loài con; chiêu của mẹ được ưu tiên trước chiêu của bố)':''}.${n.mvAll.length>4?` <span style="color:var(--red)">Quá 4 chiêu, bị bỏ: ${esc(n.mvAll.slice(4).join(', '))}.</span>`:''}`:(leaf?'Nhập chiêu trứng con gốc này đang biết.':'Chưa có chiêu trứng nào được truyền tới.');
+  return `<div class="sk"><h4>Kỹ năng đặc biệt</h4>
+  ${leaf?`<label class="hachk"><input type="checkbox" id="haChk"${hs===1?' checked':''}${R}> <span class="ha">${GEMH}</span> Có Hidden Ability</label>`
+   :`<div style="font-size:13px;color:var(--mute)"><span class="ha">${GEMH}</span> Hidden Ability của con này</div><div class="harad">${[['','Tự tính theo bố mẹ'],['1','Đã nở ra có HA'],['0','Nở ra không có']].map(([v,t])=>`<label><input type="radio" name="haR" value="${v}"${String(hs??'')===v?' checked':''}${R}> ${t}</label>`).join('')}</div>`}
+  <p class="note">${haTxt}</p>
+  <label for="mvIn" style="font-size:13px;color:var(--mute)">Chiêu trứng ${leaf?'đang biết':'(để trống = tự tính từ bố mẹ)'}</label>
+  <input type="text" id="mvIn"${R} placeholder="${leaf?'Ví dụ: Outrage, Iron Head':esc(fromKids.join(', ')||'Tự tính')}" value="${esc((own||[]).join(', '))}">
+  <p class="note">${mvTxt}</p></div>`}
+function scrollTo(id){const n=flat.find(x=>x.id===id),box=$('box');if(!n)return;
+  const svg=$('tree'),vb=svg.viewBox.baseVal,ox=svg.offsetLeft;
+  box.scrollTo({left:ox+(n.x-vb.x)*zoom-box.clientWidth/2,top:(n.y-vb.y)*zoom-box.clientHeight/2,behavior:'smooth'})}
+function toggle(id){if(RO){toast('Đang xem lịch sử nên không sửa được. Bấm “Lai lại cây này” hoặc “Quay lại cây đang làm”.');return}
+  const d=P().done,n=flat.find(x=>x.id===id);
+  if(n&&n.skip){toast('Con này không cần nữa vì con ở tầng trên đã được mua trực tiếp.');return}
+  if(n&&!d[id]&&n.ed){toast('Con này đã được tính là xong vì con ở tầng trên đã lai. Bỏ đánh dấu con đó trước nếu muốn sửa.');return}
+  if(d[id]){delete d[id];delete P().buy[id]}else d[id]=1;save();
+  if(id==='r'&&d[id]){setTimeout(()=>{addHist();toast('Cây đã hoàn thành và được lưu vào lịch sử')},0)}
+  const box=$('box'),sl=box.scrollLeft,st=box.scrollTop;refresh();
+  if(!S.hide){box.scrollLeft=sl;box.scrollTop=st}else if(d[id])scrollTo(id)}
+
+function drawSummary(){
+  const r=stats(),total=flat.length,dn=flat.filter(n=>n.ed).length;
+  $('sum').innerHTML=`<div><b>${r.inner.length}</b><small>lần lai</small></div><div><b>${r.leaves.length}</b><small>con gốc</small></div><div><b>${r.braceN}</b><small>Power item</small></div><div><b>${r.ever}</b><small>Everstone</small></div><div><b>${r.gender}</b><small>lần chọn giới tính</small></div>${r.bad?`<div class="bad"><b>${r.bad}</b><small>cặp lai có vấn đề</small></div>`:''}${r.ivBad?`<div class="bad"><b>${r.ivBad}</b><small>con lệch IV</small></div>`:''}${tree.ha>0?`<div><b class="ha">${GEMH}${pct(tree.ha)}</b><small>tỉ lệ con cuối có HA</small></div>`:''}${tree.mv.length?`<div><b style="color:#0f8b8d">${tree.mv.length}</b><small>chiêu trứng ở con cuối</small></div>`:''}<div class="act"><b>${fmt(r.actual)}</b><small>đã chi thực tế${r.bought?` · ${r.bought} con mua thẳng`:''}</small></div><div class="big"><b>${fmt(r.cost)}</b><small>tổng chi phí ước tính</small></div>`;
+  $('need').innerHTML=`<span class="lab">Cần chuẩn bị:</span>`+S.stats.filter(k=>r.per[k]).map(k=>`<span class="pill" style="--c:${SM[k].c};--t:${SM[k].t}">${r.per[k]} × 1x31 ${SM[k].n}</span>`).join('')+(r.natBase?`<span class="pill" style="--c:var(--nat);color:var(--natInk)">${r.natBase} × ${esc(S.nature)}</span>`:'')+(r.invN?`<span class="pill" style="--c:#a0731a">${r.invN} con từ kho</span>`:'')+
+   `<span class="lab" style="margin-left:8px">Item:</span>`+S.stats.filter(k=>r.brace[k]).map(k=>`<span class="pill o" style="--c:${SM[k].c};--t:${SM[k].t}">${r.brace[k]} × ${SM[k].item}</span>`).join('')+(r.ever?`<span class="pill o" style="--c:var(--nat)">${r.ever} × Everstone</span>`:'');
+  $('progTxt').textContent=`Tiến độ: ${dn}/${total} con`;$('progBar').style.width=(total?dn/total*100:0)+'%'}
+
+function drawSide(){
+  $('statChips').innerHTML=ST.map(s=>`<button class="chip" style="--c:${s.c};--t:${s.t}" data-s="${s.k}" aria-pressed="${S.stats.includes(s.k)}">${s.n}</button>`).join('');
+  $('order').innerHTML=S.stats.map((k,i)=>`<span class="ord" style="--c:${SM[k].c};--t:${SM[k].t}"><button data-mv="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Đưa ${SM[k].n} lên trước">◀</button><span>${i+1}. ${SM[k].n}</span><button data-mv="${i}" data-d="1" ${i<S.stats.length-1?'':'disabled'} aria-label="Đưa ${SM[k].n} ra sau">▶</button></span>`).join('');
+  $('orderHint').textContent=S.stats.length>2?'Thứ tự quyết định số con gốc mỗi loại: chỉ số ở giữa cần nhiều nhất, hai đầu cần ít nhất. Đưa loại 1x31 đắt ra hai đầu.':'Chọn từ 2 chỉ số trở lên (hoặc 1 chỉ số + nature).';
+  {const pr=P(),any=Object.values(pr.ha).some(v=>v===1);$('haNeed').checked=any;$('haGemSide').innerHTML=`<span class="ha">${GEMH}</span>`;
+   $('haHint').innerHTML=any&&tree?`Tỉ lệ con cuối có HA: <b class="ha">${pct(tree.ha)}</b>. Bấm viên kim cương trên thẻ để đổi con mang HA.`:'Bấm viên kim cương trên thẻ con gốc để chọn con mang HA.'}
+  {const inv=S.inv||[],tot=inv.reduce((a,e)=>a+(e.qty|0),0),res=reserved();const rn=Object.values(res).reduce((a,b)=>a+b,0);
+   $('invSum').textContent=inv.length?`Kho có ${tot} con (${inv.length} loại IV)${rn?`, ${rn} con đang nằm trong cây này`:''}.`:'Kho đang trống. Thêm các con có sẵn hoặc định mua ở tab Kho.'}
+  $('planNote').hidden=!S.plan;if(S.plan)$('planTxt').textContent=`Dùng ${flat.filter(n=>n.inv).length} con từ kho. Đổi chỉ số, thứ tự hoặc nature sẽ quay về cây chuẩn.`;
+  $('natOn').checked=S.nat;$('nature').disabled=!S.nat;$('nature').value=S.nature;$('gRoot').checked=S.gRoot;$('hideOn').checked=S.hide;
+  if(document.activeElement!==$('mon'))$('mon').value=S.mon;
+  $('monInfo').innerHTML=S.mon?tyHtml(info(S.mon),true)+spInfoHtml(S.mon).replace(/pill o/g,'x'):''}
+
+function refresh(){drawTree();reconcileInv();drawSide();drawSummary();drawDetail();if(!$('pImg').hidden)drawImg()}
+
+$('nature').innerHTML=NAT.map(([n,u,d])=>`<option value="${n}">${n}${u?` (+${SM[u].n} −${SM[d].n})`:' (trung tính)'}</option>`).join('');
+$('prices').innerHTML=PR.map(([k,l])=>`<label for="p-${k}">${l}</label><input type="number" min="0" step="500" id="p-${k}" data-p="${k}" value="${S.price[k]}">`).join('');
+
+$('statChips').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
+  if(S.stats.includes(k)){if(S.stats.length+(S.nat?1:0)<=2)return;S.stats=S.stats.filter(x=>x!==k)}
+  else S.stats=[...S.stats,k];
+  S.plan=null;sel='r';save();refresh();fit()};
+$('order').onclick=e=>{const b=e.target.closest('[data-mv]');if(!b||b.disabled)return;const i=+b.dataset.mv,j=i+ +b.dataset.d,a=S.stats;[a[i],a[j]]=[a[j],a[i]];S.plan=null;sel='r';save();refresh()};
+$('natOn').onchange=e=>{if(!e.target.checked&&S.stats.length<2){e.target.checked=true;return}S.nat=e.target.checked;S.plan=null;sel='r';save();refresh();fit()};
+$('nature').onchange=e=>{S.nature=e.target.value;save();refresh()};
+$('mon').oninput=e=>{const v=e.target.value.trim(),i=info(v);S.mon=i?i.n:v;save();drawTree();drawSummary();drawDetail();$('monInfo').innerHTML=S.mon?tyHtml(info(S.mon),true)+spInfoHtml(S.mon).replace(/pill o/g,'x'):''};
+$('haNeed').onchange=e=>{const p=P();
+  if(e.target.checked){const leaf=flat.find(n=>!n.kids.length&&n.fc);if(leaf){p.ha[leaf.id]=1;toast('Đã đặt HA cho con gốc dòng ♀. Đưa HA vào gần con cuối hơn sẽ dễ giữ được HA.')}}
+  else{p.ha={};}save();refresh()};
+$('gRoot').onchange=e=>{S.gRoot=e.target.checked;save();drawSummary()};
+$('prices').oninput=e=>{const k=e.target.dataset.p;if(!k)return;S.price[k]=Math.max(0,+e.target.value||0);save();drawSummary()};
+$('zIn').onclick=()=>{zoom=Math.min(2.5,zoom*1.2);applyZoom()};
+$('zOut').onclick=()=>{zoom=Math.max(.3,zoom/1.2);applyZoom()};
+$('zFit').onclick=fit;
+const svgEl=$('tree');
+svgEl.addEventListener('click',e=>{const hb=e.target.closest('[data-ha]');if(hb){haToggle(hb.dataset.ha);return}
+  const inf=e.target.closest('[data-info]');if(inf){openInfo(inf.dataset.info);return}
+  const g=e.target.closest('.nd');if(g)toggle(g.dataset.id)});
+svgEl.addEventListener('keydown',e=>{const g=e.target.closest('.nd');if(!g)return;
+  if(e.key==='i'||e.key==='I'){openInfo(g.dataset.id)}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(g.dataset.id)}});
+let lastFocus=null;
+function openInfo(id){sel=id;drawTree();drawDetail();if($('modal').hidden){lastFocus=document.activeElement;$('modal').hidden=false;document.body.classList.add('mopen')}
+  navBtns();setTimeout(()=>{const f=$('det').querySelector('#sp')||$('mClose');f.focus()},30)}
+function closeInfo(){if($('modal').hidden)return;$('modal').hidden=true;acHide();document.body.classList.remove('mopen');drawTree();
+  const g=svgEl.querySelector(`[data-id="${sel}"]`);(g||lastFocus||document.body).focus&&(g||lastFocus).focus()}
+function navBtns(){const n=flat.find(x=>x.id===sel);$('mParent').hidden=!(n&&n.parent);}
+$('mClose').onclick=closeInfo;
+$('modal').addEventListener('pointerdown',e=>{if(e.target===$('modal'))closeInfo()});
+$('mParent').onclick=()=>{const n=flat.find(x=>x.id===sel);if(n&&n.parent){sel=n.parent.id;drawTree();drawDetail();navBtns();scrollTo(sel)}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden&&$('acl').hidden){e.preventDefault();closeInfo()}
+  if(e.key==='Tab'&&!$('modal').hidden){const f=[...$('modal').querySelectorAll('button,input,select,textarea,[tabindex]')].filter(x=>!x.disabled&&!x.hidden&&x.offsetParent);if(!f.length)return;
+    if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus()}}});
+function setSide(hidden){S.sideHidden=hidden;$('pTree').classList.toggle('noside',hidden);$('sideBtn').setAttribute('aria-expanded',String(!hidden));$('sideTxt').textContent=hidden?'Hiện menu':'Ẩn menu';save();setTimeout(fit,0)}
+$('sideBtn').onclick=()=>setSide(!S.sideHidden);
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+$('hideOn').onchange=e=>{S.hide=e.target.checked;save();drawTree();fit()};
+
+$('resetBtn').onclick=()=>{const b=$('resetBtn');
+  if(!resetArm){resetArm=true;b.textContent='Bấm lần nữa để xoá';setTimeout(()=>{resetArm=false;b.textContent='Xoá tiến độ'},3000);return}
+  resetArm=false;b.textContent='Xoá tiến độ';delete S.prog[sig()];save();refresh()};
+$('copyBtn').onclick=async()=>{const r=stats(),b=$('copyBtn');
+  const lv=r.leaves.map(l=>`- ${l.g==='m'?'♂':l.g==='f'?'♀':''} ${l.sp||'(chưa chọn loài)'}: ${label(l)}`);
+  const lines=[`Cây lai: ${S.mon||'Pokémon'} ${S.stats.length}x31 (${S.stats.map(k=>SM[k].n).join('/')})${S.nat?' + '+S.nature:''}`,'',
+   'Con gốc:',...S.stats.map(k=>`- ${r.per[k]} con 1x31 ${SM[k].n}`),...(r.natBase?[`- ${r.natBase} con ${S.nature}`]:[]),'',
+   'Danh sách từng con gốc:',...lv,'','Item:',
+   ...S.stats.filter(k=>r.brace[k]).map(k=>`- ${r.brace[k]} ${SM[k].item} (${SM[k].n})`),...(r.ever?[`- ${r.ever} Everstone`]:[]),'',
+   `Số lần lai: ${r.inner.length}, chọn giới tính: ${r.gender} lần`,`Tổng chi phí ước tính: ${fmt(r.cost)}`,`Đã chi thực tế: ${fmt(r.actual)}`];
+  try{await navigator.clipboard.writeText(lines.join('\n'));b.textContent='Đã sao chép'}catch(e){b.textContent='Không sao chép được'}
+  setTimeout(()=>b.textContent='Sao chép danh sách mua',1800)};
+
+/* Ảnh: thu nhỏ về tối đa 96px để lưu gọn; ảnh pixel nhỏ được phóng theo bội số nguyên cho nét */
+function shrink(file){return new Promise((ok,no)=>{
+  if(!file||!/^image\//.test(file.type)){no(new Error('Không phải file ảnh'));return}
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const M=96,w=im.naturalWidth,h=im.naturalHeight,small=Math.max(w,h)<=M;
+    const k=small?Math.max(1,Math.floor(M/Math.max(w,h))):M/Math.max(w,h),W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k));
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=!small;x.drawImage(im,0,0,W,H);
+    URL.revokeObjectURL(url);let d=c.toDataURL('image/png');if(d.length>40000){const wb=c.toDataURL('image/webp',.9);if(wb.startsWith('data:image/webp'))d=wb}ok(d)};
+  im.onerror=()=>{URL.revokeObjectURL(url);no(new Error('Không đọc được ảnh'))};im.src=url})}
+let pick=null;
+function choose(target){pick=target;$('fileIn').value='';$('fileIn').click()}
+async function setImg(target,file){
+  try{const d=await shrink(file);const [kind,key]=target;const old=IMG[kind][key];IMG[kind][key]=d;
+    if(!saveImg()){if(old)IMG[kind][key]=old;else delete IMG[kind][key];return}
+    drawImg();drawTree();drawDetail();toast('Đã lưu ảnh')}catch(e){toast(e.message)}}
+$('fileIn').onchange=e=>{const f=e.target.files[0];if(f&&pick)setImg(pick,f)};
+
+function tile(kind,key,title,subt,ph,c){
+  const own=IMG[kind][key],im=own||(kind==='item'?defImg('item',key):defImg('sp',key));if(!own&&im)subt=(subt?subt+' · ':'')+'ảnh mặc định';
+  return `<div class="tile" data-k="${kind}" data-key="${esc(key)}"><div class="thumb">${im?`<img src="${im}" alt="Ảnh ${esc(title)}">`:`<span class="ph" style="--c:${c};--t:${(ST.find(x=>x.c===c)||{}).t||'#fff'}">${esc(ph)}</span>`}</div><b>${esc(title)}</b>${subt?`<small>${esc(subt)}</small>`:''}
+  <div class="row"><button class="mini" data-pick>${im?'Đổi ảnh':'Chọn ảnh'}</button>${own?`<button class="mini" data-del>${defImg(kind,key,true)?'Về ảnh mặc định':'Xoá'}</button>`:''}</div></div>`}
+function drawImg(){
+  $('itemTiles').innerHTML=ST.map(s=>tile('item',s.k,s.item,'truyền '+s.n,s.n,s.c)).join('')+tile('item','ever','Everstone','truyền nature','Ever','var(--nat)');
+  const used=[...new Set(flat.map(n=>n.sp).filter(Boolean).map(sp=>{const i=info(sp);return i?i.n:sp}))];
+  const saved=Object.keys(IMG.sp);
+  const list=[...used.map(n=>n.toLowerCase()),...saved].filter((v,i,a)=>a.indexOf(v)===i);
+  $('spTiles').innerHTML=list.length?list.map(k=>{const i=info(k),nm=i?i.n:k,inTree=used.some(u=>u.toLowerCase()===k);
+    return tile('sp',k,nm,inTree?'đang dùng trong cây':'đã lưu',nm.slice(0,2),'var(--empty)')}).join(''):'<p class="sub">Chưa có loài nào. Nhập loài mục tiêu hoặc chọn loài cho các con gốc trong cây.</p>';
+  let kb=0;try{kb=((localStorage.getItem(IKEY)||'').length+(localStorage.getItem(KEY)||'').length)/1024}catch(e){}
+  $('usage').textContent=`Đang dùng khoảng ${Math.round(kb)} KB bộ nhớ trình duyệt (${Object.keys(IMG.item).length} ảnh item, ${saved.length} ảnh Pokémon).`}
+$('pImg').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const target=[t.dataset.k,t.dataset.key];
+  if(e.target.closest('[data-pick]'))choose(target);
+  else if(e.target.closest('[data-del]')){delete IMG[target[0]][target[1]];saveImg();drawImg();drawTree();drawDetail()}});
+$('pImg').addEventListener('dragover',e=>{const t=e.target.closest('.tile');if(!t)return;e.preventDefault();t.classList.add('drag')});
+$('pImg').addEventListener('dragleave',e=>{const t=e.target.closest('.tile');if(t)t.classList.remove('drag')});
+$('pImg').addEventListener('drop',e=>{const t=e.target.closest('.tile');if(!t)return;e.preventDefault();t.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)setImg([t.dataset.k,t.dataset.key],f)});
+$('newSpBtn').onclick=()=>{const v=$('newSp').value.trim();if(!v){toast('Nhập tên loài trước');$('newSp').focus();return}const i=info(v);choose(['sp',(i?i.n:v).toLowerCase()]);$('newSp').value=''};
+
+function showTab(id){document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
+  ['pTree','pImg','pInv','pHist'].forEach(x=>$(x).hidden=x!==id);if(id==='pImg')drawImg();else if(id==='pHist')drawHist();else if(id==='pInv')drawInv();else{drawSide();fit()}}
+
+/* Gợi ý tên loài */
+let acT=null,acI=-1,acL=[];
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9♀♂]/g,'');
+function acShow(inp){const q=norm(inp.value),F=inp._f;if(!q&&!F){acHide();return}
+  let pool=F?NAMES.filter(n=>F(DEX[n.toLowerCase()])):NAMES;
+  if(F)pool=[...pool.filter(n=>n!=='Ditto'),...pool.filter(n=>n==='Ditto')];
+  const a=pool.filter(n=>norm(n).startsWith(q)),b=q?pool.filter(n=>!norm(n).startsWith(q)&&norm(n).includes(q)):[];acL=[...a,...b];if(F){const d=acL.includes('Ditto');acL=acL.filter(x=>x!=='Ditto').slice(0,59);if(d)acL.push('Ditto')}else acL=acL.slice(0,8);
+  if(!acL.length||(acL.length===1&&norm(acL[0])===q)){acHide();return}
+  acT=inp;acI=-1;const r=inp.getBoundingClientRect(),el=$('acl');
+  el.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.max(r.width,280)-8))+'px';el.style.top=(r.bottom+4)+'px';el.style.width=Math.max(r.width,280)+'px';
+  el.innerHTML=acL.map((n,i)=>{const d=DEX[n.toLowerCase()],im=imgSp(n,true);return `<button type="button" data-i="${i}" role="option">${im?`<img src="${im}" alt="">`:''}<b>${esc(n)}</b><span class="tys">${tyHtml(d,true)}</span></button>`}).join('');el.hidden=false}
+function acHide(){$('acl').hidden=true;acT=null}
+function acPick(i){const inp=acT;if(!inp||!acL[i])return;inp.value=acL[i];acHide();inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[data-ac]'))acShow(e.target)});
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input[data-ac]')&&(e.target.value||e.target._f))acShow(e.target)});
+document.addEventListener('click',e=>{if(e.target.matches&&e.target.matches('input[data-ac]')&&e.target._f&&$('acl').hidden)acShow(e.target)});
+document.addEventListener('focusout',e=>{if(e.target===acT)setTimeout(()=>{if(document.activeElement!==acT)acHide()},120)});
+document.addEventListener('keydown',e=>{if(!acT||e.target!==acT||$('acl').hidden)return;const bs=$('acl').querySelectorAll('button');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();acI=(acI+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===acI));bs[acI].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'){e.preventDefault();acPick(acI<0?0:acI)}else if(e.key==='Escape')acHide()});
+$('acl').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(!b)return;e.preventDefault();acPick(+b.dataset.i)});
+addEventListener('scroll',e=>{if(e.target!==$('acl')&&acT)acHide()},true);
+
+/* Thêm nhiều ảnh: ghép theo tên file */
+$('multiBtn').onclick=()=>{$('multiIn').value='';$('multiIn').click()};
+$('multiIn').onchange=async e=>{const fs=[...e.target.files];let ok=0;const miss=[];const keys=Object.keys(DEX);
+  for(const f of fs){const raw=f.name.replace(/\.[^.]+$/,''),base=norm(raw.replace(/\d+/g,'')),num=parseInt((raw.match(/\d+/)||[''])[0],10);
+    let k=base?keys.find(k=>norm(k)===base):null;if(!k&&num>=1&&num<=NAMES.length)k=NAMES[num-1].toLowerCase();
+    if(!k){miss.push(f.name);continue}
+    try{IMG.sp[k]=await shrink(f);ok++}catch(err){miss.push(f.name)}}
+  if(!saveImg())return;drawImg();drawTree();drawDetail();
+  toast(`Đã thêm ${ok} ảnh`+(miss.length?`. Không nhận ra loài: ${miss.slice(0,4).join(', ')}${miss.length>4?'…':''}`:''))};
+
+/* Con trong kho đang được cây hiện tại dùng mà chưa bị lai mất */
+function reserved(){const r={},u=(S.prog[sig()]||{}).used||{};flat.forEach(n=>{if(n.inv&&!u[n.id])r[n.inv.id]=(r[n.inv.id]||0)+1});return r}
+/* Trừ con khỏi kho khi bước lai dùng nó đã xong (con lai ra từ nó được đánh dấu), trả lại khi bỏ đánh dấu */
+function reconcileInv(){if(RO||!S.plan)return;const p=P();p.used=p.used||{};const want={};let minus=0,plus=0;
+  flat.forEach(n=>{if(n.inv&&n.parent&&n.parent.ed&&!n.parent.skip)want[n.id]=n.inv});
+  for(const id in want)if(!p.used[id]){const e=S.inv.find(x=>x.id===want[id].id);
+    if(e){p.used[id]={id:e.id,snap:Object.assign({},e,{qty:0})};e.qty=Math.max(0,(e.qty|0)-1);if(!e.qty)S.inv=S.inv.filter(x=>x!==e);minus++}
+    else p.used[id]={id:want[id].id,snap:null}}
+  for(const id in p.used)if(!want[id]){const u=p.used[id],e=S.inv.find(x=>x.id===u.id);
+    if(e)e.qty=(e.qty|0)+1;else if(u.snap)S.inv.push(Object.assign({},u.snap,{qty:1}));delete p.used[id];plus++}
+  if(minus||plus){save();if(minus)toast(`Đã trừ ${minus} con khỏi kho vì đã dùng để lai`);else toast(`Đã trả ${plus} con về kho`)}}
+/* Kho & tối ưu: dựng cây với cách tách chỉ số tự do để dùng các con có sẵn.
+   Lai con X từ A = X bỏ a (cầm brace b) và B = X bỏ b (cầm brace a), a, b bất kỳ trong X.
+   Có nature: A = X bỏ x + nature (cầm Everstone), B = X (cầm brace x). Chọn cách tách rẻ nhất bằng quy hoạch động. */
+S.inv=S.inv||[];let draft={s:[],n:false};
+const keyOf=X=>X.slice().sort().join(',');
+function optimize(useInv){
+  const T=S.stats.slice(),pr=S.price,ord=x=>T.indexOf(x),srt=X=>X.slice().sort((a,b)=>ord(a)-ord(b));
+  const tgt=info(S.mon),inv=useInv?S.inv:[],avail={};inv.forEach(e=>avail[e.id]=Math.max(0,e.qty|0));
+  /* Ràng buộc: dòng ♀ từ con cuối (giữ loài) phải đúng họ loài mục tiêu; giới tính con trong kho phải khớp vị trí; loài khác phải chung nhóm trứng */
+  const ok=(e,X,nat,g,mT)=>{if(!X.every(k=>e.s.includes(k))||(nat&&!e.n))return false;
+    const i=info(e.sp),eg=e.g||(i&&i.gr===0?'m':i&&i.gr===8?'f':'');
+    if(i&&i.g.includes(15))return false;
+    if(i&&i.gr<0&&!i.g.includes(13))return false;
+    if(g&&eg&&!(i&&i.g.includes(13))&&eg!==g)return false;
+    if(mT){if(!e.sp)return true;if(!i||i.g.includes(13))return false;return !tgt||i.ch===tgt.ch}
+    if(i&&tgt&&!i.g.includes(13)&&!i.g.some(x=>tgt.g.includes(x)))return false;return true};
+  const subsets=[];(function gen(i,cur){if(i===T.length){subsets.push(cur);return}gen(i+1,cur);gen(i+1,[...cur,T[i]])})(0,[]);
+  const by=subsets.slice().sort((a,b)=>a.length-b.length);
+  /* thử cách tách của cây chuẩn trước (bỏ chỉ số đầu / cuối) để khi bằng giá thì giữ dáng cây quen thuộc */
+  const pairs=n=>{const r=[[0,n-1]];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(!(i===0&&j===n-1))r.push([i,j]);return r};
+  const K=(X,nat,g,mT)=>keyOf(X)+(nat?'N':'')+'|'+(g||'-')+(mT?'T':'');
+  function dp(){const M={};const roles=[['m',false],['f',false],['f',true],['',true]];
+    for(const nat of [false,true])for(const X of by){if(!nat&&!X.length)continue;
+      for(const [g,mT] of roles){let best={c:Infinity};
+        for(const e of inv)if(avail[e.id]>0&&(e.price||0)<best.c&&ok(e,X,nat,g,mT))best={c:e.price||0,e};
+        if(!nat&&X.length===1&&pr.base<best.c)best={c:pr.base,leaf:true};
+        if(nat&&!X.length&&pr.natb<best.c)best={c:pr.natb,leaf:true};
+        const sub=(Y,n2,g2,t2)=>M[K(Y,n2,g2,t2)].c;
+        if(!nat&&X.length>=2)for(const [i,j] of pairs(X.length)){const A=X.filter(x=>x!==X[j]),B=X.filter(x=>x!==X[i]);
+          for(const f of [1,0]){const gA=f===0?'f':'m',gB=f===1?'f':'m';
+            const c=sub(A,false,gA,mT&&f===0)+sub(B,false,gB,mT&&f===1)+2*pr.brace+pr.gender;if(c<best.c)best={c,split:[A,B,X[i],X[j]],f}}}
+        if(nat&&X.length)for(const x of X.slice().reverse()){const A=X.filter(y=>y!==x);
+          for(const f of [0,1]){const gA=f===0?'f':'m',gB=f===1?'f':'m';
+            const c=sub(A,true,gA,mT&&f===0)+sub(X,false,gB,mT&&f===1)+pr.ever+pr.brace+pr.gender;if(c<best.c)best={c,nsplit:[A,X,x],f}}}
+        M[K(X,nat,g,mT)]=best}}
+    return M}
+  function make(X,nat,item,g,mT){const b=dp()[K(X,nat,g,mT)];
+    if(b.e){avail[b.e.id]--;const e=b.e;return {X:srt(X),nat,item,inv:{id:e.id,price:e.price||0,s:e.s.slice(),n:!!e.n,g:e.g||'',sp:e.sp||''}}}
+    if(b.leaf)return {X:srt(X),nat,item};
+    const f=b.f;
+    if(b.split){const [A,B,a,bb]=b.split,kA=make(A,false,a,f===0?'f':'m',mT&&f===0),kB=make(B,false,bb,f===1?'f':'m',mT&&f===1);return {X:srt(X),nat,item,f,kids:[kA,kB]}}
+    const [A,XX,x]=b.nsplit,kA=make(A,true,'ever',f===0?'f':'m',mT&&f===0),kB=make(XX,false,x,f===1?'f':'m',mT&&f===1);return {X:srt(X),nat,item,f,kids:[kA,kB]}}
+  return make(T,S.nat,null,'',true)}
+function planCost(o,isRoot){const pr=S.price;if(o.inv)return o.inv.price;if(!o.kids)return o.nat&&!o.X.length?pr.natb:pr.base;
+  let c=(isRoot&&!S.gRoot)?0:pr.gender;o.kids.forEach(k=>{c+=planCost(k,false)+(k.item==='ever'?pr.ever:pr.brace)});return c}
+function countInv(o){return (o.inv?1:0)+(o.kids||[]).reduce((a,k)=>a+countInv(k),0)}
+function applyPlan(o){if(RO)return;addHist();S.plan={id:Date.now().toString(36),tree:o};S.curHist=null;sel='r';const p=P();
+  const L=[];(function w(x,id){if(x.inv)L.push([id,x]);(x.kids||[]).forEach((k,i)=>w(k,id+i))})(o,'r');
+  L.forEach(([id,x])=>{p.done[id]=1;if(x.inv.price)p.cost[id]=x.inv.price;p.iv[id]={s:x.inv.s.slice(),n:x.inv.n};if(x.inv.sp)p.sp[id]=x.inv.sp});
+  compute();let conflict=0;
+  L.forEach(([id,x])=>{if(!x.inv.g)return;const n=flat.find(m=>m.id===id);if(!n||!n.parent||n.g===x.inv.g)return;
+    const sib=n.parent.kids.find(k=>k!==n);if(sib.inv&&sib.inv.g&&sib.inv.g===x.inv.g){conflict++;return}p.flips[n.parent.id]=p.flips[n.parent.id]?0:1;compute()});
+  save();showTab('pTree');refresh();fit();toast(conflict?`Đã áp dụng cây tối ưu. ${conflict} cặp có 2 con cùng giới tính, cần chọn lại.`:'Đã áp dụng cây tối ưu theo kho; cây cũ nằm trong lịch sử.')}
+let lastPlan=null;
+function drawInv(){
+  const pr=S.price,pair=2*pr.base+2*pr.brace+pr.gender;
+  $('cmpTxt').innerHTML=`Tự lai một con 2x31 tốn khoảng <b>${fmt(pair)} ¥</b> (2 con 1x31 + 2 Power item + chọn giới tính, theo bảng giá ở tab Cây lai). Con F2 nào rẻ hơn mức này thì nên mua.`;
+  $('invChips').innerHTML=ST.map(s=>`<button class="chip" style="--c:${s.c};--t:${s.t}" data-ic="${s.k}" aria-pressed="${draft.s.includes(s.k)}">${s.n}</button>`).join('')+(S.nat?`<button class="chip" style="--c:var(--nat);--t:var(--natInk)" data-ic="nat" aria-pressed="${draft.n}">${esc(S.nature)}</button>`:'');
+  $('invHint').textContent=draft.s.length||draft.n?`Đang chọn: ${draft.s.length}x31${draft.n?' + '+S.nature:''}`:'Bấm các ô chỉ số 31 của con này.';
+  if(!flat.length)compute();const RS=reserved();
+  $('invList').innerHTML=S.inv.length?S.inv.map(e=>{const fit=e.s.filter(k=>S.stats.includes(k));
+    return `<div class="ie" data-e="${esc(e.id)}"><div class="l">${e.s.map(k=>`<span class="pill" style="--c:${SM[k].c};--t:${SM[k].t}">${SM[k].n}</span>`).join('')}${e.n?`<span class="pill" style="--c:var(--nat);color:var(--natInk)">${esc(S.nature)}</span>`:''}
+      ${e.g?`<span class="gb g-${e.g}" style="width:26px;height:26px;font-size:17px">${e.g==='m'?'♂':'♀'}</span>`:''}${e.sp?`<b>${esc(e.sp)}</b>`:''}${(()=>{const i=info(e.sp),t=info(S.mon);if(!i||!t||i.g.includes(13))return '';if(i.g.includes(15)||!i.g.some(x=>t.g.includes(x)))return `<small style="color:var(--red)">(không chung nhóm trứng với ${esc(t.n)}, cây này không dùng được)</small>`;if(i.ch!==t.ch)return `<small style="color:var(--mute)">(khác loài mục tiêu: chỉ dùng ở vị trí ♂ / nhánh phụ)</small>`;return ''})()}${RS[e.id]?`<span class="pill o" style="--c:var(--ok)">${RS[e.id]} con đang nằm trong cây hiện tại</span>`:''}${fit.length<e.s.length?`<small style="color:var(--mute)">(cây này chỉ dùng ${fit.map(k=>SM[k].n).join(', ')||'không chỉ số nào'})</small>`:''}</div>
+      <div class="r"><label class="hint" style="margin:0">Giá</label><input type="number" min="0" step="500" data-f="price" value="${e.price||0}" aria-label="Giá"><label class="hint" style="margin:0">SL</label><input class="q" type="number" min="0" step="1" data-f="qty" value="${e.qty}" aria-label="Số lượng"><button class="mini" data-del>Xoá</button></div></div>`}).join('')
+   :'<p class="hint">Kho đang trống.</p>';
+}
+$('invChips').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;const k=b.dataset.ic;if(k==='nat')draft.n=!draft.n;else draft.s=draft.s.includes(k)?draft.s.filter(x=>x!==k):ST.map(x=>x.k).filter(x=>x===k||draft.s.includes(x));drawInv()};
+$('invAdd').onclick=()=>{if(!draft.s.length&&!draft.n){toast('Chọn ít nhất một chỉ số 31');return}const v=$('invSp').value.trim(),i=info(v);
+  S.inv.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),s:draft.s.slice(),n:draft.n,g:$('invG').value,sp:i?i.n:v,price:Math.max(0,+$('invPrice').value||0),qty:Math.max(1,+$('invQty').value||1)});
+  draft={s:[],n:false};$('invSp').value='';$('invPrice').value='';$('invQty').value=1;$('invG').value='';save();drawInv();toast('Đã thêm vào kho')};
+$('invList').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const en=S.inv.find(x=>x.id===e.target.closest('[data-e]').dataset.e);if(!en)return;en[f]=Math.max(0,+e.target.value||0);save()});
+$('invList').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const id=e.target.closest('[data-e]').dataset.e;S.inv=S.inv.filter(x=>x.id!==id);save();drawInv()});
+$('optBtn').onclick=()=>{if(RO){toast('Đang xem lịch sử');return}if(!S.inv.length){toast('Kho đang trống, thêm Pokémon ở tab Kho trước');showTab('pInv');return}
+  const o=optimize(true),c=planCost(o,true),n=countInv(o),sc=planCost(optimize(false),true);lastPlan=o;
+  $('optRes').innerHTML=`<div class="res"><div>Cây tối ưu: <b class="big">${fmt(c)} ¥</b><br>Cây chuẩn: ${fmt(sc)} ¥<br><b style="color:${sc-c>0?'var(--ok)':'var(--mute)'}">${sc-c>0?'Tiết kiệm '+fmt(sc-c)+' ¥':'Không rẻ hơn cây chuẩn'}</b></div>
+   <div class="hint" style="margin:0">Dùng ${n} con từ kho${n?'':' (không con nào rẻ hơn tự lai)'}. Tính theo giá trong kho và bảng giá ở tab Cây lai.</div>
+   <div class="row" style="flex-wrap:wrap"><button class="btn pri" id="applyOpt"${n?'':' disabled'}>Áp dụng cây này</button><button class="btn" id="dropOpt">Bỏ qua</button></div></div>`;
+  $('dropOpt').onclick=()=>{$('optRes').innerHTML=''};
+  $('applyOpt').onclick=()=>{$('optRes').innerHTML='';applyPlan(lastPlan)}};
+$('goInv').onclick=()=>showTab('pInv');
+$('planOff').onclick=()=>{if(RO)return;addHist();S.plan=null;S.curHist=null;sel='r';save();refresh();fit();drawInv();toast('Đã quay về cây chuẩn; cây tối ưu nằm trong lịch sử')};
+
+/* Lịch sử lai */
+const HKEY='pokemmo-breed-hist-v1';let HIST=[];
+try{HIST=JSON.parse(localStorage.getItem(HKEY)||'[]')||[]}catch(e){HIST=[]}
+const saveHist=()=>{try{localStorage.setItem(HKEY,JSON.stringify(HIST))}catch(e){toast('Bộ nhớ trình duyệt đã đầy, xoá bớt lịch sử hoặc ảnh.')}};
+function addHist(){if(RO)return;const r=stats(),k=sig();
+  const h={id:Date.now().toString(36),at:Date.now(),name:`${S.mon||'Pokémon'} ${S.stats.length}x31${S.nat?' '+S.nature:''}`,stats:S.stats.slice(),nat:S.nat,nature:S.nature,mon:S.mon,gRoot:S.gRoot,price:Object.assign({},S.price),plan:S.plan?JSON.parse(JSON.stringify(S.plan)):null,
+    prog:JSON.parse(JSON.stringify(P())),cost:r.cost,actual:r.actual,total:flat.length,done:flat.filter(n=>n.ed).length,complete:!!tree.ed,ha:tree.ha,mv:tree.mv.slice()};
+  const cur=S.curHist&&S.curHist.sig===k?HIST.findIndex(x=>x.id===S.curHist.id):-1;
+  if(cur>=0){h.id=HIST[cur].id;HIST.splice(cur,1)}
+  HIST.unshift(h);S.curHist={sig:k,id:h.id};save();saveHist();if(!$('pHist').hidden)drawHist()}
+function drawHist(){
+  $('hList').innerHTML=HIST.length?HIST.map(h=>{const im=imgSp(h.mon);
+    return `<div class="hi" data-h="${esc(h.id)}"><div class="av">${im?`<img src="${im}" alt="">`:esc((h.mon||'?').slice(0,2))}</div>
+    <div><b>${esc(h.name)}</b> <span class="st${h.complete?'':' w'}">${h.complete?'Hoàn thành':'Đang làm'}</span>
+    <div class="meta"><span>${new Date(h.at).toLocaleString('vi-VN')}</span><span>${h.stats.map(k=>SM[k]?SM[k].n:k).join(' / ')}</span><span>Ước tính ${fmt(h.cost)} ¥</span>${h.actual!=null?`<span style="color:#a0731a;font-weight:700">Thực tế ${fmt(h.actual)} ¥</span>`:''}<span>${h.done}/${h.total} con</span>${h.ha>0?`<span class="ha">${GEMH} ${pct(h.ha)}</span>`:''}${h.mv&&h.mv.length?`<span>★ ${esc(h.mv.join(', '))}</span>`:''}</div>
+    <div class="pg"><i style="width:${h.total?h.done/h.total*100:0}%"></i></div></div>
+    <div class="acts"><button class="btn pri" data-a="view">Xem cây</button><button class="btn" data-a="use">Lai lại</button><button class="btn warn" data-a="del">Xoá</button></div></div>`}).join('')
+   :'<p style="color:var(--mute)">Chưa có cây nào trong lịch sử. Bấm “Lưu vào lịch sử” ở tab Cây lai, hoặc đánh dấu con cuối đã lai xong.</p>'}
+function applyHist(h,keepDone){S.plan=h.plan?JSON.parse(JSON.stringify(h.plan)):null;S.stats=h.stats.slice();S.nat=h.nat;S.nature=h.nature;S.mon=h.mon;S.gRoot=h.gRoot;S.price=Object.assign({},S.price,h.price);
+  const pr=JSON.parse(JSON.stringify(h.prog));if(!keepDone)pr.done={};S.prog[sig()]=pr;sel='r'}
+function viewHist(id){const h=HIST.find(x=>x.id===id);if(!h)return;if(!RO)BACK=JSON.stringify(S);RO=h;S=JSON.parse(BACK);applyHist(h,true);
+  document.body.classList.add('ro');$('roBar').hidden=false;$('roName').textContent=h.name;$('roDate').textContent='· '+new Date(h.at).toLocaleString('vi-VN');showTab('pTree');refresh();fit()}
+function exitView(){if(!RO)return;S=JSON.parse(BACK);BACK=null;RO=null;document.body.classList.remove('ro');$('roBar').hidden=true;sel='r';refresh();fit()}
+function useHist(id){const h=HIST.find(x=>x.id===id);if(!h)return;exitView();if(flat.some(n=>n.ed)||Object.keys(P().sp).length)addHist();
+  applyHist(h,false);S.curHist=null;save();showTab('pTree');refresh();fit();toast('Đã mở lại cấu hình, loài và chiêu trứng của cây này; tiến độ bắt đầu từ đầu.')}
+let delArm=null;
+$('hList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-h]').dataset.h,a=b.dataset.a;
+  if(a==='view')viewHist(id);else if(a==='use')useHist(id);
+  else if(a==='del'){if(delArm!==id){delArm=id;b.textContent='Bấm lần nữa';setTimeout(()=>{if(delArm===id){delArm=null;b.textContent='Xoá'}},3000);return}
+    delArm=null;HIST=HIST.filter(x=>x.id!==id);if(RO&&RO.id===id)exitView();saveHist();drawHist()}});
+$('histBtn').onclick=()=>{addHist();toast('Đã lưu vào lịch sử')};
+$('roExit').onclick=exitView;$('roUse').onclick=()=>useHist(RO.id);
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
+
+$('bkCopy').onclick=async()=>{const b=$('bkCopy');try{await navigator.clipboard.writeText(JSON.stringify({app:'pokemmo-breed',v:2,state:RO?JSON.parse(BACK):S,img:IMG,hist:HIST}));b.textContent='Đã sao chép'}catch(e){b.textContent='Không sao chép được'}setTimeout(()=>b.textContent='Sao chép bản sao lưu',1800)};
+$('bkLoad').onclick=()=>{try{const d=JSON.parse($('bkText').value);if(!d||d.app!=='pokemmo-breed')throw 0;
+  exitView();if(d.state&&Array.isArray(d.state.stats)){S=Object.assign(S,d.state,{price:Object.assign(S.price,d.state.price||{})});save()}
+  if(d.img){IMG={item:d.img.item||{},sp:d.img.sp||{}};saveImg()}
+  if(Array.isArray(d.hist)){HIST=d.hist;saveHist()}
+  $('bkText').value='';refresh();drawImg();toast('Đã khôi phục')}catch(e){toast('Bản sao lưu không hợp lệ')}};
+
+if(S.sideHidden){$('pTree').classList.add('noside');$('sideBtn').setAttribute('aria-expanded','false');$('sideTxt').textContent='Hiện menu'}
+refresh();fit();
+/* Khi chạy trên GitHub Pages hoặc localhost: cho phép cài app (PWA) và dùng không cần mạng */
+try{if(window.top===window&&/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator){
+  const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
+  const ic=document.createElement('link');ic.rel='icon';ic.href='icon-192.png';document.head.appendChild(ic);
+  navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch(e){}
+}
+</script>
+</body>
+</html>
