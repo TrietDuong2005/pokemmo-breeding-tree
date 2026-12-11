@@ -49,6 +49,17 @@ h1,h2,h3{margin:0;line-height:1.1}
 <div class="hctl"><select id="themeSel" aria-label="Giao diện"><option value="auto">Giao diện: Tự động</option><option value="light">Giao diện: Sáng</option><option value="dark">Giao diện: Tối</option></select><select id="langSel" aria-label="Ngôn ngữ"><option value="vi">Tiếng Việt</option><option value="en">English</option></select><div class="uiz" role="group" aria-label="Cỡ giao diện"><button id="uiOut" aria-label="Thu nhỏ giao diện" title="Thu nhỏ giao diện (Ctrl −)">A−</button><span id="uiVal">100%</span><button id="uiIn" aria-label="Phóng to giao diện" title="Phóng to giao diện (Ctrl +)">A+</button></div></div></header>
 <nav class="tabs" role="tablist"><button role="tab" data-tab="pTree" aria-selected="true">Cây lai</button><button role="tab" data-tab="pInv" aria-selected="false">Kho &amp; tối ưu</button><button role="tab" data-tab="pHist" aria-selected="false">Lịch sử lai</button><button role="tab" data-tab="pImg" aria-selected="false" hidden>Quản lý ảnh</button><button role="tab" data-tab="pAbout" aria-selected="false">Thông tin</button></nav>
 <style>
+.upbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px max(4vw,16px);background:#1f7a4a;color:#fff;font-size:14.5px}
+.upbar[hidden]{display:none}
+.upbar>span{flex:1 1 220px}
+.upbar .btn{min-height:38px;border-color:#fff;background:#fff;color:#1f7a4a}
+.upbar .btn.ghost{background:transparent;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.upbar .x{background:none;border:0;color:#fff;font-size:20px;width:38px;height:38px}
+.upbar .pg{display:inline-block;width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;vertical-align:middle;margin-left:8px}
+.upbar .pg i{display:block;height:100%;background:#fff}
+</style>
+<div class="upbar" id="upBar" role="status" hidden><span id="upTxt"></span><a class="btn ghost" id="upNotes" target="_blank" rel="noopener" hidden>Xem thay đổi</a><button class="btn" id="upBtn" hidden></button><button class="x" id="upX" aria-label="Ẩn thông báo">×</button></div>
+<style>
 .acl{position:fixed;z-index:20;max-width:92vw;overflow-x:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:4px;max-height:330px;overflow:auto}
 .acl button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 10px;min-height:40px}
 .acl button.on,.acl button:hover{background:var(--panel)}
@@ -383,7 +394,7 @@ body.ro .side{opacity:.5;pointer-events:none}
   <div class="agrid">
     <div class="acard">
       <h2>Về ứng dụng</h2>
-      <dl><dt>Phiên bản</dt><dd id="verTxt2"></dd><dt>Tác giả</dt><dd><a href="https://github.com/Trietduogn2005" target="_blank" rel="noopener">Trietduogn2005</a></dd><dt>Mã nguồn</dt><dd><a id="repoLink" target="_blank" rel="noopener"></a></dd></dl>
+      <dl><dt>Phiên bản</dt><dd id="verTxt2"></dd><dt>Cập nhật</dt><dd><span id="upState">Chưa kiểm tra</span> <button class="mini" id="upCheck">Kiểm tra cập nhật</button></dd><dt>Tác giả</dt><dd><a href="https://github.com/Trietduogn2005" target="_blank" rel="noopener">Trietduogn2005</a></dd><dt>Mã nguồn</dt><dd><a id="repoLink" target="_blank" rel="noopener"></a></dd></dl>
       <p>PBTC là sản phẩm phi lợi nhuận, làm ra để phục vụ cộng đồng người chơi PokeMMO. App miễn phí và mở mã nguồn trên GitHub.</p>
       <p>App được xây dựng với sự hỗ trợ của AI (Claude của Anthropic).</p>
       <p class="sub">Dữ liệu loài, nhóm trứng và hệ (Gen 1–5) lấy từ PokeAPI. Pokémon và các tên liên quan thuộc về Nintendo, Game Freak và The Pokémon Company. PBTC không liên quan đến PokeMMO.</p>
@@ -440,6 +451,9 @@ const gTxt=gr=>gr<0?'Vô giới':gr===0?'Chỉ ♂':gr===8?'Chỉ ♀':`♂ ${10
 const KEY='pokemmo-breed-v1';
 /* Phiên bản và lịch sử cập nhật: khi phát hành bản mới, thêm một mục lên ĐẦU danh sách này (và CHANGELOG.md) */
 const CHANGELOG=[
+ {v:'1.3.0',date:'2026-12-12',
+  vi:['Tự cập nhật: bản cài đặt Windows tự tải bản mới, chỉ cần bấm “Khởi động lại để cập nhật”.','Bản Android và bản Portable tự báo khi có bản mới, bấm một nút để tải về rồi cài đè.','Tab Thông tin có nút Kiểm tra cập nhật.'],
+  en:['Auto-update: the Windows installer version downloads new versions by itself, just press “Restart to update”.','The Android and Portable versions tell you when a new version is out; one tap downloads it to install over the old one.','The About tab has a Check for updates button.']},
  {v:'1.2.1',date:'2026-12-12',
   vi:['Tab Kho hiện ảnh, hệ và nhóm trứng của từng Pokémon trong kho.','Khi nhập tên loài để thêm vào kho, app hiện ngay ảnh, hệ, nhóm trứng và tỉ lệ giới tính của loài đó.'],
   en:['The Storage tab now shows each Pokémon’s picture, type and egg groups.','When typing a species to add to storage, its picture, type, egg groups and gender ratio show right away.']},
@@ -506,6 +520,12 @@ const I18N_RX=[
  [/^\(không chung nhóm trứng với (.+), cây này không dùng được\)$/g,'(no shared egg group with $1, unusable in this tree)'],
  [/^Không tạo được ảnh: (.+)$/g,'Could not create the image: $1'],
  [/^(\s*)với (.+?) \((con ghép cặp|loài mục tiêu)\), /g,'$1groups, matching $2 ($3), '],
+ [/^Có bản mới (\S+) \(đang dùng (\S+)\)\.$/g,'Version $1 is available (you have $2).'],
+ [/^Có bản mới (\S+)$/g,'Version $1 available'],
+ [/^Đang tải bản mới (\S*)…$/g,'Downloading version $1…'],
+ [/^Đang tải bản (\S*)$/g,'Downloading $1'],
+ [/^Bản (\S+) đã tải xong\. Khởi động lại để cập nhật, dữ liệu được giữ nguyên\.$/g,'Version $1 is ready. Restart to update; your data is kept.'],
+ [/^Bản (\S+) đã sẵn sàng$/g,'Version $1 is ready'],
  [/^Ảnh (?!cây lai$)(\S+)$/g,'Picture of $1']
 ];
 const I18N_PH=[
@@ -817,6 +837,21 @@ const I18N_PH=[
  ['con ghép cặp','partner'],
  ['loài mục tiêu','target species'],
  ['Chưa ghi loài','No species set'],
+ ['Kiểm tra cập nhật','Check for updates'],
+ ['Chưa kiểm tra','Not checked yet'],
+ ['Đang kiểm tra…','Checking…'],
+ ['Đang dùng bản mới nhất','You have the latest version'],
+ ['Không kiểm tra được (kiểm tra kết nối mạng)','Could not check (check your connection)'],
+ ['Không kiểm tra được cập nhật','Could not check for updates'],
+ ['Tự động cập nhật','Updates automatically'],
+ ['Bản web luôn là bản mới nhất','The web version is always up to date'],
+ ['Khởi động lại để cập nhật','Restart to update'],
+ ['Tải bản mới (APK)','Download update (APK)'],
+ ['Tải bản mới','Download update'],
+ ['Xem thay đổi','What’s new'],
+ ['Ẩn thông báo','Hide notice'],
+ ['Tải xong, mở file để cài đè lên bản cũ. Dữ liệu được giữ nguyên.','When the download finishes, open the file to install over the old version. Your data is kept.'],
+ ['Cập nhật','Updates'],
  ['Kho','Storage']
 ];
 const VI_RE=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
@@ -1555,6 +1590,50 @@ function closeX(){$('xModal').hidden=true;document.body.classList.remove('mopen'
 $('expBtn').onclick=exportPNG;$('xClose').onclick=closeX;
 $('xModal').addEventListener('pointerdown',e=>{if(e.target===$('xModal'))closeX()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('xModal').hidden)closeX()});
+
+/* ===== Tự cập nhật =====
+   Bản Setup (Windows): electron-updater tự tải bản mới từ GitHub Releases, người dùng bấm khởi động lại để cài.
+   Bản Android và Portable: hỏi GitHub có bản mới không, rồi mở link tải file APK / Portable mới. */
+const GH_API=REPO_URL.replace('https://github.com/','https://api.github.com/repos/')+'/releases/latest';
+const verNum=v=>String(v||'').replace(/^v/,'').split('.').map(n=>parseInt(n,10)||0);
+const newer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
+let UPD={mode:'none',hidden:false};
+function showUp(text,btn,onBtn,notes,progress){const bar=$('upBar');if(UPD.hidden&&!UPD.force)return;
+  $('upTxt').innerHTML=esc(text)+(progress!=null?`<span class="pg"><i style="width:${progress}%"></i></span>`:'');
+  const b=$('upBtn');b.hidden=!btn;if(btn){b.textContent=btn;b.onclick=onBtn}
+  const n=$('upNotes');n.hidden=!notes;if(notes)n.href=notes;bar.hidden=false}
+function setUpState(t){$('upState').textContent=t}
+$('upX').onclick=()=>{UPD.hidden=true;$('upBar').hidden=true};
+function openExternal(url){if(NATIVE){location.href=url}else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}}
+async function checkGitHub(manual){
+  if(UPD.mode!=='github')return;
+  try{setUpState('Đang kiểm tra…');
+    const r=await fetch(GH_API,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw new Error(r.status);
+    const rel=await r.json(),v=String(rel.tag_name||'').replace(/^v/,'');
+    try{localStorage.setItem('pbtc-update-check',String(Date.now()))}catch(e){}
+    if(!newer(v,APP_VERSION)){setUpState('Đang dùng bản mới nhất');if(manual)toast('Đang dùng bản mới nhất');return}
+    const assets=rel.assets||[],pick=re=>(assets.find(a=>re.test(a.name))||{}).browser_download_url;
+    const url=(NATIVE?pick(/\.apk$/i):pick(/Portable.*\.exe$/i))||rel.html_url;
+    setUpState('Có bản mới '+v);UPD.force=manual;
+    showUp(`Có bản mới ${v} (đang dùng ${APP_VERSION}).`,NATIVE?'Tải bản mới (APK)':'Tải bản mới',()=>{openExternal(url);if(NATIVE)toast('Tải xong, mở file để cài đè lên bản cũ. Dữ liệu được giữ nguyên.')},rel.html_url)}
+  catch(e){setUpState('Không kiểm tra được (kiểm tra kết nối mạng)');if(manual)toast('Không kiểm tra được cập nhật')}}
+async function initUpdates(){
+  if(window.pbtc&&pbtc.info){let inf={};try{inf=await pbtc.info()}catch(e){}
+    if(inf.autoUpdate&&pbtc.onUpdate){UPD.mode='electron';setUpState('Tự động cập nhật');
+      pbtc.onUpdate(u=>{
+        if(u.state==='downloading'){setUpState('Đang tải bản '+(u.version||UPD.v||''));if(u.version)UPD.v=u.version;showUp(`Đang tải bản mới ${UPD.v||''}…`,null,null,null,u.percent||0)}
+        else if(u.state==='ready'){UPD.v=u.version;setUpState('Bản '+u.version+' đã sẵn sàng');UPD.force=true;
+          showUp(`Bản ${u.version} đã tải xong. Khởi động lại để cập nhật, dữ liệu được giữ nguyên.`,'Khởi động lại để cập nhật',()=>pbtc.installUpdate(),REPO_URL+'/releases/tag/v'+u.version)}
+        else if(u.state==='latest'){setUpState('Đang dùng bản mới nhất')}
+        else if(u.state==='error'){setUpState('Không kiểm tra được (kiểm tra kết nối mạng)')}});
+      return}
+    UPD.mode='github'}
+  else if(NATIVE)UPD.mode='github';
+  else{setUpState('Bản web luôn là bản mới nhất');$('upCheck').hidden=true;return}
+  let last=0;try{last=+localStorage.getItem('pbtc-update-check')||0}catch(e){}
+  if(Date.now()-last>3*60*60*1000)setTimeout(()=>checkGitHub(false),2500)}
+$('upCheck').onclick=()=>{UPD.hidden=false;if(UPD.mode==='electron'){setUpState('Đang kiểm tra…');pbtc.checkUpdate().then(ok=>{if(!ok)setUpState('Không kiểm tra được (kiểm tra kết nối mạng)')})}else checkGitHub(true)};
+initUpdates();
 
 applyTheme();applyUI();
 if(S.sideHidden){$('pTree').classList.add('noside');$('sideBtn').setAttribute('aria-expanded','false');$('sideTxt').textContent='Hiện menu'}

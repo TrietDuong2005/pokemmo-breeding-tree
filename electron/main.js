@@ -13,6 +13,8 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 const ROOT = path.join(__dirname, '..');
+// Bản Portable (một file .exe) không tự cài đè được; chỉ bản Setup mới tự cập nhật.
+const IS_PORTABLE = !!process.env.PORTABLE_EXECUTABLE_DIR;
 let win = null;
 
 // Đọc ảnh mặc định trong thư mục images/ cho tính năng xuất PNG (trang file:// không tự đọc được ảnh vào canvas)
@@ -25,6 +27,43 @@ ipcMain.handle('pbtc:read-image', async (_e, rel) => {
   } catch {
     return null;
   }
+});
+
+ipcMain.handle('pbtc:info', () => ({
+  version: app.getVersion(),
+  portable: IS_PORTABLE,
+  autoUpdate: app.isPackaged && !IS_PORTABLE
+}));
+
+// ===== Tự cập nhật (bản Setup): tải bản mới từ GitHub Releases, cài khi người dùng bấm khởi động lại =====
+let updater = null;
+function sendUpdate(payload) {
+  if (win && !win.isDestroyed()) win.webContents.send('pbtc:update', payload);
+}
+function setupAutoUpdate() {
+  if (!app.isPackaged || IS_PORTABLE) return;
+  try {
+    ({ autoUpdater: updater } = require('electron-updater'));
+  } catch {
+    return;
+  }
+  updater.autoDownload = true;
+  updater.autoInstallOnAppQuit = true;
+  updater.on('update-available', (i) => sendUpdate({ state: 'downloading', version: i.version, percent: 0 }));
+  updater.on('download-progress', (p) => sendUpdate({ state: 'downloading', percent: Math.round(p.percent || 0) }));
+  updater.on('update-downloaded', (i) => sendUpdate({ state: 'ready', version: i.version }));
+  updater.on('update-not-available', () => sendUpdate({ state: 'latest' }));
+  updater.on('error', (err) => sendUpdate({ state: 'error', message: String((err && err.message) || err) }));
+  const check = () => updater.checkForUpdates().catch(() => {});
+  setTimeout(check, 4000);
+  setInterval(check, 6 * 60 * 60 * 1000);
+}
+ipcMain.handle('pbtc:check-update', async () => {
+  if (!updater) return false;
+  try { await updater.checkForUpdates(); return true; } catch { return false; }
+});
+ipcMain.handle('pbtc:install-update', () => {
+  if (updater) setImmediate(() => updater.quitAndInstall(false, true));
 });
 
 function createWindow() {
@@ -69,7 +108,10 @@ app.on('second-instance', () => {
   }
 });
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  createWindow();
+  setupAutoUpdate();
+});
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

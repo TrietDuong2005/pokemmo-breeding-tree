@@ -3,6 +3,20 @@
 Mỗi phiên bản có một mục `## [x.y.z] - ngày`, gồm phần tiếng Việt và phần tiếng Anh.
 Mục mới nhất nằm trên cùng. Nội dung của mục này được dùng làm ghi chú trên trang Releases của GitHub.
 
+## [1.3.0] - 2026-12-12
+
+### Tiếng Việt
+- **Tự cập nhật:** bản cài đặt Windows (Setup) tự tải bản mới khi mở app, chỉ cần bấm **Khởi động lại để cập nhật**.
+- Bản Android và bản Portable tự báo khi có bản mới, bấm một nút để tải về rồi cài đè. Dữ liệu được giữ nguyên.
+- Tab Thông tin có nút **Kiểm tra cập nhật**.
+- Lưu ý: cần cài tay bản 1.3.0 một lần, từ các bản sau app sẽ tự cập nhật.
+
+### English
+- **Auto-update:** the Windows installer version downloads new versions when the app opens, just press **Restart to update**.
+- The Android and Portable versions tell you when a new version is out; one tap downloads it to install over the old one. Your data is kept.
+- The About tab has a **Check for updates** button.
+- Note: install 1.3.0 manually once; later versions update automatically.
+
 ## [1.2.1] - 2026-12-12
 
 ### Tiếng Việt

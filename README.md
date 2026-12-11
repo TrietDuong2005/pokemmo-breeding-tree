@@ -44,6 +44,14 @@ Bản mới cài đè lên bản cũ, dữ liệu trên điện thoại được
 
 ### Cập nhật lên bản mới
 
+Từ bản 1.3.0, app tự kiểm tra bản mới mỗi khi mở:
+
+- **Bản Setup (Windows):** tự tải bản mới ở chế độ nền, hiện thanh thông báo màu xanh, bấm **Khởi động lại để cập nhật** là xong.
+- **Bản Android và bản Portable:** hiện thông báo có bản mới kèm nút tải về; mở file vừa tải để cài đè.
+- Có thể bấm **Kiểm tra cập nhật** trong tab Thông tin bất cứ lúc nào.
+
+Nếu đang dùng bản cũ hơn 1.3.0, hãy cài tay một lần theo cách dưới đây.
+
 - **Bản cài đặt (Setup):** tải file Setup mới rồi chạy, không cần gỡ bản cũ. Bộ cài tự thay bản cũ. Tiến độ, kho và lịch sử vẫn giữ nguyên.
 - **Bản Portable:** tải file Portable mới, xoá file Portable cũ đi. Dữ liệu không nằm trong file `.exe` nên không bị mất.
 - File tải về để ở thư mục nào cũng được. Sau khi cài xong có thể xoá file Setup.
