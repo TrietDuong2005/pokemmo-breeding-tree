@@ -1,5 +1,6 @@
-# Tự build file cài đặt Windows và đăng lên trang Releases mỗi khi đẩy một tag dạng v1.0.0
-name: Phat hanh ban cai dat
+# Tự build file cài đặt Windows và đăng lên trang Releases mỗi khi đẩy một tag dạng v1.2.0
+# Ghi chú phát hành lấy từ mục tương ứng trong CHANGELOG.md
+name: Phat hanh PBTC
 
 on:
   push:
@@ -24,6 +25,9 @@ jobs:
 
       - name: Cai thu vien
         run: npm install
+
+      - name: Tao ghi chu phat hanh tu CHANGELOG.md
+        run: node tools/release-notes.js
 
       - name: Build va dang len Releases
         run: npx electron-builder --win --publish always

@@ -1,16 +1,16 @@
 {
   "name": "pokemmo-breeding-tree",
-  "productName": "Cay lai tao PokeMMO",
-  "version": "1.0.0",
-  "description": "Công cụ lên kế hoạch lai tạo IV và nature cho PokeMMO",
+  "productName": "PBTC",
+  "version": "1.1.0",
+  "description": "PBTC - PokeMMO Breeding Tree Calculator: công cụ lên kế hoạch lai tạo IV và nature cho PokeMMO",
   "main": "electron/main.js",
-  "author": "Triet",
+  "author": "Trietduogn2005",
   "license": "MIT",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win",
-    "dist:all": "electron-builder --win --mac --linux"
+    "dist": "node tools/release-notes.js && electron-builder --win",
+    "dist:all": "node tools/release-notes.js && electron-builder --win --mac --linux"
   },
   "devDependencies": {
     "electron": "^33.2.1",
@@ -18,8 +18,8 @@
   },
   "build": {
     "appId": "io.github.triet.pokemmobreedingtree",
-    "productName": "Cay lai tao PokeMMO",
-    "copyright": "Công cụ do người chơi làm, không liên quan đến PokeMMO",
+    "productName": "PBTC",
+    "copyright": "Trietduogn2005 · Sản phẩm phi lợi nhuận, không liên quan đến PokeMMO",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -48,18 +48,18 @@
         }
       ],
       "icon": "build/icon.png",
-      "artifactName": "Cay-lai-tao-PokeMMO-${version}-${target}.${ext}"
+      "artifactName": "PBTC-${version}-${target}.${ext}"
     },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Cây lai tạo PokeMMO",
-      "artifactName": "Cay-lai-tao-PokeMMO-Setup-${version}.${ext}"
+      "shortcutName": "PBTC",
+      "artifactName": "PBTC-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "Cay-lai-tao-PokeMMO-Portable-${version}.${ext}"
+      "artifactName": "PBTC-Portable-${version}.${ext}"
     },
     "mac": {
       "target": "dmg",
@@ -73,6 +73,11 @@
     "publish": {
       "provider": "github",
       "releaseType": "release"
+    },
+    "releaseInfo": {
+      "releaseName": "PBTC ${version}",
+      "releaseNotesFile": "build/release-notes.md"
     }
-  }
+  },
+  "homepage": "https://github.com/Trietduogn2005/pokemmo-breeding-tree"
 }

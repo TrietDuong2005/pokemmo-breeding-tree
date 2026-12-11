@@ -1,116 +1,126 @@
-# Cây lai tạo PokeMMO
+<p align="center"><img src="icon-512.png" width="120" alt="PBTC"></p>
 
-Công cụ lên kế hoạch lai tạo (breeding) IV và nature cho PokeMMO. App chạy hoàn toàn trên trình duyệt, chỉ có một file `index.html`, không cần cài đặt hay máy chủ.
+<h1 align="center">PBTC · PokeMMO Breeding Tree Calculator</h1>
+
+<p align="center">Công cụ lên kế hoạch lai tạo (breeding) IV và nature cho PokeMMO.<br>
+A free, open-source breeding planner for PokeMMO.</p>
+
+---
+
+## Giới thiệu
+
+PBTC giúp bạn vẽ cây lai, đếm số con gốc, Power item, Everstone, tính chi phí và theo dõi tiến độ khi lai Pokémon trong PokeMMO.
+
+- **Tác giả:** [Trietduogn2005](https://github.com/Trietduogn2005)
+- **Sản phẩm phi lợi nhuận**, làm ra để phục vụ cộng đồng người chơi PokeMMO. App miễn phí và mở mã nguồn.
+- **Được tạo với sự hỗ trợ của AI:** phần lớn mã nguồn, giao diện và tài liệu của PBTC được viết cùng Claude (Anthropic). Tác giả lên ý tưởng, kiểm thử và quyết định tính năng.
 
 ## Tính năng
 
 - Vẽ cây lai theo số chỉ số 31 cần có và nature. App đếm số con gốc 1x31, Power item, Everstone, số lần chọn giới tính và chi phí ước tính.
-- Bấm vào thẻ để đánh dấu đã xong. Có thể ẩn các bước đã qua.
-- Chọn loài cho từng con. Danh sách gợi ý đã khoá theo nhóm trứng và giới tính, kèm hệ (Gen 5) và nhóm trứng.
-- Tính tỉ lệ Hidden Ability và chiêu trứng truyền qua từng đời.
-- Ghi chi phí thực tế, mua thẳng F2/F3, kiểm tra IV thật của con mua về.
-- Kho Pokémon dùng chung cho mọi cây. Có tạo cây tối ưu từ kho, và con trong kho tự bị trừ khi lai xong.
+- Bấm vào thẻ để đánh dấu đã xong, ẩn các bước đã qua.
+- Chọn loài cho từng con. Gợi ý được khoá theo nhóm trứng và giới tính, có ảnh, hệ (Gen 5) và nhóm trứng.
+- Tỉ lệ Hidden Ability và chiêu trứng qua từng đời.
+- Chi phí thực tế, mua thẳng F2/F3, kiểm tra IV thật của con mua về.
+- Kho Pokémon dùng chung cho mọi cây, tạo cây tối ưu từ kho, tự trừ kho khi lai xong.
 - Lịch sử lai, sao lưu và khôi phục dữ liệu.
+- Xuất ảnh PNG của cây để lưu hoặc chia sẻ.
+- Giao diện Sáng/Tối/Tự động, tiếng Việt và tiếng Anh, phóng to giao diện, dùng được trên điện thoại.
 
-## Tải và cài đặt (dành cho người dùng)
+## Tải và cài đặt
 
-Vào trang **Releases** của repository này và tải một trong hai file:
+Vào trang **[Releases](../../releases)** và tải một trong hai file:
 
-- `Cay-lai-tao-PokeMMO-Setup-x.y.z.exe`: bấm đúp để cài. App có biểu tượng ngoài màn hình và trong Start Menu.
-- `Cay-lai-tao-PokeMMO-Portable-x.y.z.exe`: chạy luôn, không cần cài.
+- `PBTC-Setup-x.y.z.exe`: bấm đúp để cài. Có biểu tượng ngoài màn hình và trong Start Menu.
+- `PBTC-Portable-x.y.z.exe`: chạy luôn, không cần cài.
 
-Lần đầu chạy, Windows có thể hiện thông báo "Windows protected your PC" vì file chưa được ký số. Bấm **More info → Run anyway** để mở.
+Lần đầu chạy, Windows có thể hiện "Windows protected your PC" vì file chưa được ký số. Bấm **More info → Run anyway**.
 
-Một cách khác là mở link GitHub Pages của app bằng Chrome hoặc Edge, rồi bấm biểu tượng **Cài đặt** ở thanh địa chỉ. App được cài như một ứng dụng và vẫn mở được khi không có mạng.
+Cài bản mới đè lên bản cũ là được. Tiến độ, kho và lịch sử vẫn giữ nguyên.
 
-## Phát hành phiên bản mới (dành cho người làm app)
+Nếu repository bật GitHub Pages, bạn cũng có thể mở link Pages bằng Chrome hoặc Edge rồi bấm biểu tượng **Cài đặt** trên thanh địa chỉ.
 
-File cài đặt được GitHub tự build, máy bạn không cần cài gì thêm:
+---
 
-1. Sửa số phiên bản trong `package.json`, ví dụ `"version": "1.0.1"`.
-2. Commit, tạo tag trùng số phiên bản rồi đẩy lên:
-   ```bash
-   git add .
-   git commit -m "Phiên bản 1.0.1"
-   git tag v1.0.1
-   git push
-   git push origin v1.0.1
-   ```
-3. Mở tab **Actions** trên GitHub, đợi khoảng 3–5 phút. Khi xong, file `.exe` xuất hiện trong mục **Releases**.
+## Dành cho người phát triển
 
-Muốn tự build trên máy (cần [Node.js](https://nodejs.org) 20 trở lên và repository đã có remote GitHub):
+### Cấu trúc thư mục
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `index.html` | Toàn bộ app (giao diện, dữ liệu loài, logic, bản dịch tiếng Anh) |
+| `images/items/` | Ảnh item: `hp.png`, `atk.png`, `def.png`, `spa.png`, `spd.png`, `spe.png`, `ever.png` |
+| `images/pokemon/` | Ảnh Pokémon theo số Pokédex: `001.png` đến `649.png` |
+| `electron/` | Phần đóng gói thành app desktop |
+| `CHANGELOG.md` | Lịch sử cập nhật, dùng làm ghi chú trên trang Releases |
+| `tools/phat-hanh.py` | Script phát hành phiên bản mới |
+| `tools/doi-ten-anh.py` | Script đổi tên ảnh Pokémon về dạng `001.png` |
+
+### Chạy thử trên máy
+
+Mở `index.html` bằng trình duyệt là dùng được. Muốn chạy như app desktop (cần [Node.js](https://nodejs.org) 20+):
 
 ```bash
 npm install
-npm start          # chạy thử app desktop
-npm run dist       # tạo file cài đặt trong thư mục dist/
+npm start
 ```
 
-Trong bản cài đặt, `index.html` và ảnh được đóng gói vào file `app.asar`, nên người dùng không sửa nhầm được tên Pokémon hay ảnh gốc. Mỗi người vẫn có thể chọn ảnh riêng trong tab Quản lý ảnh, và ảnh đó chỉ lưu trên máy họ. Ai muốn sửa app thật sự thì lấy mã nguồn ở repository này.
+### Phát hành phiên bản mới
 
-## Chạy app từ mã nguồn
+1. Sửa code và thử lại trên máy.
+2. Viết ghi chú cập nhật ở **2 chỗ**:
+   - `CHANGELOG.md`: thêm mục mới **lên trên cùng**:
+     ```markdown
+     ## [1.2.0] - 2026-12-20
 
-**Cách 1 (nhanh nhất):** giải nén rồi mở `index.html` bằng Chrome, Edge hoặc Firefox.
+     ### Tiếng Việt
+     - Thêm ...
+     - Sửa lỗi ...
 
-**Cách 2 (nên dùng nếu có nhiều ảnh):** chạy một máy chủ nhỏ trong thư mục app:
-
-```bash
-python -m http.server 8000
-```
-
-Sau đó mở trình duyệt tại `http://localhost:8000`.
-
-## Đưa lên GitHub Pages
-
-1. Tạo repository mới trên GitHub, ví dụ `pokemmo-breeding-tree`.
-2. Đưa toàn bộ thư mục này lên (gồm `index.html` và thư mục `images/`):
-   ```bash
-   git init
-   git add .
-   git commit -m "Cây lai tạo PokeMMO"
-   git branch -M main
-   git remote add origin https://github.com/<tên-của-bạn>/pokemmo-breeding-tree.git
-   git push -u origin main
+     ### English
+     - Added ...
+     - Fixed ...
+     ```
+   - `index.html`: tìm `const CHANGELOG=[` và thêm một mục **lên đầu** danh sách. Nội dung này hiện trong tab Thông tin của app:
+     ```js
+     {v:'1.2.0',date:'2026-12-20',
+      vi:['Thêm ...','Sửa lỗi ...'],
+      en:['Added ...','Fixed ...']},
+     ```
+3. Chạy script phát hành (chọn một trong hai):
+   ```powershell
+   # Windows, không cần cài thêm gì
+   powershell -ExecutionPolicy Bypass -File tools\phat-hanh.ps1 1.2.0
    ```
-3. Vào **Settings → Pages**. Ở mục Source, chọn **Deploy from a branch**, branch `main`, thư mục `/ (root)`, rồi bấm Save.
-4. Sau khoảng 1 phút, app chạy ở `https://<tên-của-bạn>.github.io/pokemmo-breeding-tree/`. Gửi link này cho bạn bè là dùng được.
+   ```bash
+   # Nếu máy có Python 3
+   python tools/phat-hanh.py 1.2.0
+   ```
+   Script kiểm tra 2 chỗ ghi chú, đổi số phiên bản trong `package.json`, commit, tạo tag `v1.2.0` rồi hỏi trước khi đẩy lên GitHub.
+4. Mở tab **Actions** trên GitHub. Khoảng 3–5 phút sau, file cài đặt xuất hiện ở **Releases**, kèm ghi chú lấy từ `CHANGELOG.md`.
 
-## Ảnh có sẵn đi kèm app
+Quy ước số phiên bản `x.y.z`: tăng `z` khi chỉ sửa lỗi (1.1.0 → 1.1.1), tăng `y` khi thêm tính năng (1.1.1 → 1.2.0), tăng `x` khi thay đổi lớn.
 
-Đặt ảnh vào thư mục `images/` theo đúng tên dưới đây. App tự tìm ảnh khi mở, không cần tải lên lại.
+### Thêm bản dịch tiếng Anh
 
-### Ảnh item: `images/items/`
-
-| Tên file   | Item         |
-|------------|--------------|
-| `hp.png`   | Power Weight |
-| `atk.png`  | Power Bracer |
-| `def.png`  | Power Belt   |
-| `spa.png`  | Power Lens   |
-| `spd.png`  | Power Band   |
-| `spe.png`  | Power Anklet |
-| `ever.png` | Everstone    |
-
-### Ảnh Pokémon: `images/pokemon/`
-
-Đặt tên theo số Pokédex có 3 chữ số, từ `001.png` đến `649.png`. Ví dụ `001.png` là Bulbasaur, `147.png` là Dratini. App đọc được `.png`, `.gif` và `.webp`.
-
-Nếu ảnh của bạn đang đặt tên kiểu khác (`1.png`, `Dratini.png`, `147-dratini.gif`, ...), chạy script sau để chép sang đúng tên (cần Python 3):
-
-```bash
-python tools/doi-ten-anh.py "C:\đường\dẫn\tới\thư mục ảnh của bạn"
-```
-
-Script chỉ chép ảnh sang `images/pokemon/`, không đổi hay xoá file gốc.
-
-Ảnh người dùng tự chọn trong tab **Quản lý ảnh** của app luôn được ưu tiên hơn ảnh mặc định. Bấm "Về ảnh mặc định" để dùng lại ảnh trong thư mục.
-
-## Dữ liệu được lưu ở đâu
-
-Tiến độ, kho, lịch sử và ảnh tự chọn được lưu trong trình duyệt của mỗi người (localStorage), không gửi đi đâu cả. Muốn chuyển sang máy khác, vào tab **Quản lý ảnh → Sao lưu**: bấm "Sao chép bản sao lưu" ở máy cũ, rồi dán vào ô khôi phục ở máy mới.
+Chữ trong app viết bằng tiếng Việt. Khi thêm chữ mới, thêm cặp `['câu tiếng Việt','English text']` vào danh sách `I18N_PH` trong `index.html`. Câu có số hoặc tên thay đổi thì thêm vào `I18N_RX` dưới dạng biểu thức chính quy.
 
 ## Nguồn dữ liệu
 
 Tên loài, nhóm trứng, tỉ lệ giới tính, chuỗi tiến hoá và hệ (Gen 1–5, chưa có hệ Fairy) lấy từ dữ liệu mở của [PokeAPI](https://github.com/PokeAPI/pokeapi). Cơ chế lai (Power item, Everstone, tỉ lệ Hidden Ability khoảng 60%) dựa trên hướng dẫn của cộng đồng PokeMMO.
 
-Pokémon và các tên liên quan thuộc về Nintendo, Game Freak và The Pokémon Company. Đây là công cụ do người chơi làm, không liên quan đến PokeMMO.
+## Bản quyền
+
+Mã nguồn PBTC phát hành theo giấy phép MIT. Pokémon và các tên, hình ảnh liên quan thuộc về Nintendo, Game Freak và The Pokémon Company. PBTC là công cụ do người chơi làm, không liên quan đến PokeMMO.
+
+---
+
+## English
+
+**PBTC (PokeMMO Breeding Tree Calculator)** plans IV and nature breeding for PokeMMO: it draws the breeding tree, counts base Pokémon, Power items and Everstones, estimates costs and tracks your progress.
+
+- **Author:** [Trietduogn2005](https://github.com/Trietduogn2005)
+- **Non-profit** community tool, free and open source.
+- **Made with AI assistance:** most of the code, interface and documentation were written together with Claude (Anthropic); the author designed, tested and directed the features.
+
+Download the installer from **[Releases](../../releases)**. Switch the app to English with the language menu at the top right.

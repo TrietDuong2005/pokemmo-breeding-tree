@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Chuẩn hoá tên ảnh Pokémon cho app Cây lai tạo PokeMMO.
+Chuẩn hoá tên ảnh Pokémon cho app PBTC (PokeMMO Breeding Tree Calculator).
 
 Cách dùng (cần Python 3):
     python tools/doi-ten-anh.py "đường/dẫn/thư/mục/ảnh/của/bạn"

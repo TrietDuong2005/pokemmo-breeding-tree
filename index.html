@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cây lai tạo PokeMMO</title>
-<meta name="claude:search" content="Công cụ vẽ cây lai tạo (breeding tree) IV và nature cho game PokeMMO. Người dùng chọn các chỉ số cần 31, nature, loài Pokémon cho từng con và giá item; app vẽ cây ngang dạng thẻ với dải IV 6 ô, nhóm trứng, giới tính, kiểm tra cặp lai hợp lệ, đếm Power item, Everstone và tổng chi phí. Giống breeding calculator, IV planner.">
+<title>PBTC · PokeMMO Breeding Tree Calculator</title>
+<meta name="claude:search" content="PBTC (PokeMMO Breeding Tree Calculator): công cụ lên kế hoạch lai tạo IV và nature cho PokeMMO. Người dùng chọn chỉ số 31, nature, loài; app vẽ cây dạng thẻ có hệ, nhóm trứng, giới tính, tính chi phí, HA, chiêu trứng, kho Pokémon, xuất ảnh PNG. Có giao diện sáng/tối, tiếng Việt và tiếng Anh. Breeding calculator, IV planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -26,18 +26,28 @@ h1,h2,h3{margin:0;line-height:1.1}
 </head>
 <body>
 <style>
-.top{background:var(--red);color:#fff;padding:18px max(4vw,16px) 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
-.top h1{font-size:clamp(24px,3vw,32px);font-weight:700}
-.top p{margin:0;opacity:.9;font-size:15px}
+.top{background:var(--red);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:11px;box-shadow:0 2px 8px rgba(0,0,0,.25);flex:none}
+.top h1{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:.02em}
+.top p{margin:0;opacity:.9;font-size:14px}
+.hctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hctl select{width:auto;min-height:38px;border-radius:9px;background:rgba(0,0,0,.2);color:#fff;border:1px solid rgba(255,255,255,.35);padding:4px 10px;font-size:14px}
+.hctl select option{color:#1b1b1f;background:#fff}
+.uiz{display:flex;align-items:center;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:rgba(0,0,0,.2);overflow:hidden}
+.uiz button{background:none;border:0;color:#fff;min-width:38px;min-height:38px;font-weight:700;font-size:14px}
+.uiz span{min-width:46px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
 </style>
 <style>
-.tabs{display:flex;gap:4px;padding:0 max(4vw,16px);background:var(--red);border-top:1px solid rgba(255,255,255,.18)}
-.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:#fff;opacity:.78;padding:0 14px;min-height:44px;font-weight:500;font-size:15px}
+.tabs{display:flex;gap:4px;padding:0 max(4vw,16px);background:var(--red);border-top:1px solid rgba(255,255,255,.18);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:#fff;opacity:.78;padding:0 14px;min-height:44px;font-weight:500;font-size:15px;white-space:nowrap;flex:none}
 .tabs button[aria-selected=true]{opacity:1;border-color:#fff}
 [hidden]{display:none!important}
 </style>
-<header class="top"><h1>Cây lai tạo PokeMMO</h1><p>Chọn chỉ số 31, nature và loài cho từng con, app vẽ cây, kiểm tra cặp lai và tính chi phí.</p></header>
-<nav class="tabs" role="tablist"><button role="tab" data-tab="pTree" aria-selected="true">Cây lai</button><button role="tab" data-tab="pImg" aria-selected="false">Quản lý ảnh</button><button role="tab" data-tab="pInv" aria-selected="false">Kho &amp; tối ưu</button><button role="tab" data-tab="pHist" aria-selected="false">Lịch sử lai</button></nav>
+<header class="top"><div class="brand"><img class="logo" src="data:image/png;base64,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" alt=""><div><h1>PBTC</h1><p>PokeMMO Breeding Tree Calculator</p></div></div>
+<div class="hctl"><select id="themeSel" aria-label="Giao diện"><option value="auto">Giao diện: Tự động</option><option value="light">Giao diện: Sáng</option><option value="dark">Giao diện: Tối</option></select><select id="langSel" aria-label="Ngôn ngữ"><option value="vi">Tiếng Việt</option><option value="en">English</option></select><div class="uiz" role="group" aria-label="Cỡ giao diện"><button id="uiOut" aria-label="Thu nhỏ giao diện" title="Thu nhỏ giao diện (Ctrl −)">A−</button><span id="uiVal">100%</span><button id="uiIn" aria-label="Phóng to giao diện" title="Phóng to giao diện (Ctrl +)">A+</button></div></div></header>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="pTree" aria-selected="true">Cây lai</button><button role="tab" data-tab="pInv" aria-selected="false">Kho &amp; tối ưu</button><button role="tab" data-tab="pHist" aria-selected="false">Lịch sử lai</button><button role="tab" data-tab="pImg" aria-selected="false" hidden>Quản lý ảnh</button><button role="tab" data-tab="pAbout" aria-selected="false">Thông tin</button></nav>
 <style>
 .acl{position:fixed;z-index:20;max-width:92vw;overflow-x:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:4px;max-height:330px;overflow:auto}
 .acl button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 10px;min-height:40px}
@@ -46,6 +56,37 @@ h1,h2,h3{margin:0;line-height:1.1}
 .acl img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated}
 </style>
 <div class="acl" id="acl" role="listbox" hidden></div>
+<style>
+.acl .av{width:28px;height:28px;flex:none;display:grid;place-items:center}
+.xbox{position:relative;width:min(1100px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:20px;display:grid;gap:12px}
+.xbox h2{font-size:20px;margin:0;padding-right:48px}
+.xprev{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.xprev img{display:block;max-width:100%;height:auto;margin:0 auto}
+.nd{-webkit-tap-highlight-color:transparent}
+.treebox{touch-action:pan-x pan-y}
+@media(max-width:600px){
+  .top{padding:10px 12px}.logo{width:38px;height:38px}.top p{font-size:12px}
+  .hctl{width:100%}.hctl select{flex:1 1 0;min-width:0}
+  .tabs{padding:0 8px}.tabs button{padding:0 11px;font-size:14px}
+  .bar{padding:8px 12px;gap:8px}.bar .prog{order:9;flex:1 1 100%}
+  .sbtn span{display:none}.sbtn{padding:0 10px}
+  .treebox{max-height:64vh;min-height:320px}
+  .need,.legend{padding:10px 12px}
+  .sum div{padding:10px 12px}
+  .side{padding:14px 12px 24px}
+  #modal,#xModal{padding:0;place-items:stretch}
+  #modal .mbox,#xModal .xbox{max-height:100vh;height:100%;border-radius:0;width:100%}
+  #modal .mbox .det{padding:58px 14px 18px}
+  .mnav{padding:0 14px 18px}
+  .inv,.hist,.about{padding:16px 12px 40px}
+}
+</style>
+<div class="modal" id="xModal" hidden><div class="xbox" role="dialog" aria-modal="true" aria-label="Xuất ảnh PNG"><button class="mx" id="xClose" aria-label="Đóng">×</button>
+  <h2>Ảnh cây lai</h2>
+  <div class="xprev" id="xPrev"></div>
+  <div class="row" style="flex-wrap:wrap"><a class="btn pri" id="xSave" download="PBTC.png" style="display:inline-flex;align-items:center;text-decoration:none">Tải ảnh PNG</a><button class="btn" id="xCopy">Sao chép ảnh</button><span class="hint" id="xInfo" style="margin:0"></span></div>
+  <p class="hint" style="margin:0">Nếu nút tải không hoạt động, nhấn chuột phải (hoặc giữ ngón tay) lên ảnh rồi chọn Lưu ảnh.</p>
+</div></div>
 
 <style>
 .wrap{display:grid;grid-template-columns:320px minmax(0,1fr);min-height:calc(100vh - 70px)}
@@ -163,6 +204,7 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;border:1px
     <span id="progTxt" style="font-size:14px;white-space:nowrap"></span>
     <div class="prog"><i id="progBar"></i></div>
     <label class="tg"><input type="checkbox" id="hideOn"> Ẩn bước đã qua</label>
+    <button class="sbtn" id="expBtn"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="8.5" r="1.6" fill="currentColor"/><path d="M3.5 15l4.5-4.5 3 3 2.5-2.5 3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Xuất ảnh PNG</span></button>
     <div class="z"><button id="zOut" aria-label="Thu nhỏ">−</button><button id="zIn" aria-label="Phóng to">+</button><button class="w" id="zFit">Vừa khung</button></div>
   </div>
   <div class="treebox" id="box"><svg id="tree" role="img" aria-label="Cây lai tạo"></svg></div>
@@ -239,15 +281,6 @@ body.mopen{overflow:hidden}
     <p class="sub" style="margin-top:-6px">“Thêm nhiều ảnh”: đặt tên file theo số Pokédex (1.png, 147.png, 001.png) hoặc theo tên loài (gible.png, Mr. Mime.png), app tự ghép ảnh với loài. Hỗ trợ số 1 đến 649.</p>
     <div class="tiles" id="spTiles"></div>
   </div>
-  <div>
-    <h2>Sao lưu</h2>
-    <p class="sub">Ảnh và tiến độ được lưu trong trình duyệt này và tự mở lại lần sau. Muốn chuyển sang máy khác thì sao chép bản sao lưu rồi dán vào ô bên dưới ở máy kia.</p>
-    <div class="backup">
-      <div class="row" style="flex-wrap:wrap"><button class="btn" id="bkCopy">Sao chép bản sao lưu</button><span class="usage" id="usage"></span></div>
-      <textarea id="bkText" placeholder="Dán bản sao lưu vào đây" aria-label="Dán bản sao lưu"></textarea>
-      <div class="row"><button class="btn pri" id="bkLoad">Khôi phục từ bản sao lưu</button></div>
-    </div>
-  </div>
 </section>
 <style>
 .robar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 18px;background:#7b4fd6;color:#fff;font-size:15px}
@@ -314,6 +347,52 @@ body.ro .side{opacity:.5;pointer-events:none}
   <div class="ilist" id="invList"></div>
   <p class="cmp" style="border-color:var(--ok)">Kho dùng chung cho mọi cây lai. Muốn dựng cây tận dụng các con trong kho, sang tab <b>Cây lai</b> và bấm “Tạo cây tối ưu từ kho” ở cột trái. Khi một bước lai có dùng con trong kho được đánh dấu xong, con đó tự bị trừ khỏi kho; bỏ đánh dấu thì được trả lại.</p>
 </section>
+<style>
+.about{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 48px;display:grid;gap:18px}
+.abhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.abhead img{width:72px;height:72px;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.abhead h2{font-size:30px;font-weight:700;margin:0}
+.abhead p{margin:2px 0 0;color:var(--mute)}
+.vbadge{display:inline-block;font-size:14px;font-weight:700;background:var(--red);color:#fff;border-radius:999px;padding:2px 10px;vertical-align:middle;margin-left:6px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
+.acard{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;display:grid;gap:10px}
+.acard h2{font-size:19px;font-weight:700;margin:0}
+.acard p{margin:0}
+.acard .sub{color:var(--mute);font-size:14px;margin:0}
+.acard dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 12px;margin:0}
+.acard dt{color:var(--mute)}.acard dd{margin:0;overflow-wrap:anywhere}
+.acard a{color:var(--male);font-weight:500}
+.clog{display:grid;gap:14px}
+.clog h3{font-size:16px;margin:0 0 4px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.clog h3 small{color:var(--mute);font-weight:400;font-size:13px}
+.clog ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:15px}
+.tagnew{font-size:11px;font-weight:700;color:#fff;background:var(--ok);border-radius:999px;padding:1px 8px}
+</style>
+<section class="about" id="pAbout" hidden>
+  <div class="abhead"><img src="data:image/png;base64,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" alt=""><div><h2>PBTC <span class="vbadge" id="verTxt"></span></h2><p>PokeMMO Breeding Tree Calculator</p></div></div>
+  <div class="agrid">
+    <div class="acard">
+      <h2>Về ứng dụng</h2>
+      <dl><dt>Phiên bản</dt><dd id="verTxt2"></dd><dt>Tác giả</dt><dd><a href="https://github.com/Trietduogn2005" target="_blank" rel="noopener">Trietduogn2005</a></dd><dt>Mã nguồn</dt><dd><a id="repoLink" target="_blank" rel="noopener"></a></dd></dl>
+      <p>PBTC là sản phẩm phi lợi nhuận, làm ra để phục vụ cộng đồng người chơi PokeMMO. App miễn phí và mở mã nguồn trên GitHub.</p>
+      <p>App được xây dựng với sự hỗ trợ của AI (Claude của Anthropic).</p>
+      <p class="sub">Dữ liệu loài, nhóm trứng và hệ (Gen 1–5) lấy từ PokeAPI. Pokémon và các tên liên quan thuộc về Nintendo, Game Freak và The Pokémon Company. PBTC không liên quan đến PokeMMO.</p>
+    </div>
+    <div class="acard">
+      <h2>Lịch sử cập nhật</h2>
+      <div class="clog" id="clog"></div>
+    </div>
+  <div class="acard">
+    <h2>Sao lưu</h2>
+    <p class="sub">Tiến độ, kho và lịch sử được lưu ngay trên máy này và tự mở lại lần sau. Muốn chuyển sang máy khác thì sao chép bản sao lưu rồi dán vào ô bên dưới ở máy kia.</p>
+    <div class="backup">
+      <div class="row" style="flex-wrap:wrap"><button class="btn" id="bkCopy">Sao chép bản sao lưu</button><span class="usage" id="usage"></span></div>
+      <textarea id="bkText" placeholder="Dán bản sao lưu vào đây" aria-label="Dán bản sao lưu"></textarea>
+      <div class="row"><button class="btn pri" id="bkLoad">Khôi phục từ bản sao lưu</button></div>
+    </div>
+  </div>
+  </div>
+</section>
 <section class="hist" id="pHist" hidden>
   <h2>Lịch sử lai</h2>
   <p class="sub" style="margin:0;color:var(--mute)">Mỗi cây được lưu kèm cấu hình, loài, ghi chú và tiến độ. Cây tự lưu khi bạn đánh dấu con cuối đã lai xong; bạn cũng có thể bấm “Lưu vào lịch sử” bất cứ lúc nào.</p>
@@ -349,12 +428,410 @@ function tySvg(i,x,y,max){if(!i||!i.t)return '';let g='',cx=0;i.t.forEach(t=>{co
 const gTxt=gr=>gr<0?'Vô giới':gr===0?'Chỉ ♂':gr===8?'Chỉ ♀':`♂ ${100-gr*12.5}% · ♀ ${gr*12.5}%`;
 
 const KEY='pokemmo-breed-v1';
-const fmt=n=>Math.round(n).toLocaleString('vi-VN');
+/* Phiên bản và lịch sử cập nhật: khi phát hành bản mới, thêm một mục lên ĐẦU danh sách này (và CHANGELOG.md) */
+const CHANGELOG=[
+ {v:'1.1.0',date:'2026-12-11',
+  vi:['Đổi tên app thành PBTC (PokeMMO Breeding Tree Calculator), biểu tượng mới.','Chọn giao diện Sáng, Tối hoặc Tự động theo máy.','Thêm tiếng Anh, đổi ngôn ngữ ở góc trên.','Phóng to, thu nhỏ giao diện (A−/A+ hoặc Ctrl + / Ctrl −). Zoom cây bằng Ctrl + lăn chuột hoặc chụm hai ngón trên điện thoại.','Xuất ảnh PNG của cây kèm dòng “Tạo bởi PBTC” để lưu hoặc chia sẻ.','Ảnh Pokémon hiện ngay trong danh sách gợi ý khi tìm tên.','Tối ưu giao diện trên điện thoại.','Thêm tab Thông tin: phiên bản, lịch sử cập nhật, tác giả, sao lưu dữ liệu.','Bỏ giao diện quản lý ảnh: ảnh lấy sẵn từ thư mục images đi kèm app.'],
+  en:['Renamed to PBTC (PokeMMO Breeding Tree Calculator) with a new icon.','Light, Dark or Auto theme.','English language, switch it at the top right.','Scale the whole interface (A−/A+ or Ctrl + / Ctrl −). Zoom the tree with Ctrl + mouse wheel or pinch on phones.','Export the tree as a PNG image with a “Made with PBTC” mark to save or share.','Pokémon pictures now show right away in the name suggestions.','Better layout on phones.','New About tab: version, changelog, author, data backup.','Removed the image manager: pictures come from the bundled images folder.']},
+ {v:'1.0.0',date:'2026-12-11',
+  vi:['Bản phát hành đầu tiên: vẽ cây lai IV và nature, đánh dấu tiến độ, chọn loài theo nhóm trứng, HA và chiêu trứng, chi phí thực tế, kho Pokémon và cây tối ưu, lịch sử lai.'],
+  en:['First release: IV and nature breeding tree, progress tracking, species picker by egg group, Hidden Ability and egg moves, real costs, Pokémon storage with optimized trees, breeding history.']}];
+const APP_VERSION=CHANGELOG[0].v;
+const REPO_URL='https://github.com/Trietduogn2005/pokemmo-breeding-tree';
+const ADMIN=false; /* true: hiện lại tab Quản lý ảnh (chỉ dành cho người làm app) */
+let LANG='vi';try{const v=JSON.parse(localStorage.getItem('pokemmo-breed-v1')||'null');let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  LANG=v&&v.lang?v.lang:((/^vi/i.test(navigator.language||'')||/Ho_Chi_Minh|Saigon/.test(tz))?'vi':'en')}catch(e){}
+const LOC=LANG==='en'?'en-US':'vi-VN';
+const fmt=n=>Math.round(n).toLocaleString(LOC);
+/* ===== Tiếng Anh: dịch giao diện ngay trên trang (giữ mã gốc bằng tiếng Việt) ===== */
+const I18N_RX=[
+ [/Tiến độ: (\d+)\/(\d+) con/g,'Progress: $1/$2'],
+ [/^(\d+) lần lai · (\d+) Power item · (\d+) Everstone · ước tính (.+?) ¥ · (.+)$/g,'$1 breeds · $2 Power items · $3 Everstones · est. $4 ¥ · $5'],
+ [/Đã thêm (\d+) ảnh/g,'Added $1 images'],
+ [/Đã trả (\d+) con về kho/g,'Returned $1 Pokémon to storage'],
+ [/Đã trừ (\d+) con khỏi kho vì đã dùng để lai/g,'Removed $1 Pokémon from storage (used for breeding)'],
+ [/Kho có (\d+) con \((\d+) loại IV\)/g,'Storage has $1 Pokémon ($2 IV sets)'],
+ [/, (\d+) con đang nằm trong cây này/g,', $1 in this tree'],
+ [/(\d+) con đang nằm trong cây hiện tại/g,'$1 in the current tree'],
+ [/Dùng (\d+) con từ kho/g,'Uses $1 Pokémon from storage'],
+ [/(\d+) con từ kho/g,'$1 from storage'],
+ [/(\d+) con mua thẳng/g,'$1 bought directly'],
+ [/Số lần lai: (\d+), chọn giới tính: (\d+) lần/g,'Breeds: $1, gender selections: $2'],
+ [/Đang dùng khoảng (\d+) KB bộ nhớ, (\d+) cây trong lịch sử\./g,'Using about $1 KB of storage, $2 trees in history.'],
+ [/Thế hệ (\d+)/g,'Generation $1'],
+ [/\((\d+) chỗ\)/g,'($1 slots)'],
+ [/★ (\d+) chiêu trứng/g,'★ $1 egg moves'],
+ [/Đã áp dụng cây tối ưu\. (\d+) cặp có 2 con cùng giới tính, cần chọn lại\./g,'Optimized tree applied. $1 pairs have two parents of the same gender, please fix them.'],
+ [/Ước tính (.+?) ¥/g,'Estimate $1 ¥'],
+ [/Thực tế (.+?) ¥/g,'Actual $1 ¥'],
+ [/Tiết kiệm (.+?) ¥/g,'Saves $1 ¥'],
+ [/^(\d+)\/(\d+) con$/g,'$1/$2 done'],
+ [/Đưa (\w+) lên trước/g,'Move $1 earlier'],
+ [/Đưa (\w+) ra sau/g,'Move $1 later'],
+ [/^(\d+) × 1x31 /g,'$1 × 1x31 '],
+ [/Khớp với vị trí này, dư thêm (.+?) 31 \(không ảnh hưởng\)\./g,'Matches this slot, with extra $1 31 (no effect).'],
+ [/Thiếu (.+?) nên con này không dùng được ở vị trí này\./g,'Missing $1, so it cannot be used in this slot.'],
+ [/^Lai được: chung nhóm (.+)\.$/g,'Compatible: shares the $1 group.'],
+ [/^Không chung nhóm trứng: (.+?) \((.+?)\) và (.+?) \((.+?)\)\.$/g,'No shared egg group: $1 ($2) and $3 ($4).'],
+ [/^(.+?) chỉ có giống cái, không làm ♂ được\. Bấm “Đổi cặp ♂\/♀”\.$/g,'$1 is female-only and cannot be ♂. Press “Swap ♂/♀”.'],
+ [/^(.+?) chỉ có giống đực, không làm ♀ được\. Bấm “Đổi cặp ♂\/♀”\.$/g,'$1 is male-only and cannot be ♀. Press “Swap ♂/♀”.'],
+ [/^(.+?) vô giới, chỉ lai được với Ditto\.$/g,'$1 is genderless and can only breed with Ditto.'],
+ [/^(.+?) thuộc nhóm Undiscovered, không lai được\.$/g,'$1 is in the Undiscovered group and cannot breed.'],
+ [/^Không tìm thấy “(.+?)” trong dữ liệu Gen 1–5\.$/g,'“$1” is not in the Gen 1–5 data.'],
+ [/^Đã thêm (\d+) ảnh\. Không nhận ra loài: (.+)$/g,'Added $1 images. Unknown species: $2'],
+ [/^Thêm ảnh cho (.+)$/g,'Add picture for $1'],
+ [/^Đổi ảnh cho (.+)$/g,'Change picture for $1'],
+ [/^Đổi thứ tự chỉ số thành $/g,'Or change the stat order to '],
+ [/ \(cây này chỉ dùng (.+)\)$/g,' (this tree only uses $1)'],
+ [/^\(cây này chỉ dùng (.+)\)$/g,'(this tree only uses $1)'],
+ [/^\(không chung nhóm trứng với (.+), cây này không dùng được\)$/g,'(no shared egg group with $1, unusable in this tree)'],
+ [/^Không tạo được ảnh: (.+)$/g,'Could not create the image: $1'],
+ [/^(\s*)với (.+?) \((con ghép cặp|loài mục tiêu)\), /g,'$1groups, matching $2 ($3), '],
+ [/^Ảnh (?!cây lai$)(\S+)$/g,'Picture of $1']
+];
+const I18N_PH=[
+ ['Mỗi cây được lưu kèm cấu hình, loài, ghi chú và tiến độ. Cây tự lưu khi bạn đánh dấu con cuối đã lai xong; bạn cũng có thể bấm “Lưu vào lịch sử” bất cứ lúc nào.','Each tree is saved with its setup, species, notes and progress. A tree saves itself when you mark the final Pokémon as bred; you can also press “Save to history” at any time.'],
+ ['Thêm những con bạn đã có hoặc thấy rẻ trên GTL, ví dụ một con F2 2x31 với 2 chỉ số bất kỳ. App sẽ dựng lại cây, chọn cách tách chỉ số ở từng tầng sao cho dùng được các con trong kho và tổng chi phí thấp nhất. Các chỉ số không cần nằm sát nhau như trong cây chuẩn.','Add Pokémon you already own or found cheap on the GTL, for example an F2 2x31 with any two stats. The app rebuilds the tree and picks how to split the stats on each level so it uses your stored Pokémon at the lowest total cost. The stats do not need to be neighbours like in the standard tree.'],
+ ['Kho dùng chung cho mọi cây lai. Muốn dựng cây tận dụng các con trong kho, sang tab','Storage is shared by all trees. To build a tree that uses your stored Pokémon, go to the'],
+ ['và bấm “Tạo cây tối ưu từ kho” ở cột trái. Khi một bước lai có dùng con trong kho được đánh dấu xong, con đó tự bị trừ khỏi kho; bỏ đánh dấu thì được trả lại.','tab and press “Build optimized tree from storage” in the left column. When a breeding step that uses a stored Pokémon is marked done, it is removed from storage automatically; unmark it and it comes back.'],
+ ['Tiến độ, kho và lịch sử được lưu ngay trên máy này và tự mở lại lần sau. Muốn chuyển sang máy khác thì sao chép bản sao lưu rồi dán vào ô bên dưới ở máy kia.','Progress, storage and history are saved on this device and reopen next time. To move to another device, copy a backup and paste it into the box below on the other device.'],
+ ['Dữ liệu loài, nhóm trứng và hệ (Gen 1–5) lấy từ PokeAPI. Pokémon và các tên liên quan thuộc về Nintendo, Game Freak và The Pokémon Company. PBTC không liên quan đến PokeMMO.','Species, egg group and type data (Gen 1–5) come from PokeAPI. Pokémon and related names belong to Nintendo, Game Freak and The Pokémon Company. PBTC is not affiliated with PokeMMO.'],
+ ['PBTC là sản phẩm phi lợi nhuận, làm ra để phục vụ cộng đồng người chơi PokeMMO. App miễn phí và mở mã nguồn trên GitHub.','PBTC is a non-profit project made to serve the PokeMMO community. It is free and open source on GitHub.'],
+ ['App được xây dựng với sự hỗ trợ của AI (Claude của Anthropic).','Built with the help of AI (Claude by Anthropic).'],
+ ['Loài này được điền sẵn cho dòng ♀ (dòng giữ loài). Các con ♂ bạn chọn loài trong thẻ của từng con gốc.','This species is filled in for the ♀ line (the line that keeps the species). Pick species for ♂ Pokémon on each base card.'],
+ ['Thứ tự quyết định số con gốc mỗi loại: chỉ số ở giữa cần nhiều nhất, hai đầu cần ít nhất. Đưa loại 1x31 đắt ra hai đầu.','The order decides how many base Pokémon of each kind you need: stats in the middle need the most, the two ends need the fewest. Put expensive 1x31s at the ends.'],
+ ['Giá item và con gốc là số mẫu, sửa theo GTL. Chọn giới tính: tỉ lệ 1:1 là 5.000, 3:1 là 10.000.','Item and base prices are samples, adjust them to the GTL. Gender selection: 5,000 for 1:1, 10,000 for 3:1.'],
+ ['Nếu nút tải không hoạt động, nhấn chuột phải (hoặc giữ ngón tay) lên ảnh rồi chọn Lưu ảnh.','If the download button does not work, right-click (or long-press) the image and choose Save image.'],
+ ['Các vị trí con này dùng được (chưa làm), vị trí lớn nhất trước. Bấm để chuyển con này sang đó, giá và ghi chú đi theo:','Slots this Pokémon can fill (not done yet), largest first. Press one to move it there, along with its price and notes:'],
+ ['(2 con 1x31 + 2 Power item + chọn giới tính, theo bảng giá ở tab Cây lai). Con F2 nào rẻ hơn mức này thì nên mua.','(2 base 1x31 + 2 Power items + gender selection, using the prices on the Tree tab). Any F2 cheaper than this is worth buying.'],
+ ['Tự lai một con 2x31 tốn khoảng','Breeding a 2x31 yourself costs about'],
+ ['Chưa có cây nào trong lịch sử. Bấm “Lưu vào lịch sử” ở tab Cây lai, hoặc đánh dấu con cuối đã lai xong.','No trees in history yet. Press “Save to history” on the Tree tab, or mark the final Pokémon as bred.'],
+ ['Chưa có loài nào. Nhập loài mục tiêu hoặc chọn loài cho các con gốc trong cây.','No species yet. Enter a target species or pick species for the base Pokémon.'],
+ ['Đã đánh dấu mua trực tiếp. Kiểm tra mục “IV thực tế” xem con mua có đúng bộ 31 không.','Marked as bought. Check “Actual IVs” to see whether the bought Pokémon has the right 31s.'],
+ ['Đã đặt HA cho con gốc dòng ♀. Đưa HA vào gần con cuối hơn sẽ dễ giữ được HA.','HA set on the ♀-line base. Adding HA closer to the final Pokémon makes it easier to keep.'],
+ ['Đã mở lại cấu hình, loài và chiêu trứng của cây này; tiến độ bắt đầu từ đầu.','Setup, species and egg moves of this tree reopened; progress starts from zero.'],
+ ['Con này đã được tính là xong vì con ở tầng trên đã lai. Bỏ đánh dấu con đó trước nếu muốn sửa.','This one counts as done because the Pokémon above it is already bred. Unmark that one first to change it.'],
+ ['Con này không cần nữa vì con ở tầng trên đã được mua trực tiếp.','Not needed any more because the Pokémon above it was bought directly.'],
+ ['Con này được bỏ qua vì con ở tầng trên đã mua trực tiếp, chi phí không được tính.','Skipped because the Pokémon above it was bought directly; its cost is not counted.'],
+ ['Đang xem lịch sử nên không sửa được. Bấm “Lai lại cây này” hoặc “Quay lại cây đang làm”.','Viewing history, so nothing can be changed. Press “Breed this tree again” or “Back to current tree”.'],
+ ['Đang xem lịch sử nên không sửa được.','Viewing history, so nothing can be changed.'],
+ ['Có Ditto nên không cần chung nhóm trứng, giới tính bên kia không quan trọng.','Ditto is involved, so no shared egg group is needed and the other gender does not matter.'],
+ ['(100% nếu là chiêu trứng của loài con; chiêu của mẹ được ưu tiên trước chiêu của bố)','(100% if it is an egg move of the baby species; the mother’s moves come before the father’s)'],
+ [', ♂ chỉ truyền khi lai với Ditto; bố mẹ mất sau mỗi lần lai nên tỉ lệ nhân dồn qua từng đời.',', ♂ only passes it with Ditto; parents are used up on every breed, so the chance multiplies down the generations.'],
+ ['Mỗi lần lai ♀ có HA truyền','Each breed, a ♀ with HA passes it'],
+ ['0%: không có con ♀ (hoặc con ghép với Ditto) nào phía trước mang HA.','0%: no ♀ (or Ditto partner) before this one has HA.'],
+ ['Tick ô trên (hoặc bấm viên kim cương trên thẻ) nếu con gốc này có Hidden Ability.','Tick the box above (or press the diamond on the card) if this base Pokémon has its Hidden Ability.'],
+ ['Tỉ lệ con này ra Hidden Ability:','Chance of Hidden Ability:'],
+ ['Con này có Hidden Ability.','This Pokémon has its Hidden Ability.'],
+ ['Chưa có chiêu trứng nào được truyền tới.','No egg moves are passed down yet.'],
+ ['Nhập chiêu trứng con gốc này đang biết.','Enter the egg moves this base Pokémon knows.'],
+ ['Chưa kiểm. Nếu con','Not checked. If the'],
+ ['có bộ 31 khác trong cây, bấm các ô trên cho đúng IV thật của nó.','Pokémon has different 31s than the tree, press the boxes above to match its real IVs.'],
+ ['Không có vị trí nào trong cây dùng được bộ IV này.','No slot in this tree can use these IVs.'],
+ ['để có vị trí','to get a'],
+ ['khớp con này. Cây hiện tại được lưu vào lịch sử trước khi đổi.','slot that matches it. The current tree is saved to history first.'],
+ ['Hoặc đổi thứ tự chỉ số thành','Or change the stat order to'],
+ ['Đổi thứ tự và đặt con này vào','Change order and place it'],
+ ['Đặt lại như trong cây','Reset to the tree plan'],
+ ['IV thực tế của con này','Actual IVs of this Pokémon'],
+ ['Khớp với vị trí này.','Matches this slot.'],
+ ['Để trống thì tính là 0.','Leave empty for 0.'],
+ ['Nhập giá mua con gốc này.','Enter what you paid for this base Pokémon.'],
+ ['Các con phía trước không cần lai nữa nên không tính tiền.','The Pokémon before it no longer need breeding, so they cost nothing.'],
+ ['Ví dụ tiền Power item, Everstone, chọn giới tính đã dùng.','For example Power items, Everstone and gender selection you paid for.'],
+ ['Mua trực tiếp con này (bỏ qua các con phía trước)','Bought this one directly (skip the Pokémon before it)'],
+ ['Chi phí đã bỏ ra cho lần lai này (¥)','Spent on this breed (¥)'],
+ ['Giá đã mua (¥)','Price paid (¥)'],
+ ['Điền theo giá item:','Fill from item prices:'],
+ ['Chi phí thực tế','Actual cost'],
+ ['Kỹ năng đặc biệt','Special traits'],
+ ['Hidden Ability của con này','Hidden Ability of this Pokémon'],
+ ['Tự tính theo bố mẹ','Calculated from parents'],
+ ['Đã nở ra có HA','Hatched with HA'],
+ ['Đã nở ra không có HA','Hatched without HA'],
+ ['Nở ra không có','Hatched without'],
+ ['(đã nở ra có HA)','(hatched with HA)'],
+ ['(đã nở ra không có)','(hatched without)'],
+ ['Có Hidden Ability','Has Hidden Ability'],
+ ['HA tự tính theo bố mẹ','HA calculated from parents'],
+ ['Bỏ HA cho con này','HA removed from this Pokémon'],
+ ['Con này có Hidden Ability','This Pokémon has its Hidden Ability'],
+ ['Bấm để đánh dấu có Hidden Ability','Press to mark Hidden Ability'],
+ ['Chiêu trứng','Egg moves'],
+ ['đang biết','known'],
+ ['(để trống = tự tính từ bố mẹ)','(empty = calculated from parents)'],
+ ['Dự kiến biết:','Expected to know:'],
+ ['Quá 4 chiêu, bị bỏ:','More than 4 moves, dropped:'],
+ ['Ví dụ: Outrage, Iron Head','e.g. Outrage, Iron Head'],
+ ['Tự tính','Calculated'],
+ ['Theo loài của con ♀ (hoặc bên không phải Ditto)','Follows the ♀ species (or the non-Ditto parent)'],
+ ['Bắt hoặc mua trên GTL','Catch it or buy it on the GTL'],
+ [', dòng ♀ nên mặc định là loài mục tiêu',', ♀ line, so it defaults to the target species'],
+ ['Đi tới con lai ra từ con này','Go to the Pokémon bred from this one'],
+ ['Chưa đủ loài của hai bên để kiểm tra.','Both parents need a species to check.'],
+ ['Hai Ditto không lai với nhau được.','Two Ditto cannot breed together.'],
+ ['Đã khoá nhóm trứng.','Egg group locked.'],
+ ['Chỉ gợi ý loài cùng nhóm','Only suggests species in the'],
+ ['(con ghép cặp)','(partner)'],
+ ['(loài mục tiêu)','(target species)'],
+ ['bỏ loài chỉ có giống cái','female-only species hidden'],
+ ['bỏ loài chỉ có giống đực','male-only species hidden'],
+ ['Ditto luôn có ở cuối danh sách.','Ditto is always at the end of the list.'],
+ ['Con ghép cặp là Ditto nên gợi ý mọi loài lai được.','The partner is Ditto, so every breedable species is suggested.'],
+ ['Nhập loài mục tiêu hoặc loài của con ghép cặp để khoá nhóm trứng.','Enter the target species or the partner species to lock the egg group.'],
+ ['Loài của con này','Species of this Pokémon'],
+ ['Ví dụ: Ditto, Axew…','e.g. Ditto, Axew…'],
+ ['Ví dụ: mua 12k, IV Spe 31','e.g. bought for 12k, Spe 31'],
+ ['Ví dụ: Gible','e.g. Gible'],
+ ['Ví dụ: Dratini','e.g. Dratini'],
+ ['Tên loài, ví dụ: Ditto','Species name, e.g. Ditto'],
+ ['Đổi cặp ♂/♀','Swap ♂/♀'],
+ ['Đánh dấu đã có','Mark as owned'],
+ ['Đánh dấu đã lai xong','Mark as bred'],
+ ['Đã xong vì con ở tầng trên đã lai','Done because the Pokémon above is bred'],
+ ['Bỏ đánh dấu','Unmark'],
+ ['Chi tiết con Pokémon','Pokémon details'],
+ ['Không có trong dữ liệu Gen 1–5','Not in the Gen 1–5 data'],
+ ['Chưa chọn','Not chosen'],
+ ['Cầm khi lai','Holds when breeding'],
+ ['Lai từ','Bred from'],
+ ['Kiểm tra','Check'],
+ ['Nguồn','Source'],
+ ['Ghi chú','Notes'],
+ ['Nhóm trứng','Egg groups'],
+ ['Giới tính','Gender'],
+ ['Chỉ số cần 31','Stats to make 31'],
+ ['Chỉ số','Stats'],
+ ['Hệ','Type'],
+ ['Loài','Species'],
+ ['(giữ loài)','(keeps species)'],
+ ['♂ Đực','♂ Male'],
+ ['♀ Cái','♀ Female'],
+ ['Đực','Male'],
+ ['Cái','Female'],
+ ['Không cần IV','No IVs needed'],
+ ['IV bất kỳ','Any IVs'],
+ ['(truyền','(passes'],
+ ['truyền nature','passes nature'],
+ ['truyền','passes'],
+ ['Vô giới','Genderless'],
+ ['Chỉ ♂','♂ only'],
+ ['Chỉ ♀','♀ only'],
+ ['Chọn loài…','Pick species…'],
+ ['không rõ nhóm trứng','unknown egg group'],
+ ['Con cuối cần HA','Final Pokémon needs HA'],
+ ['Con cuối','Final'],
+ ['Đã mua','Bought'],
+ ['Bỏ qua','Skipped'],
+ ['Từ kho','Storage'],
+ ['IV lệch','IV mismatch'],
+ ['IV đã kiểm','IV checked'],
+ ['Đi từ trái (con gốc) sang phải (con cuối).','Read from left (base Pokémon) to right (final).'],
+ ['Ô IV tô màu = 31, ô trống = ngẫu nhiên.','Filled IV box = 31, empty = random.'],
+ ['Nhãn cạnh thẻ = item con đó cầm khi đem lai.','The bar under a card = the item it holds when bred.'],
+ ['Dấu ! đỏ = cặp lai có vấn đề.','Red ! = a problem with the pair.'],
+ ['Bấm vào thẻ khi đã có / đã lai xong con đó: thẻ sáng lên. Bấm lại để bỏ.','Press a card once you own or have bred that Pokémon: it lights up. Press again to undo.'],
+ ['Nút ⓘ góc thẻ mở cửa sổ chi tiết: chọn loài, HA, chiêu trứng, ghi chú.','The ⓘ button opens details: species, HA, egg moves, notes.'],
+ ['Pokémon mục tiêu','Target Pokémon'],
+ ['Loài Pokémon mục tiêu','Target species'],
+ ['Kho Pokémon có sẵn hoặc định mua','Pokémon you own or plan to buy'],
+ ['Kho Pokémon','Pokémon storage'],
+ ['Kho đang trống, thêm Pokémon ở tab Kho trước','Storage is empty, add Pokémon on the Storage tab first'],
+ ['Kho đang trống. Thêm các con có sẵn hoặc định mua ở tab Kho.','Storage is empty. Add Pokémon you own or plan to buy on the Storage tab.'],
+ ['Kho đang trống.','Storage is empty.'],
+ ['Tạo cây tối ưu từ kho','Build optimized tree from storage'],
+ ['Mở kho','Open storage'],
+ ['Đang dùng cây tối ưu theo kho','Using an optimized tree from storage'],
+ ['Đổi chỉ số, thứ tự hoặc nature sẽ quay về cây chuẩn.','Changing stats, order or nature goes back to the standard tree.'],
+ ['Về cây chuẩn','Back to standard tree'],
+ ['Hidden Ability','Hidden Ability'],
+ ['Bấm viên kim cương trên thẻ con gốc để chọn con mang HA.','Press the diamond on a base card to choose which Pokémon has HA.'],
+ ['Tỉ lệ con cuối có HA:','Chance the final Pokémon has HA:'],
+ ['. Bấm viên kim cương trên thẻ để đổi con mang HA.','. Press the diamond on a card to change which Pokémon has HA.'],
+ ['Ép nature bằng Everstone','Lock nature with Everstone'],
+ ['Chọn nature','Choose nature'],
+ ['(trung tính)','(neutral)'],
+ ['Giá (PokéYen)','Prices (PokéYen)'],
+ ['Power item (mỗi cái)','Power item (each)'],
+ ['Chọn giới tính (mỗi lần)','Gender selection (each)'],
+ ['Con gốc 1x31','Base 1x31'],
+ ['Con gốc có nature','Base with nature'],
+ ['Tính cả chọn giới tính cho con cuối','Include gender selection for the final'],
+ ['Lưu vào lịch sử','Save to history'],
+ ['Sao chép danh sách mua','Copy shopping list'],
+ ['Xoá tiến độ','Clear progress'],
+ ['Bấm lần nữa để xoá','Press again to clear'],
+ ['Bấm lần nữa','Press again'],
+ ['Chọn từ 2 chỉ số trở lên (hoặc 1 chỉ số + nature).','Choose 2 or more stats (or 1 stat + nature).'],
+ ['Đang xem lịch sử:','Viewing history:'],
+ ['Lai lại cây này','Breed this tree again'],
+ ['Quay lại cây đang làm','Back to current tree'],
+ ['tổng chi phí ước tính','estimated total cost'],
+ ['đã chi thực tế','actually spent'],
+ ['lần chọn giới tính','gender selections'],
+ ['lần lai','breeds'],
+ ['con gốc','base Pokémon'],
+ ['cặp lai có vấn đề','problem pairs'],
+ ['con lệch IV','IV mismatches'],
+ ['tỉ lệ con cuối có HA','final HA chance'],
+ ['chiêu trứng ở con cuối','egg moves on final'],
+ ['Cần chuẩn bị:','You need:'],
+ ['Ẩn menu','Hide menu'],
+ ['Hiện menu','Show menu'],
+ ['Ẩn bước đã qua','Hide finished steps'],
+ ['Xuất ảnh PNG','Export PNG'],
+ ['Vừa khung','Fit'],
+ ['Thu nhỏ giao diện (Ctrl −)','Smaller interface (Ctrl −)'],
+ ['Phóng to giao diện (Ctrl +)','Larger interface (Ctrl +)'],
+ ['Thu nhỏ giao diện','Smaller interface'],
+ ['Phóng to giao diện','Larger interface'],
+ ['Cỡ giao diện','Interface size'],
+ ['Thu nhỏ','Zoom out'],
+ ['Phóng to','Zoom in'],
+ ['Giao diện: Tự động','Theme: Auto'],
+ ['Giao diện: Sáng','Theme: Light'],
+ ['Giao diện: Tối','Theme: Dark'],
+ ['Giao diện','Theme'],
+ ['Ngôn ngữ','Language'],
+ ['Cây lai','Tree'],
+ ['Kho &amp; tối ưu','Storage & optimize'],
+ ['Kho & tối ưu','Storage & optimize'],
+ ['Lịch sử lai','History'],
+ ['Quản lý ảnh','Pictures'],
+ ['Thông tin','About'],
+ ['Về ứng dụng','About the app'],
+ ['Phiên bản','Version'],
+ ['Tác giả','Author'],
+ ['Mã nguồn','Source code'],
+ ['Lịch sử cập nhật','Changelog'],
+ ['Mới nhất','Latest'],
+ ['Sao lưu','Backup'],
+ ['Sao chép bản sao lưu','Copy backup'],
+ ['Dán bản sao lưu vào đây','Paste a backup here'],
+ ['Dán bản sao lưu','Paste a backup'],
+ ['Khôi phục từ bản sao lưu','Restore from backup'],
+ ['Bản sao lưu không hợp lệ','Invalid backup'],
+ ['Đã khôi phục','Restored'],
+ ['Thêm vào kho','Add to storage'],
+ ['Loài (không bắt buộc)','Species (optional)'],
+ ['Bất kỳ','Any'],
+ ['Giá mỗi con (¥)','Price each (¥)'],
+ ['Số lượng','Quantity'],
+ ['Bấm các ô chỉ số 31 của con này.','Press the 31 stats of this Pokémon.'],
+ ['Đang chọn:','Selected:'],
+ ['Chọn ít nhất một chỉ số 31','Choose at least one 31 stat'],
+ ['Đã thêm vào kho','Added to storage'],
+ ['Giá','Price'],
+ ['SL','Qty'],
+ ['(khác loài mục tiêu: chỉ dùng ở vị trí ♂ / nhánh phụ)','(different species: only used in ♂ / side branches)'],
+ ['không chỉ số nào','no stats'],
+ ['Cây tối ưu:','Optimized tree:'],
+ ['Cây chuẩn:','Standard tree:'],
+ ['Không rẻ hơn cây chuẩn','Not cheaper than the standard tree'],
+ ['(không con nào rẻ hơn tự lai)','(none is cheaper than breeding yourself)'],
+ ['. Tính theo giá trong kho và bảng giá ở tab Cây lai.','. Based on storage prices and the price table on the Tree tab.'],
+ ['Áp dụng cây này','Apply this tree'],
+ ['Đã áp dụng cây tối ưu theo kho; cây cũ nằm trong lịch sử.','Optimized tree applied; the old tree is in history.'],
+ ['Đã quay về cây chuẩn; cây tối ưu nằm trong lịch sử','Back to the standard tree; the optimized tree is in history'],
+ ['Đã đổi thứ tự chỉ số; cây cũ nằm trong lịch sử','Stat order changed; the old tree is in history'],
+ ['Đã chuyển con này sang vị trí mới','Moved to the new slot'],
+ ['Hoàn thành','Complete'],
+ ['Đang làm','In progress'],
+ ['Xem cây','View tree'],
+ ['Lai lại','Breed again'],
+ ['Xoá','Delete'],
+ ['Đã lưu vào lịch sử','Saved to history'],
+ ['Cây đã hoàn thành và được lưu vào lịch sử','Tree complete and saved to history'],
+ ['Đã sao chép','Copied'],
+ ['Không sao chép được','Could not copy'],
+ ['Đã sao chép ảnh','Image copied'],
+ ['Không sao chép được, hãy tải ảnh về','Could not copy, please download the image'],
+ ['Đang tạo ảnh…','Creating image…'],
+ ['Ảnh cây lai','Tree image'],
+ ['Tải ảnh PNG','Download PNG'],
+ ['Sao chép ảnh','Copy image'],
+ ['Đóng','Close'],
+ ['Tạo bởi PBTC · PokeMMO Breeding Tree Calculator','Made with PBTC · PokeMMO Breeding Tree Calculator'],
+ ['Đã lưu ảnh','Picture saved'],
+ ['Không phải file ảnh','Not an image file'],
+ ['Không đọc được ảnh','Could not read the image'],
+ ['Bộ nhớ trình duyệt đã đầy, xoá bớt ảnh rồi thử lại.','Browser storage is full, delete some pictures and try again.'],
+ ['Bộ nhớ trình duyệt đã đầy, xoá bớt lịch sử hoặc ảnh.','Browser storage is full, delete some history or pictures.'],
+ ['Nhập tên loài trước','Enter a species name first'],
+ ['Đã xoá','Deleted'],
+ ['Đang xem lịch sử','Viewing history'],
+ ['Không chung nhóm trứng:','No shared egg group:'],
+ ['Thiếu','Missing'],
+ ['nên con này không dùng được ở vị trí này.','so it cannot be used in this slot.'],
+ ['mua về','bought'],
+ ['thực tế','actual'],
+ ['Ước tính','Estimate'],
+ ['Thực tế','Actual'],
+ ['Cây lai:','Tree:'],
+ ['Con gốc:','Base Pokémon:'],
+ ['Danh sách từng con gốc:','Each base Pokémon:'],
+ ['(chưa chọn loài)','(no species yet)'],
+ ['Item:','Items:'],
+ ['Tổng chi phí ước tính:','Estimated total cost:'],
+ ['Đã chi thực tế:','Actually spent:'],
+ ['ước tính','est.'],
+ ['ảnh mặc định','default picture'],
+ ['đang dùng trong cây','used in the tree'],
+ ['đã lưu','saved'],
+ ['Về ảnh mặc định','Use default picture'],
+ ['Đổi ảnh','Change picture'],
+ ['Chọn ảnh','Choose picture'],
+ ['Thêm ảnh','Add picture'],
+ ['Cây lai tạo','Breeding tree'],
+ ['bỏ qua','skipped'],
+ ['đã xong','done'],
+ ['Tên loài để thêm ảnh','Species name for the picture'],
+ ['Chọn ảnh cho loài này','Choose picture for this species'],
+ ['Chọn ảnh cho từng Power item và Everstone. Ảnh hiện ở nhãn item phía dưới mỗi thẻ trong cây. Kéo thả ảnh vào ô cũng được.','Choose a picture for each Power item and Everstone. It shows in the item bar under each card. You can also drag and drop.'],
+ ['Ảnh gắn theo tên loài, hiện ở góc trái thẻ thay cho vòng tròn chỉ số. Các loài đang dùng trong cây được liệt kê sẵn.','Pictures are linked to species and show at the top left of each card. Species used in the tree are listed.'],
+ ['Thêm nhiều ảnh một lúc','Add many pictures at once'],
+ ['“Thêm nhiều ảnh”: đặt tên file theo số Pokédex (1.png, 147.png, 001.png) hoặc theo tên loài (gible.png, Mr. Mime.png), app tự ghép ảnh với loài. Hỗ trợ số 1 đến 649.','“Add many pictures”: name files by Pokédex number (1.png, 147.png, 001.png) or species (gible.png, Mr. Mime.png) and the app matches them. Numbers 1 to 649 are supported.'],
+ ['Ảnh Pokémon','Pokémon pictures'],
+ ['Ảnh item','Item pictures'],
+ ['con ghép cặp','partner'],
+ ['loài mục tiêu','target species'],
+ ['Kho','Storage']
+];
+const VI_RE=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+const I18N_ASCII=new Set(['Kho','Item:','SL','Giá','Hidden Ability']);
+let I18N_ALT=null;
+function trStr(str){
+  if(LANG!=='en'||!str)return str;
+  const t=str.trim();if(!t||(!VI_RE.test(t)&&!I18N_ASCII.has(t)))return str;
+  let r=str;
+  for(const [re,en] of I18N_RX){re.lastIndex=0;if(re.test(r)){re.lastIndex=0;r=r.replace(re,en)}}
+  if(!I18N_ALT){const L=/\p{L}/u;const parts=I18N_PH.slice().sort((a,b)=>b[0].length-a[0].length).map(([v])=>(L.test(v[0])?'(?<!\\p{L})':'')+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(L.test(v[v.length-1])?'(?!\\p{L})':''));
+    I18N_ALT={re:new RegExp(parts.join('|'),'gu'),map:new Map(I18N_PH)}}
+  r=r.replace(I18N_ALT.re,m=>I18N_ALT.map.get(m)??m);
+  return r}
+const T=s=>LANG==='en'?trStr(s):s;
+function trAttrs(e){if(LANG!=='en'||!e||e.nodeType!==1||(e.closest&&e.closest('[data-noi18n]')))return;for(const a of ['placeholder','aria-label','title','alt']){const v=e.getAttribute(a);if(v){const t=trStr(v);if(t!==v)e.setAttribute(a,t)}}}
+function trNode(root){
+  if(LANG!=='en'||!root)return;
+  const doText=n=>{if(n.parentElement&&n.parentElement.closest('script,style,textarea,[data-noi18n]'))return;const v=trStr(n.data);if(v!==n.data)n.data=v};
+  const doEl=e=>{if(e.closest&&e.closest('[data-noi18n]'))return;for(const a of ['placeholder','aria-label','title','alt']){const v=e.getAttribute&&e.getAttribute(a);if(v){const t=trStr(v);if(t!==v)e.setAttribute(a,t)}}};
+  if(root.nodeType===3){doText(root);return}
+  if(root.nodeType!==1)return;
+  doEl(root);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+  while((n=w.nextNode())){if(n.nodeType===3)doText(n);else doEl(n)}}
+if(LANG==='en'){
+  document.documentElement.lang='en';
+  trNode(document.body);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trAttrs(m.target);else m.addedNodes.forEach(trNode)}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','alt']});
+}
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
 const $=id=>document.getElementById(id);
 
-let S={stats:['hp','atk','def','spa','spe'],nat:true,nature:'Adamant',mon:'',gRoot:false,hide:false,price:Object.fromEntries(PR.map(p=>[p[0],p[2]])),prog:{}};
+let S={stats:['hp','atk','def','spa','spe'],nat:true,nature:'Adamant',mon:'',gRoot:false,hide:false,theme:'auto',ui:1,price:Object.fromEntries(PR.map(p=>[p[0],p[2]])),prog:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s,{price:Object.assign(S.price,s.price||{})})}catch(e){}
 let RO=null,BACK=null;
 const save=()=>{if(RO)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -374,6 +851,7 @@ function defImg(kind,key,noProbe){const k=kind+':'+key,v=DEF[k];if(v&&v!=='pendi
     im.onerror=()=>t(j+1);im.src=urls[j]})(0);return ''}
 const imgSp=(sp,noProbe)=>{if(!sp)return '';const i=info(sp),k=(i?i.n:sp).toLowerCase();return IMG.sp[k]||defImg('sp',k,noProbe)};
 const imgItem=k=>IMG.item[k]||defImg('item',k);
+let EXP=false,Z=1;
 let sel='r',zoom=1,tree=null,flat=[],resetArm=false;
 
 const sig=()=>S.stats.join('-')+(S.nat?'+N':'')+(S.plan?'#'+S.plan.id:'');
@@ -462,7 +940,7 @@ function pieSvg(n,R){
 function card(n){
   const i=info(n.sp),R0=n.rec,cells=ST.map(s=>({l:s.n,c:s.c,ink:s.t,on:R0?R0.s.includes(s.k):n.X.includes(s.k),miss:n.miss.includes(s.k)}));
   if(S.nat)cells.push({l:'Nat',c:'var(--nat)',on:R0?!!R0.n:n.nat,ink:'var(--natInk)',miss:n.natMiss});
-  const cw=(CW-16)/cells.length,bad=(n.chk&&n.chk.ok===false)||n.ivBad,selc=n.id===sel,lit=n.ed&&!n.skip;
+  const cw=(CW-16)/cells.length,bad=(n.chk&&n.chk.ok===false)||n.ivBad,selc=!EXP&&n.id===sel,lit=n.ed&&!n.skip;
   const stroke=bad?'var(--red)':lit?'var(--ok)':selc?'var(--ink)':'var(--line)';
   let g=`<g class="nd" tabindex="0" data-id="${n.id}" transform="translate(${n.x} ${n.y-CH/2})" role="button" aria-pressed="${lit}" aria-label="${esc(label(n)+(n.sp?' · '+n.sp:'')+(n.skip?' · bỏ qua':lit?' · đã xong':''))}"${n.skip?' opacity=".38"':''}>`;
   g+=`<rect class="cd" width="${CW}" height="${CH}" rx="14" fill="${lit?'var(--lit)':'var(--card)'}" stroke="${stroke}" stroke-width="${bad||lit||selc?2.8:1.3}"${n.self?' filter="url(#glow)"':''}${lit&&!n.self?' stroke-dasharray="7 5"':''}/>`;
@@ -480,16 +958,16 @@ function card(n){
   if(n.item){const isE=n.item==='ever',c=isE?'var(--nat)':SM[n.item].c,im=imgItem(n.item),ink=isE?'var(--natInk)':SM[n.item].t;
     const t=isE?`Everstone · ${cut(S.nature,10)}`:`${SM[n.item].item} · ${SM[n.item].n}`;
     g+=`<g transform="translate(0 ${CH+6})"><rect width="${CW}" height="${IH}" rx="${IH/2}" fill="${c}"/>${im?`<circle cx="${IH/2}" cy="${IH/2}" r="${IH/2-2}" fill="#fff" opacity=".95"/><image href="${im}" x="3" y="3" width="${IH-6}" height="${IH-6}" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/>`:''}<text x="${im?IH+6:CW/2}" y="${IH/2+4.5}"${im?'':' text-anchor="middle"'} font-size="13" font-weight="700" fill="${ink}">${esc(t)}</text></g>`}
-  g+=`<g class="info" data-info="${n.id}" transform="translate(${CW-20} 22)"><circle r="16" fill="transparent"/><circle r="12" fill="var(--card)" stroke="var(--mute)" stroke-width="1.5"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="var(--mute)">i</text></g>`;
+  if(!EXP)g+=`<g class="info" data-info="${n.id}" transform="translate(${CW-20} 22)"><circle r="16" fill="transparent"/><circle r="12" fill="var(--card)" stroke="var(--mute)" stroke-width="1.5"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="var(--mute)">i</text></g>`;
   if(bad)g+=`<circle cx="${CW-2}" cy="-2" r="11" fill="var(--red)"/><text x="${CW-2}" y="3.5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">!</text>`;
   if(lit)g+=`<circle cx="0" cy="0" r="13" fill="var(--ok)"/><path d="M-6 0l4 4 8-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
   const tags=[];if(!n.parent)tags.push(['Con cuối'+(S.nat?' · '+S.nature:''),'var(--red)']);
-  let tx=18;const pill=(t,c)=>{const w=t.length*6.8+16;g+=`<rect x="${tx}" y="-10" width="${w}" height="19" rx="9.5" fill="${c}"/><text x="${tx+w/2}" y="3.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${esc(t)}</text>`;tx+=w+5};
+  let tx=18;const pill=(t0,c)=>{const t=T(t0),w=t.length*6.8+16;g+=`<rect x="${tx}" y="-10" width="${w}" height="19" rx="9.5" fill="${c}"/><text x="${tx+w/2}" y="3.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${esc(t)}</text>`;tx+=w+5};
   tags.forEach(([t,c])=>pill(t,c));
   const ov=P().ha[n.id];
   if(n.ha>0){const t=n.ha>=1?'HA':pct(n.ha),w=t.length*7.2+34;
     g+=`<g class="hab" data-ha="${n.id}"><rect x="${tx}" y="-11" width="${w}" height="21" rx="10.5" fill="var(--card)" stroke="var(--ha)" stroke-width="2"/>${gemSvg(tx+13,-.5,8,true)}<text x="${tx+25}" y="4" font-size="12" font-weight="700" fill="var(--ha)">${t}</text></g>`;tx+=w+5}
-  else if(!n.kids.length||ov===0){g+=`<g class="hab" data-ha="${n.id}"><title>Bấm để đánh dấu có Hidden Ability</title><circle cx="${tx+13}" cy="-.5" r="14" fill="var(--card)" stroke="var(--line)" stroke-width="1.3"/>${gemSvg(tx+13,-.5,8,false)}${ov===0?`<path d="M${tx+4} ${-9.5}l18 18" stroke="var(--red)" stroke-width="2"/>`:''}</g>`;tx+=31}
+  else if(!EXP&&(!n.kids.length||ov===0)){g+=`<g class="hab" data-ha="${n.id}"><title>Bấm để đánh dấu có Hidden Ability</title><circle cx="${tx+13}" cy="-.5" r="14" fill="var(--card)" stroke="var(--line)" stroke-width="1.3"/>${gemSvg(tx+13,-.5,8,false)}${ov===0?`<path d="M${tx+4} ${-9.5}l18 18" stroke="var(--red)" stroke-width="2"/>`:''}</g>`;tx+=31}
   if(n.mv.length)pill(`★ ${n.mv.length} chiêu trứng`,'#0f8b8d');
   if(n.ivBad)pill('IV lệch','var(--red)');else if(n.rec&&!n.skip)pill('IV đã kiểm','#2b8a3e');
   if(n.inv)pill('Từ kho','#a0731a');
@@ -509,7 +987,7 @@ function drawTree(){
   svg.setAttribute('viewBox',`${-pad} ${-pad-CH/2} ${W} ${H}`);
   svg.dataset.w=W;svg.dataset.h=H;svg.innerHTML=s;applyZoom()}
 function applyZoom(){const svg=$('tree');svg.setAttribute('width',+svg.dataset.w*zoom);svg.setAttribute('height',+svg.dataset.h*zoom)}
-function fit(){const svg=$('tree'),box=$('box');zoom=Math.max(.85,Math.min((box.clientWidth-8)/+svg.dataset.w,1.15));applyZoom()}
+function fit(){const svg=$('tree'),box=$('box');zoom=Math.max(innerWidth/Z<600?.4:.85,Math.min((box.clientWidth-8)/+svg.dataset.w,1.15));applyZoom()}
 
 function label(n){let t=n.X.length?`${n.X.length}x31 (${n.X.map(k=>SM[k].n).join(' / ')})`:'IV bất kỳ';if(n.nat)t+=` + ${S.nature}`;return t}
 function natTxt(){const r=NAT.find(x=>x[0]===S.nature);return r&&r[1]?`${S.nature} (+${SM[r[1]].n} −${SM[r[2]].n})`:S.nature}
@@ -538,7 +1016,7 @@ function drawDetail(){
   ${n.kids.length?`<dt>Lai từ</dt><dd>${kids}</dd><dt>Kiểm tra</dt><dd><span class="msg ${n.chk.ok===true?'ok':n.chk.ok===false?'bad':''}">${esc(n.chk.msg)}</span></dd>`:`<dt>Nguồn</dt><dd>Bắt hoặc mua trên GTL${n.fc?', dòng ♀ nên mặc định là loài mục tiêu':''}</dd>`}
   ${!leaf?'<dt>Loài</dt><dd style="color:var(--mute);font-size:14px">Theo loài của con ♀ (hoặc bên không phải Ditto)</dd>':''}</dl></div>
   <div class="acts">${spField}
-  ${n.sp?`<button class="btn" id="spImgBtn"${R}>${si?'Đổi ảnh':'Thêm ảnh'} cho ${esc(info(n.sp)?info(n.sp).n:n.sp)}</button>`:''}
+  ${ADMIN&&n.sp?`<button class="btn" id="spImgBtn"${R}>${si?'Đổi ảnh':'Thêm ảnh'} cho ${esc(info(n.sp)?info(n.sp).n:n.sp)}</button>`:''}
   ${ivBox(n,R)}
   ${costBox(n,R)}
   ${skillBox(n,R)}
@@ -742,7 +1220,7 @@ $('copyBtn').onclick=async()=>{const r=stats(),b=$('copyBtn');
    'Danh sách từng con gốc:',...lv,'','Item:',
    ...S.stats.filter(k=>r.brace[k]).map(k=>`- ${r.brace[k]} ${SM[k].item} (${SM[k].n})`),...(r.ever?[`- ${r.ever} Everstone`]:[]),'',
    `Số lần lai: ${r.inner.length}, chọn giới tính: ${r.gender} lần`,`Tổng chi phí ước tính: ${fmt(r.cost)}`,`Đã chi thực tế: ${fmt(r.actual)}`];
-  try{await navigator.clipboard.writeText(lines.join('\n'));b.textContent='Đã sao chép'}catch(e){b.textContent='Không sao chép được'}
+  try{await navigator.clipboard.writeText(lines.map(T).join('\n'));b.textContent='Đã sao chép'}catch(e){b.textContent='Không sao chép được'}
   setTimeout(()=>b.textContent='Sao chép danh sách mua',1800)};
 
 /* Ảnh: thu nhỏ về tối đa 96px để lưu gọn; ảnh pixel nhỏ được phóng theo bội số nguyên cho nét */
@@ -784,7 +1262,7 @@ $('pImg').addEventListener('drop',e=>{const t=e.target.closest('.tile');if(!t)re
 $('newSpBtn').onclick=()=>{const v=$('newSp').value.trim();if(!v){toast('Nhập tên loài trước');$('newSp').focus();return}const i=info(v);choose(['sp',(i?i.n:v).toLowerCase()]);$('newSp').value=''};
 
 function showTab(id){document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
-  ['pTree','pImg','pInv','pHist'].forEach(x=>$(x).hidden=x!==id);if(id==='pImg')drawImg();else if(id==='pHist')drawHist();else if(id==='pInv')drawInv();else{drawSide();fit()}}
+  ['pTree','pImg','pInv','pHist','pAbout'].forEach(x=>$(x).hidden=x!==id);if(id==='pImg')drawImg();else if(id==='pHist')drawHist();else if(id==='pInv')drawInv();else if(id==='pAbout')drawAbout();else{drawSide();fit()}}
 
 /* Gợi ý tên loài */
 let acT=null,acI=-1,acL=[];
@@ -794,9 +1272,14 @@ function acShow(inp){const q=norm(inp.value),F=inp._f;if(!q&&!F){acHide();return
   if(F)pool=[...pool.filter(n=>n!=='Ditto'),...pool.filter(n=>n==='Ditto')];
   const a=pool.filter(n=>norm(n).startsWith(q)),b=q?pool.filter(n=>!norm(n).startsWith(q)&&norm(n).includes(q)):[];acL=[...a,...b];if(F){const d=acL.includes('Ditto');acL=acL.filter(x=>x!=='Ditto').slice(0,59);if(d)acL.push('Ditto')}else acL=acL.slice(0,8);
   if(!acL.length||(acL.length===1&&norm(acL[0])===q)){acHide();return}
-  acT=inp;acI=-1;const r=inp.getBoundingClientRect(),el=$('acl');
-  el.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.max(r.width,280)-8))+'px';el.style.top=(r.bottom+4)+'px';el.style.width=Math.max(r.width,280)+'px';
-  el.innerHTML=acL.map((n,i)=>{const d=DEX[n.toLowerCase()],im=imgSp(n,true);return `<button type="button" data-i="${i}" role="option">${im?`<img src="${im}" alt="">`:''}<b>${esc(n)}</b><span class="tys">${tyHtml(d,true)}</span></button>`}).join('');el.hidden=false}
+  acT=inp;acI=-1;const r=inp.getBoundingClientRect(),el=$('acl'),W=innerWidth/Z,wd=Math.min(Math.max(r.width/Z,280),W-16);
+  el.style.left=Math.max(8,Math.min(r.left/Z,W-wd-8))+'px';el.style.top=(r.bottom/Z+4)+'px';el.style.width=wd+'px';
+  el.innerHTML=acL.map((n,i)=>{const d=DEX[n.toLowerCase()],k=n.toLowerCase(),im=imgSp(n,true),st=DEF['sp:'+k];
+    const pic=im?`<img src="${im}" alt="">`:(st==='no'?'':`<img data-k="${esc(k)}" data-try="${defUrls('sp',k).join('|')}" alt="" hidden>`);
+    return `<button type="button" data-i="${i}" role="option"><span class="av">${pic}</span><b>${esc(n)}</b><span class="tys">${tyHtml(d,true)}</span></button>`}).join('');el.hidden=false;
+  el.querySelectorAll('img[data-try]').forEach(im=>{const urls=im.dataset.try.split('|'),k=im.dataset.k;let j=0;
+    im.onload=()=>{im.hidden=false;if(!DEF['sp:'+k]||DEF['sp:'+k]==='pending')DEF['sp:'+k]=urls[j]};
+    im.onerror=()=>{j++;if(j<urls.length)im.src=urls[j];else{im.remove();if(!DEF['sp:'+k])DEF['sp:'+k]='no'}};im.src=urls[0]})}
 function acHide(){$('acl').hidden=true;acT=null}
 function acPick(i){const inp=acT;if(!inp||!acL[i])return;inp.value=acL[i];acHide();inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[data-ac]'))acShow(e.target)});
@@ -926,14 +1409,14 @@ function drawHist(){
   $('hList').innerHTML=HIST.length?HIST.map(h=>{const im=imgSp(h.mon);
     return `<div class="hi" data-h="${esc(h.id)}"><div class="av">${im?`<img src="${im}" alt="">`:esc((h.mon||'?').slice(0,2))}</div>
     <div><b>${esc(h.name)}</b> <span class="st${h.complete?'':' w'}">${h.complete?'Hoàn thành':'Đang làm'}</span>
-    <div class="meta"><span>${new Date(h.at).toLocaleString('vi-VN')}</span><span>${h.stats.map(k=>SM[k]?SM[k].n:k).join(' / ')}</span><span>Ước tính ${fmt(h.cost)} ¥</span>${h.actual!=null?`<span style="color:#a0731a;font-weight:700">Thực tế ${fmt(h.actual)} ¥</span>`:''}<span>${h.done}/${h.total} con</span>${h.ha>0?`<span class="ha">${GEMH} ${pct(h.ha)}</span>`:''}${h.mv&&h.mv.length?`<span>★ ${esc(h.mv.join(', '))}</span>`:''}</div>
+    <div class="meta"><span>${new Date(h.at).toLocaleString(LOC)}</span><span>${h.stats.map(k=>SM[k]?SM[k].n:k).join(' / ')}</span><span>Ước tính ${fmt(h.cost)} ¥</span>${h.actual!=null?`<span style="color:#a0731a;font-weight:700">Thực tế ${fmt(h.actual)} ¥</span>`:''}<span>${h.done}/${h.total} con</span>${h.ha>0?`<span class="ha">${GEMH} ${pct(h.ha)}</span>`:''}${h.mv&&h.mv.length?`<span>★ ${esc(h.mv.join(', '))}</span>`:''}</div>
     <div class="pg"><i style="width:${h.total?h.done/h.total*100:0}%"></i></div></div>
     <div class="acts"><button class="btn pri" data-a="view">Xem cây</button><button class="btn" data-a="use">Lai lại</button><button class="btn warn" data-a="del">Xoá</button></div></div>`}).join('')
    :'<p style="color:var(--mute)">Chưa có cây nào trong lịch sử. Bấm “Lưu vào lịch sử” ở tab Cây lai, hoặc đánh dấu con cuối đã lai xong.</p>'}
 function applyHist(h,keepDone){S.plan=h.plan?JSON.parse(JSON.stringify(h.plan)):null;S.stats=h.stats.slice();S.nat=h.nat;S.nature=h.nature;S.mon=h.mon;S.gRoot=h.gRoot;S.price=Object.assign({},S.price,h.price);
   const pr=JSON.parse(JSON.stringify(h.prog));if(!keepDone)pr.done={};S.prog[sig()]=pr;sel='r'}
 function viewHist(id){const h=HIST.find(x=>x.id===id);if(!h)return;if(!RO)BACK=JSON.stringify(S);RO=h;S=JSON.parse(BACK);applyHist(h,true);
-  document.body.classList.add('ro');$('roBar').hidden=false;$('roName').textContent=h.name;$('roDate').textContent='· '+new Date(h.at).toLocaleString('vi-VN');showTab('pTree');refresh();fit()}
+  document.body.classList.add('ro');$('roBar').hidden=false;$('roName').textContent=h.name;$('roDate').textContent='· '+new Date(h.at).toLocaleString(LOC);showTab('pTree');refresh();fit()}
 function exitView(){if(!RO)return;S=JSON.parse(BACK);BACK=null;RO=null;document.body.classList.remove('ro');$('roBar').hidden=true;sel='r';refresh();fit()}
 function useHist(id){const h=HIST.find(x=>x.id===id);if(!h)return;exitView();if(flat.some(n=>n.ed)||Object.keys(P().sp).length)addHist();
   applyHist(h,false);S.curHist=null;save();showTab('pTree');refresh();fit();toast('Đã mở lại cấu hình, loài và chiêu trứng của cây này; tiến độ bắt đầu từ đầu.')}
@@ -951,8 +1434,86 @@ $('bkLoad').onclick=()=>{try{const d=JSON.parse($('bkText').value);if(!d||d.app!
   exitView();if(d.state&&Array.isArray(d.state.stats)){S=Object.assign(S,d.state,{price:Object.assign(S.price,d.state.price||{})});save()}
   if(d.img){IMG={item:d.img.item||{},sp:d.img.sp||{}};saveImg()}
   if(Array.isArray(d.hist)){HIST=d.hist;saveHist()}
-  $('bkText').value='';refresh();drawImg();toast('Đã khôi phục')}catch(e){toast('Bản sao lưu không hợp lệ')}};
+  $('bkText').value='';refresh();drawAbout();toast('Đã khôi phục')}catch(e){toast('Bản sao lưu không hợp lệ')}};
 
+/* ===== Giao diện: theme, cỡ chữ, thông tin ===== */
+const ORIG_THEME=document.documentElement.getAttribute('data-theme');
+function applyTheme(){const r=document.documentElement,t=S.theme||'auto';if(t==='auto'){if(ORIG_THEME)r.setAttribute('data-theme',ORIG_THEME);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',t);$('themeSel').value=t}
+const UIS=[.7,.8,.9,1,1.1,1.25,1.4,1.5];
+function applyUI(){const f=S.ui||1;try{if(window.pbtc&&pbtc.setZoom){pbtc.setZoom(f);Z=1;document.documentElement.style.zoom=''}else{document.documentElement.style.zoom=f===1?'':String(f);Z=f}}catch(e){Z=1}
+  $('uiVal').textContent=Math.round(f*100)+'%';acHide();setTimeout(()=>{if(!$('pTree').hidden)fit()},30)}
+function stepUI(d){const i=UIS.indexOf(S.ui||1),j=Math.max(0,Math.min(UIS.length-1,(i<0?3:i)+d));S.ui=d===0?1:UIS[j];save();applyUI()}
+$('uiIn').onclick=()=>stepUI(1);$('uiOut').onclick=()=>stepUI(-1);
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+  if(e.key==='='||e.key==='+'){e.preventDefault();stepUI(1)}else if(e.key==='-'||e.key==='_'){e.preventDefault();stepUI(-1)}else if(e.key==='0'){e.preventDefault();stepUI(0)}});
+$('themeSel').onchange=e=>{S.theme=e.target.value;save();applyTheme()};
+$('langSel').value=LANG;
+$('langSel').onchange=e=>{S.lang=e.target.value;save();location.reload()};
+function drawAbout(){
+  $('verTxt').textContent='v'+APP_VERSION;$('verTxt2').textContent=`${APP_VERSION} (${new Date(CHANGELOG[0].date+'T12:00:00').toLocaleDateString(LOC)})`;
+  $('repoLink').href=REPO_URL;$('repoLink').textContent=REPO_URL.replace(/^https:\/\//,'');
+  $('clog').innerHTML=CHANGELOG.map((c,i)=>`<div><h3>v${esc(c.v)} <small>${new Date(c.date+'T12:00:00').toLocaleDateString(LOC)}</small>${i===0?'<span class="tagnew">Mới nhất</span>':''}</h3><ul>${(c[LANG]||c.vi).map(x=>`<li data-noi18n>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+  let kb=0;try{for(const k of ['pokemmo-breed-v1','pokemmo-breed-img-v1','pokemmo-breed-hist-v1'])kb+=(localStorage.getItem(k)||'').length/1024}catch(e){}
+  $('usage').textContent=`Đang dùng khoảng ${Math.round(kb)} KB bộ nhớ, ${HIST.length} cây trong lịch sử.`}
+
+/* ===== Zoom cây: Ctrl + lăn chuột, chụm hai ngón ===== */
+function zoomAt(f,cx,cy){const box=$('box'),r=box.getBoundingClientRect(),px=(cx-r.left)/Z,py=(cy-r.top)/Z,ox=(box.scrollLeft+px)/zoom,oy=(box.scrollTop+py)/zoom;
+  zoom=Math.max(.3,Math.min(2.5,zoom*f));applyZoom();box.scrollLeft=ox*zoom-px;box.scrollTop=oy*zoom-py}
+$('box').addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+let pinch=null;
+$('box').addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches;pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}}},{passive:true});
+$('box').addEventListener('touchmove',e=>{if(!pinch||e.touches.length!==2)return;e.preventDefault();const[a,b]=e.touches,d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  zoomAt(d/pinch.d,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);pinch.d=d},{passive:false});
+$('box').addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null});
+
+/* ===== Xuất ảnh PNG của cây ===== */
+async function toDataURL(href){if(!href||href.startsWith('data:'))return href;
+  try{if(window.pbtc&&pbtc.readImage){const d=await pbtc.readImage(href);if(d)return d}}catch(e){}
+  try{const r=await fetch(href);if(!r.ok)return null;const b=await r.blob();return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>ok(null);fr.readAsDataURL(b)})}catch(e){return null}}
+function cssVal(v){const d=document.createElement('div');d.style.color=`var(${v})`;d.style.display='none';document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c}
+let xURL=null;
+async function exportPNG(){
+  const btn=$('expBtn');btn.disabled=true;toast('Đang tạo ảnh…');
+  try{
+    EXP=true;drawTree();EXP=false;trNode($('tree'));
+    const svg=$('tree'),W=+svg.dataset.w,H=+svg.dataset.h,cl=svg.cloneNode(true);drawTree();
+    cl.setAttribute('xmlns','http://www.w3.org/2000/svg');cl.setAttribute('width',W);cl.setAttribute('height',H);
+    cl.setAttribute('font-family','Rubik, "Segoe UI", Arial, sans-serif');
+    cl.querySelectorAll('path.lnk').forEach(pth=>{pth.setAttribute('fill','none');pth.setAttribute('stroke-width','2');pth.setAttribute('stroke',pth.classList.contains('d')?'var(--ok)':'var(--mute)')});
+    for(const im of [...cl.querySelectorAll('image')]){const d=await toDataURL(im.getAttribute('href'));if(d)im.setAttribute('href',d);else im.remove()}
+    let txt=new XMLSerializer().serializeToString(cl);
+    const vars=[...new Set(txt.match(/var\(--[\w-]+\)/g)||[])];vars.forEach(v=>{txt=txt.split(v).join(cssVal(v.slice(4,-1)))});
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('svg'));i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt)});
+    const HEAD=78,FOOT=54,TW=Math.max(W,720),TH=H+HEAD+FOOT,sc=Math.max(.5,Math.min(2,15000/Math.max(TW,TH),Math.sqrt(2.4e8/(TW*TH))));
+    const cv=document.createElement('canvas');cv.width=Math.round(TW*sc);cv.height=Math.round(TH*sc);const x=cv.getContext('2d');x.scale(sc,sc);
+    const bg=cssVal('--bg'),ink=cssVal('--ink'),mute=cssVal('--mute'),line=cssVal('--line');
+    x.fillStyle=bg;x.fillRect(0,0,TW,TH);
+    x.fillStyle='#d9262c';x.fillRect(0,0,TW,6);
+    const title=`${S.mon||'Pokémon'} · ${S.stats.length}x31 (${S.stats.map(k=>SM[k].n).join(' / ')})${S.nat?' + '+S.nature:''}`;
+    x.fillStyle=ink;x.font='700 26px Rubik, "Segoe UI", Arial, sans-serif';x.textBaseline='alphabetic';x.fillText(title,24,46);
+    const r=stats();x.fillStyle=mute;x.font='400 15px Rubik, "Segoe UI", Arial, sans-serif';
+    x.fillText(T(`${r.inner.length} lần lai · ${r.braceN} Power item · ${r.ever} Everstone · ước tính ${fmt(r.cost)} ¥ · ${new Date().toLocaleDateString(LOC)}`),24,68);
+    x.drawImage(img,(TW-W)/2,HEAD,W,H);
+    x.strokeStyle=line;x.beginPath();x.moveTo(0,TH-FOOT+.5);x.lineTo(TW,TH-FOOT+.5);x.stroke();
+    const logo=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=document.querySelector('.logo').src});
+    const mark=T('Tạo bởi PBTC · PokeMMO Breeding Tree Calculator');x.font='600 15px Rubik, "Segoe UI", Arial, sans-serif';const mw=x.measureText(mark).width;
+    const mx=TW-24-mw;if(logo)x.drawImage(logo,mx-34,TH-FOOT/2-13,26,26);x.fillStyle=mute;x.fillText(mark,mx,TH-FOOT/2+5);
+    x.font='400 13px Rubik, "Segoe UI", Arial, sans-serif';x.fillText('github.com/Trietduogn2005',24,TH-FOOT/2+5);
+    const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));if(!blob)throw new Error('blob');
+    if(xURL)URL.revokeObjectURL(xURL);xURL=URL.createObjectURL(blob);
+    const name=`PBTC-${(S.mon||'tree').replace(/[^\w-]+/g,'')}-${S.stats.length}x31-${new Date().toISOString().slice(0,10)}.png`;
+    $('xPrev').innerHTML=`<img src="${xURL}" alt="Ảnh cây lai">`;$('xSave').href=xURL;$('xSave').download=name;
+    $('xInfo').textContent=`${cv.width} × ${cv.height} px · ${Math.round(blob.size/1024)} KB`;
+    $('xCopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Đã sao chép ảnh')}catch(e){toast('Không sao chép được, hãy tải ảnh về')}};
+    $('xModal').hidden=false;document.body.classList.add('mopen');setTimeout(()=>$('xClose').focus(),30)
+  }catch(e){EXP=false;drawTree();toast('Không tạo được ảnh: '+(e&&e.message||e))}
+  finally{btn.disabled=false}}
+function closeX(){$('xModal').hidden=true;document.body.classList.remove('mopen')}
+$('expBtn').onclick=exportPNG;$('xClose').onclick=closeX;
+$('xModal').addEventListener('pointerdown',e=>{if(e.target===$('xModal'))closeX()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('xModal').hidden)closeX()});
+
+applyTheme();applyUI();
 if(S.sideHidden){$('pTree').classList.add('noside');$('sideBtn').setAttribute('aria-expanded','false');$('sideTxt').textContent='Hiện menu'}
 refresh();fit();
 /* Khi chạy trên GitHub Pages hoặc localhost: cho phép cài app (PWA) và dùng không cần mạng */
