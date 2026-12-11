@@ -318,12 +318,21 @@ body.ro .side{opacity:.5;pointer-events:none}
 .addf .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .addf label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 .ilist{display:grid;gap:10px}
-.ie{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}
+.ie{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}
+.ie .av,.spprev .av{width:60px;height:60px;border-radius:12px;background:var(--panel);display:grid;place-items:center;overflow:hidden;font-weight:700;color:var(--mute);font-size:18px}
+.ie .av img,.spprev .av img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.ie .info{display:grid;gap:6px;min-width:0}
+.ie .nm,.spprev .nm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ie .nm b{font-size:16px}
+.egc{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12.5px;background:var(--bg);white-space:nowrap}
+.spprev{display:flex;gap:12px;align-items:center;min-height:0}
+.spprev[hidden]{display:none}
+.spprev .meta{display:grid;gap:5px}
 .ie .l{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ie .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .ie input{width:110px;min-height:38px;text-align:right}
 .ie .q{width:64px}
-@media(max-width:600px){.ie{grid-template-columns:minmax(0,1fr)}.ie .r{justify-content:flex-start}}
+@media(max-width:600px){.ie{grid-template-columns:48px minmax(0,1fr)}.ie .av{width:48px;height:48px}.ie .r{grid-column:1/-1;justify-content:flex-start}}
 .cmp{border-left:4px solid #a0731a;background:var(--panel);border-radius:8px;padding:10px 14px;font-size:14px}
 .res{border:2px solid var(--ok);border-radius:14px;padding:14px 16px;display:grid;gap:8px;background:var(--card)}
 .res b.big{font-size:26px}
@@ -342,6 +351,7 @@ body.ro .side{opacity:.5;pointer-events:none}
       <label>Giá mỗi con (¥)<input type="number" id="invPrice" min="0" step="500" placeholder="0"></label>
       <label>Số lượng<input type="number" id="invQty" min="1" step="1" value="1"></label>
     </div>
+    <div class="spprev" id="invSpInfo" hidden></div>
     <div class="row"><button class="btn pri" id="invAdd">Thêm vào kho</button><span class="hint" id="invHint" style="margin:0"></span></div>
   </div>
   <div class="ilist" id="invList"></div>
@@ -430,6 +440,9 @@ const gTxt=gr=>gr<0?'Vô giới':gr===0?'Chỉ ♂':gr===8?'Chỉ ♀':`♂ ${10
 const KEY='pokemmo-breed-v1';
 /* Phiên bản và lịch sử cập nhật: khi phát hành bản mới, thêm một mục lên ĐẦU danh sách này (và CHANGELOG.md) */
 const CHANGELOG=[
+ {v:'1.2.1',date:'2026-12-12',
+  vi:['Tab Kho hiện ảnh, hệ và nhóm trứng của từng Pokémon trong kho.','Khi nhập tên loài để thêm vào kho, app hiện ngay ảnh, hệ, nhóm trứng và tỉ lệ giới tính của loài đó.'],
+  en:['The Storage tab now shows each Pokémon’s picture, type and egg groups.','When typing a species to add to storage, its picture, type, egg groups and gender ratio show right away.']},
  {v:'1.2.0',date:'2026-12-11',
   vi:['Có bản Android: tải file PBTC-x.y.z.apk ở trang Releases để cài lên điện thoại.','Trên Android, nút Xuất ảnh PNG mở bảng chia sẻ để lưu ảnh vào máy hoặc gửi qua Zalo, Messenger…','Nút Back của điện thoại đóng cửa sổ đang mở trước khi thoát app.'],
   en:['Android version: download PBTC-x.y.z.apk from the Releases page and install it on your phone.','On Android, Export PNG opens the share sheet so you can save the image or send it to other apps.','The phone Back button closes open windows before leaving the app.']},
@@ -803,6 +816,7 @@ const I18N_PH=[
  ['Ảnh item','Item pictures'],
  ['con ghép cặp','partner'],
  ['loài mục tiêu','target species'],
+ ['Chưa ghi loài','No species set'],
  ['Kho','Storage']
 ];
 const VI_RE=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
@@ -855,7 +869,7 @@ function defUrls(kind,key){if(kind==='item')return ['images/items/'+key+'.png','
 function defImg(kind,key,noProbe){const k=kind+':'+key,v=DEF[k];if(v&&v!=='pending'&&v!=='no')return v;if(v||noProbe)return '';
   DEF[k]='pending';const urls=defUrls(kind,key);
   (function t(j){if(j>=urls.length){DEF[k]='no';return}const im=new Image();
-    im.onload=()=>{DEF[k]=urls[j];clearTimeout(defTimer);defTimer=setTimeout(()=>{try{drawTree();const a=document.activeElement;if(!$('modal').hidden&&!(a&&$('modal').contains(a)&&a.tagName==='INPUT'))drawDetail();if(!$('pImg').hidden)drawImg();if(!$('pHist').hidden)drawHist()}catch(e){}},80)};
+    im.onload=()=>{DEF[k]=urls[j];clearTimeout(defTimer);defTimer=setTimeout(()=>{try{drawTree();const a=document.activeElement;if(!$('modal').hidden&&!(a&&$('modal').contains(a)&&a.tagName==='INPUT'))drawDetail();if(!$('pImg').hidden)drawImg();if(!$('pHist').hidden)drawHist();if(!$('pInv').hidden){drawInv();drawInvSp()}}catch(e){}},80)};
     im.onerror=()=>t(j+1);im.src=urls[j]})(0);return ''}
 const imgSp=(sp,noProbe)=>{if(!sp)return '';const i=info(sp),k=(i?i.n:sp).toLowerCase();return IMG.sp[k]||defImg('sp',k,noProbe)};
 const imgItem=k=>IMG.item[k]||defImg('item',k);
@@ -1381,16 +1395,26 @@ function drawInv(){
   $('invChips').innerHTML=ST.map(s=>`<button class="chip" style="--c:${s.c};--t:${s.t}" data-ic="${s.k}" aria-pressed="${draft.s.includes(s.k)}">${s.n}</button>`).join('')+(S.nat?`<button class="chip" style="--c:var(--nat);--t:var(--natInk)" data-ic="nat" aria-pressed="${draft.n}">${esc(S.nature)}</button>`:'');
   $('invHint').textContent=draft.s.length||draft.n?`Đang chọn: ${draft.s.length}x31${draft.n?' + '+S.nature:''}`:'Bấm các ô chỉ số 31 của con này.';
   if(!flat.length)compute();const RS=reserved();
-  $('invList').innerHTML=S.inv.length?S.inv.map(e=>{const fit=e.s.filter(k=>S.stats.includes(k));
-    return `<div class="ie" data-e="${esc(e.id)}"><div class="l">${e.s.map(k=>`<span class="pill" style="--c:${SM[k].c};--t:${SM[k].t}">${SM[k].n}</span>`).join('')}${e.n?`<span class="pill" style="--c:var(--nat);color:var(--natInk)">${esc(S.nature)}</span>`:''}
-      ${e.g?`<span class="gb g-${e.g}" style="width:26px;height:26px;font-size:17px">${e.g==='m'?'♂':'♀'}</span>`:''}${e.sp?`<b>${esc(e.sp)}</b>`:''}${(()=>{const i=info(e.sp),t=info(S.mon);if(!i||!t||i.g.includes(13))return '';if(i.g.includes(15)||!i.g.some(x=>t.g.includes(x)))return `<small style="color:var(--red)">(không chung nhóm trứng với ${esc(t.n)}, cây này không dùng được)</small>`;if(i.ch!==t.ch)return `<small style="color:var(--mute)">(khác loài mục tiêu: chỉ dùng ở vị trí ♂ / nhánh phụ)</small>`;return ''})()}${RS[e.id]?`<span class="pill o" style="--c:var(--ok)">${RS[e.id]} con đang nằm trong cây hiện tại</span>`:''}${fit.length<e.s.length?`<small style="color:var(--mute)">(cây này chỉ dùng ${fit.map(k=>SM[k].n).join(', ')||'không chỉ số nào'})</small>`:''}</div>
+  $('invList').innerHTML=S.inv.length?S.inv.map(e=>{const fit=e.s.filter(k=>S.stats.includes(k)),i=info(e.sp),im=imgSp(e.sp);
+    const note=(()=>{const t=info(S.mon);if(!i||!t||i.g.includes(13))return '';if(i.g.includes(15)||!i.g.some(x=>t.g.includes(x)))return `<small style="color:var(--red)">(không chung nhóm trứng với ${esc(t.n)}, cây này không dùng được)</small>`;if(i.ch!==t.ch)return `<small style="color:var(--mute)">(khác loài mục tiêu: chỉ dùng ở vị trí ♂ / nhánh phụ)</small>`;return ''})();
+    return `<div class="ie" data-e="${esc(e.id)}"><div class="av">${im?`<img src="${im}" alt="">`:esc(e.sp?e.sp.slice(0,2):'?')}</div>
+     <div class="info">
+      <div class="nm"><b>${e.sp?esc(i?i.n:e.sp):'<span style="color:var(--mute);font-weight:400">Chưa ghi loài</span>'}</b>${tyHtml(i,true)}${e.g?`<span class="gb g-${e.g}" style="width:24px;height:24px;font-size:16px">${e.g==='m'?'♂':'♀'}</span>`:''}</div>
+      ${i?`<div class="nm">${i.g.map(x=>`<span class="egc">${EG[x]}</span>`).join('')}</div>`:''}
+      <div class="nm">${e.s.map(k=>`<span class="pill" style="--c:${SM[k].c};--t:${SM[k].t}">${SM[k].n}</span>`).join('')}${e.n?`<span class="pill" style="--c:var(--nat);color:var(--natInk)">${esc(S.nature)}</span>`:''}${RS[e.id]?`<span class="pill o" style="--c:var(--ok)">${RS[e.id]} con đang nằm trong cây hiện tại</span>`:''}</div>
+      ${note||fit.length<e.s.length?`<div class="nm">${note}${fit.length<e.s.length?`<small style="color:var(--mute)">(cây này chỉ dùng ${fit.map(k=>SM[k].n).join(', ')||'không chỉ số nào'})</small>`:''}</div>`:''}
+     </div>
       <div class="r"><label class="hint" style="margin:0">Giá</label><input type="number" min="0" step="500" data-f="price" value="${e.price||0}" aria-label="Giá"><label class="hint" style="margin:0">SL</label><input class="q" type="number" min="0" step="1" data-f="qty" value="${e.qty}" aria-label="Số lượng"><button class="mini" data-del>Xoá</button></div></div>`}).join('')
    :'<p class="hint">Kho đang trống.</p>';
 }
+function drawInvSp(){const v=$('invSp').value.trim(),i=info(v),box=$('invSpInfo');if(!i){box.hidden=true;box.innerHTML='';return}
+  const im=imgSp(i.n);box.hidden=false;
+  box.innerHTML=`<div class="av">${im?`<img src="${im}" alt="">`:esc(i.n.slice(0,2))}</div><div class="meta"><div class="nm"><b>${esc(i.n)}</b> ${tyHtml(i,true)}</div><div class="nm">${i.g.map(x=>`<span class="egc">${EG[x]}</span>`).join(' ')} <small style="color:var(--mute)">${gTxt(i.gr)}</small></div></div>`}
+$('invSp').addEventListener('input',drawInvSp);$('invSp').addEventListener('change',drawInvSp);
 $('invChips').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;const k=b.dataset.ic;if(k==='nat')draft.n=!draft.n;else draft.s=draft.s.includes(k)?draft.s.filter(x=>x!==k):ST.map(x=>x.k).filter(x=>x===k||draft.s.includes(x));drawInv()};
 $('invAdd').onclick=()=>{if(!draft.s.length&&!draft.n){toast('Chọn ít nhất một chỉ số 31');return}const v=$('invSp').value.trim(),i=info(v);
   S.inv.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),s:draft.s.slice(),n:draft.n,g:$('invG').value,sp:i?i.n:v,price:Math.max(0,+$('invPrice').value||0),qty:Math.max(1,+$('invQty').value||1)});
-  draft={s:[],n:false};$('invSp').value='';$('invPrice').value='';$('invQty').value=1;$('invG').value='';save();drawInv();toast('Đã thêm vào kho')};
+  draft={s:[],n:false};$('invSp').value='';drawInvSp();$('invPrice').value='';$('invQty').value=1;$('invG').value='';save();drawInv();toast('Đã thêm vào kho')};
 $('invList').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const en=S.inv.find(x=>x.id===e.target.closest('[data-e]').dataset.e);if(!en)return;en[f]=Math.max(0,+e.target.value||0);save()});
 $('invList').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const id=e.target.closest('[data-e]').dataset.e;S.inv=S.inv.filter(x=>x.id!==id);save();drawInv()});
 $('optBtn').onclick=()=>{if(RO){toast('Đang xem lịch sử');return}if(!S.inv.length){toast('Kho đang trống, thêm Pokémon ở tab Kho trước');showTab('pInv');return}

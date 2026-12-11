@@ -3,6 +3,16 @@
 Mỗi phiên bản có một mục `## [x.y.z] - ngày`, gồm phần tiếng Việt và phần tiếng Anh.
 Mục mới nhất nằm trên cùng. Nội dung của mục này được dùng làm ghi chú trên trang Releases của GitHub.
 
+## [1.2.1] - 2026-12-12
+
+### Tiếng Việt
+- Tab **Kho** hiện ảnh, hệ và nhóm trứng của từng Pokémon trong kho.
+- Khi nhập tên loài để thêm vào kho, app hiện ngay ảnh, hệ, nhóm trứng và tỉ lệ giới tính của loài đó.
+
+### English
+- The **Storage** tab now shows each Pokémon’s picture, type and egg groups.
+- When typing a species to add to storage, its picture, type, egg groups and gender ratio show right away.
+
 ## [1.2.0] - 2026-12-11
 
 ### Tiếng Việt
