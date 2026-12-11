@@ -1,6 +1,10 @@
 node_modules/
 dist/
 build/release-notes.md
+_khoa-ky-app/
+*.p12
+*.jks
+*.keystore
 *.log
 .DS_Store
 Thumbs.db

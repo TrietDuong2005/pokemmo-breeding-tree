@@ -430,6 +430,9 @@ const gTxt=gr=>gr<0?'Vô giới':gr===0?'Chỉ ♂':gr===8?'Chỉ ♀':`♂ ${10
 const KEY='pokemmo-breed-v1';
 /* Phiên bản và lịch sử cập nhật: khi phát hành bản mới, thêm một mục lên ĐẦU danh sách này (và CHANGELOG.md) */
 const CHANGELOG=[
+ {v:'1.2.0',date:'2026-12-11',
+  vi:['Có bản Android: tải file PBTC-x.y.z.apk ở trang Releases để cài lên điện thoại.','Trên Android, nút Xuất ảnh PNG mở bảng chia sẻ để lưu ảnh vào máy hoặc gửi qua Zalo, Messenger…','Nút Back của điện thoại đóng cửa sổ đang mở trước khi thoát app.'],
+  en:['Android version: download PBTC-x.y.z.apk from the Releases page and install it on your phone.','On Android, Export PNG opens the share sheet so you can save the image or send it to other apps.','The phone Back button closes open windows before leaving the app.']},
  {v:'1.1.1',date:'2026-12-11',
   vi:['App nhẹ hơn khoảng 19 MB: ảnh Pokémon được nén lại, hiển thị vẫn như cũ.','Cập nhật: chỉ cần tải bản cài đặt mới và chạy đè lên bản cũ, tiến độ, kho và lịch sử được giữ nguyên.'],
   en:['About 19 MB smaller: Pokémon pictures are compressed and look the same.','To update, just run the new installer over the old version; progress, storage and history are kept.']},
@@ -752,6 +755,8 @@ const I18N_PH=[
  ['Đang tạo ảnh…','Creating image…'],
  ['Ảnh cây lai','Tree image'],
  ['Tải ảnh PNG','Download PNG'],
+ ['Chia sẻ / lưu ảnh','Share / save image'],
+ ['Không chia sẻ được ảnh','Could not share the image'],
  ['Sao chép ảnh','Copy image'],
  ['Đóng','Close'],
  ['Tạo bởi PBTC · PokeMMO Breeding Tree Calculator','Made with PBTC · PokeMMO Breeding Tree Calculator'],
@@ -1223,7 +1228,7 @@ $('copyBtn').onclick=async()=>{const r=stats(),b=$('copyBtn');
    'Danh sách từng con gốc:',...lv,'','Item:',
    ...S.stats.filter(k=>r.brace[k]).map(k=>`- ${r.brace[k]} ${SM[k].item} (${SM[k].n})`),...(r.ever?[`- ${r.ever} Everstone`]:[]),'',
    `Số lần lai: ${r.inner.length}, chọn giới tính: ${r.gender} lần`,`Tổng chi phí ước tính: ${fmt(r.cost)}`,`Đã chi thực tế: ${fmt(r.actual)}`];
-  try{await navigator.clipboard.writeText(lines.map(T).join('\n'));b.textContent='Đã sao chép'}catch(e){b.textContent='Không sao chép được'}
+  b.textContent=(await copyText(lines.map(T).join('\n')))?'Đã sao chép':'Không sao chép được'
   setTimeout(()=>b.textContent='Sao chép danh sách mua',1800)};
 
 /* Ảnh: thu nhỏ về tối đa 96px để lưu gọn; ảnh pixel nhỏ được phóng theo bội số nguyên cho nét */
@@ -1432,12 +1437,22 @@ $('histBtn').onclick=()=>{addHist();toast('Đã lưu vào lịch sử')};
 $('roExit').onclick=exitView;$('roUse').onclick=()=>useHist(RO.id);
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
 
-$('bkCopy').onclick=async()=>{const b=$('bkCopy');try{await navigator.clipboard.writeText(JSON.stringify({app:'pokemmo-breed',v:2,state:RO?JSON.parse(BACK):S,img:IMG,hist:HIST}));b.textContent='Đã sao chép'}catch(e){b.textContent='Không sao chép được'}setTimeout(()=>b.textContent='Sao chép bản sao lưu',1800)};
+$('bkCopy').onclick=async()=>{const b=$('bkCopy');b.textContent=(await copyText(JSON.stringify({app:'pokemmo-breed',v:2,state:RO?JSON.parse(BACK):S,img:IMG,hist:HIST})))?'Đã sao chép':'Không sao chép được';setTimeout(()=>b.textContent='Sao chép bản sao lưu',1800)};
 $('bkLoad').onclick=()=>{try{const d=JSON.parse($('bkText').value);if(!d||d.app!=='pokemmo-breed')throw 0;
   exitView();if(d.state&&Array.isArray(d.state.stats)){S=Object.assign(S,d.state,{price:Object.assign(S.price,d.state.price||{})});save()}
   if(d.img){IMG={item:d.img.item||{},sp:d.img.sp||{}};saveImg()}
   if(Array.isArray(d.hist)){HIST=d.hist;saveHist()}
   $('bkText').value='';refresh();drawAbout();toast('Đã khôi phục')}catch(e){toast('Bản sao lưu không hợp lệ')}};
+
+/* ===== Bản Android (Capacitor): lưu/chia sẻ file, nút Back ===== */
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const NP=()=>(window.Capacitor&&Capacitor.Plugins)||{};
+const blobB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
+async function nativeShareFile(blob,name){const w=await NP().Filesystem.writeFile({path:name,data:await blobB64(blob),directory:'CACHE'});await NP().Share.share({title:'PBTC',files:[w.uri]})}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){if(NATIVE&&NP().Share){try{await NP().Share.share({title:'PBTC',text:t});return true}catch(e2){}}return false}}
+if(NATIVE&&NP().App){NP().App.addListener('backButton',()=>{
+  if(!$('acl').hidden)acHide();else if(!$('xModal').hidden)closeX();else if(!$('modal').hidden)closeInfo();
+  else if($('pTree').hidden)showTab('pTree');else NP().App.exitApp()})}
 
 /* ===== Giao diện: theme, cỡ chữ, thông tin ===== */
 const ORIG_THEME=document.documentElement.getAttribute('data-theme');
@@ -1506,6 +1521,7 @@ async function exportPNG(){
     if(xURL)URL.revokeObjectURL(xURL);xURL=URL.createObjectURL(blob);
     const name=`PBTC-${(S.mon||'tree').replace(/[^\w-]+/g,'')}-${S.stats.length}x31-${new Date().toISOString().slice(0,10)}.png`;
     $('xPrev').innerHTML=`<img src="${xURL}" alt="Ảnh cây lai">`;$('xSave').href=xURL;$('xSave').download=name;
+    if(NATIVE){$('xSave').textContent=T('Chia sẻ / lưu ảnh');$('xCopy').hidden=true;$('xSave').onclick=ev=>{ev.preventDefault();nativeShareFile(blob,name).catch(()=>toast('Không chia sẻ được ảnh'))}}
     $('xInfo').textContent=`${cv.width} × ${cv.height} px · ${Math.round(blob.size/1024)} KB`;
     $('xCopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Đã sao chép ảnh')}catch(e){toast('Không sao chép được, hãy tải ảnh về')}};
     $('xModal').hidden=false;document.body.classList.add('mopen');setTimeout(()=>$('xClose').focus(),30)
@@ -1520,7 +1536,7 @@ applyTheme();applyUI();
 if(S.sideHidden){$('pTree').classList.add('noside');$('sideBtn').setAttribute('aria-expanded','false');$('sideTxt').textContent='Hiện menu'}
 refresh();fit();
 /* Khi chạy trên GitHub Pages hoặc localhost: cho phép cài app (PWA) và dùng không cần mạng */
-try{if(window.top===window&&/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator){
+try{if(!NATIVE&&window.top===window&&/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator){
   const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
   const ic=document.createElement('link');ic.rel='icon';ic.href='icon-192.png';document.head.appendChild(ic);
   navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch(e){}

@@ -3,6 +3,18 @@
 Mỗi phiên bản có một mục `## [x.y.z] - ngày`, gồm phần tiếng Việt và phần tiếng Anh.
 Mục mới nhất nằm trên cùng. Nội dung của mục này được dùng làm ghi chú trên trang Releases của GitHub.
 
+## [1.2.0] - 2026-12-11
+
+### Tiếng Việt
+- **Có bản Android:** tải file `PBTC-1.2.0.apk` ở trang này để cài lên điện thoại.
+- Trên Android, nút **Xuất ảnh PNG** mở bảng chia sẻ để lưu ảnh vào máy hoặc gửi qua Zalo, Messenger…
+- Nút Back của điện thoại đóng cửa sổ đang mở trước khi thoát app.
+
+### English
+- **Android version:** download `PBTC-1.2.0.apk` from this page and install it on your phone.
+- On Android, **Export PNG** opens the share sheet so you can save the image or send it to other apps.
+- The phone Back button closes open windows before leaving the app.
+
 ## [1.1.1] - 2026-12-11
 
 ### Tiếng Việt

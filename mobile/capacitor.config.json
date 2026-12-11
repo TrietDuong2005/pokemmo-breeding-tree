@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.trietduogn2005.pbtc",
+  "appName": "PBTC",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#d9262c"
+  }
+}

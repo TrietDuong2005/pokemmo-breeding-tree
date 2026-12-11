@@ -36,6 +36,12 @@ Vào trang **[Releases](../../releases)** và tải một trong hai file:
 
 Lần đầu chạy, Windows có thể hiện "Windows protected your PC" vì file chưa được ký số. Bấm **More info → Run anyway**.
 
+### Android
+
+Tải file `PBTC-x.y.z.apk` ở trang Releases về điện thoại rồi mở file đó. Lần đầu, Android sẽ hỏi có cho phép trình duyệt (hoặc ứng dụng Files) cài ứng dụng không rõ nguồn gốc: bấm **Cài đặt → Cho phép**, rồi quay lại bấm **Cài đặt**. Nếu Play Protect cảnh báo, chọn **Vẫn cài đặt**.
+
+Bản mới cài đè lên bản cũ, dữ liệu trên điện thoại được giữ nguyên. Dữ liệu trên điện thoại và máy tính là riêng biệt; muốn chuyển qua lại thì dùng phần Sao lưu trong tab Thông tin.
+
 ### Cập nhật lên bản mới
 
 - **Bản cài đặt (Setup):** tải file Setup mới rồi chạy, không cần gỡ bản cũ. Bộ cài tự thay bản cũ. Tiến độ, kho và lịch sử vẫn giữ nguyên.
@@ -56,6 +62,7 @@ Nếu repository bật GitHub Pages, bạn cũng có thể mở link Pages bằn
 | `images/items/` | Ảnh item: `hp.png`, `atk.png`, `def.png`, `spa.png`, `spd.png`, `spe.png`, `ever.png` |
 | `images/pokemon/` | Ảnh Pokémon theo số Pokédex: `001.png` đến `649.png` |
 | `electron/` | Phần đóng gói thành app desktop |
+| `mobile/` | Phần đóng gói thành app Android (Capacitor) |
 | `CHANGELOG.md` | Lịch sử cập nhật, dùng làm ghi chú trên trang Releases |
 | `tools/phat-hanh.py` | Script phát hành phiên bản mới |
 | `tools/doi-ten-anh.py` | Script đổi tên ảnh Pokémon về dạng `001.png` |
@@ -105,6 +112,12 @@ npm start
 4. Mở tab **Actions** trên GitHub. Khoảng 3–5 phút sau, file cài đặt xuất hiện ở **Releases**, kèm ghi chú lấy từ `CHANGELOG.md`.
 
 Quy ước số phiên bản `x.y.z`: tăng `z` khi chỉ sửa lỗi (1.1.0 → 1.1.1), tăng `y` khi thêm tính năng (1.1.1 → 1.2.0), tăng `x` khi thay đổi lớn.
+
+### Khoá ký bản Android
+
+Mỗi bản APK phải được ký bằng **cùng một khoá** thì điện thoại mới cho cài đè bản mới. Khoá nằm trong GitHub Secrets của repository (**Settings → Secrets and variables → Actions**), gồm 4 mục: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Bản gốc của khoá cất ở thư mục `_khoa-ky-app/` trên máy tác giả (không đưa lên git). Mất khoá thì người dùng phải gỡ app cũ mới cài được bản mới, nên hãy sao lưu thư mục này.
+
+Phần Android nằm trong thư mục `mobile/` (Capacitor). GitHub Actions tự chạy `mobile/build-android.sh` sau khi build xong bản Windows và đưa file APK lên cùng trang Releases.
 
 ### Thêm bản dịch tiếng Anh
 
