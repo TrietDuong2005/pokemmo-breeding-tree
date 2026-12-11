@@ -3,6 +3,16 @@
 Mỗi phiên bản có một mục `## [x.y.z] - ngày`, gồm phần tiếng Việt và phần tiếng Anh.
 Mục mới nhất nằm trên cùng. Nội dung của mục này được dùng làm ghi chú trên trang Releases của GitHub.
 
+## [1.1.1] - 2026-12-11
+
+### Tiếng Việt
+- App nhẹ hơn khoảng 19 MB: ảnh Pokémon được nén lại (cạnh dài 128 px, 256 màu), hiển thị vẫn như cũ.
+- Cập nhật: chỉ cần tải `PBTC-Setup-1.1.1.exe` và chạy đè lên bản cũ. Tiến độ, kho và lịch sử được giữ nguyên.
+
+### English
+- About 19 MB smaller: Pokémon pictures are compressed (128 px, 256 colours) and look the same.
+- To update, download `PBTC-Setup-1.1.1.exe` and run it over the old version. Progress, storage and history are kept.
+
 ## [1.1.0] - 2026-12-11
 
 ### Tiếng Việt

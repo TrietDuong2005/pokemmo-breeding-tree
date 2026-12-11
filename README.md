@@ -36,7 +36,11 @@ Vào trang **[Releases](../../releases)** và tải một trong hai file:
 
 Lần đầu chạy, Windows có thể hiện "Windows protected your PC" vì file chưa được ký số. Bấm **More info → Run anyway**.
 
-Cài bản mới đè lên bản cũ là được. Tiến độ, kho và lịch sử vẫn giữ nguyên.
+### Cập nhật lên bản mới
+
+- **Bản cài đặt (Setup):** tải file Setup mới rồi chạy, không cần gỡ bản cũ. Bộ cài tự thay bản cũ. Tiến độ, kho và lịch sử vẫn giữ nguyên.
+- **Bản Portable:** tải file Portable mới, xoá file Portable cũ đi. Dữ liệu không nằm trong file `.exe` nên không bị mất.
+- File tải về để ở thư mục nào cũng được. Sau khi cài xong có thể xoá file Setup.
 
 Nếu repository bật GitHub Pages, bạn cũng có thể mở link Pages bằng Chrome hoặc Edge rồi bấm biểu tượng **Cài đặt** trên thanh địa chỉ.
 
@@ -55,6 +59,7 @@ Nếu repository bật GitHub Pages, bạn cũng có thể mở link Pages bằn
 | `CHANGELOG.md` | Lịch sử cập nhật, dùng làm ghi chú trên trang Releases |
 | `tools/phat-hanh.py` | Script phát hành phiên bản mới |
 | `tools/doi-ten-anh.py` | Script đổi tên ảnh Pokémon về dạng `001.png` |
+| `tools/nen-anh.py` | Script nén ảnh Pokémon cho app nhẹ (cần `python -m pip install pillow`) |
 
 ### Chạy thử trên máy
 
