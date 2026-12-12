@@ -3,6 +3,16 @@
 Mỗi phiên bản có một mục `## [x.y.z] - ngày`, gồm phần tiếng Việt và phần tiếng Anh.
 Mục mới nhất nằm trên cùng. Nội dung của mục này được dùng làm ghi chú trên trang Releases của GitHub.
 
+## [1.6.1] - 2026-12-12
+
+### Tiếng Việt
+- Sửa lỗi so sánh giá khi tối ưu lại: những con trong kho mà cây hiện tại đã dùng (đã bị trừ khỏi kho) giờ vẫn được tính, nên cây mới và cây cũ được so với cùng một kho.
+- Khi áp dụng cây tối ưu mới hoặc bấm **Về cây chuẩn**, các con mà cây cũ đã dùng được trả về kho; đánh dấu xong ở cây mới thì mới trừ lại.
+
+### English
+- Fixed price comparison when optimizing again: stored Pokémon already used by the current tree (and removed from storage) are now counted, so the new and old trees are compared with the same storage.
+- Applying a new optimized tree or pressing **Back to standard tree** returns the Pokémon the old tree used to storage; they are removed again once you mark steps done in the new tree.
+
 ## [1.6.0] - 2026-12-12
 
 ### Tiếng Việt

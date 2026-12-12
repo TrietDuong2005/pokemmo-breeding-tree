@@ -453,6 +453,9 @@ const gTxt=gr=>gr<0?'Vô giới':gr===0?'Chỉ ♂':gr===8?'Chỉ ♀':`♂ ${10
 const KEY='pokemmo-breed-v1';
 /* Phiên bản và lịch sử cập nhật: khi phát hành bản mới, thêm một mục lên ĐẦU danh sách này (và CHANGELOG.md) */
 const CHANGELOG=[
+ {v:'1.6.1',date:'2026-12-12',
+  vi:['Sửa lỗi so sánh giá khi tối ưu lại: những con trong kho mà cây hiện tại đã dùng (đã bị trừ khỏi kho) giờ vẫn được tính, nên cây mới và cây cũ được so với cùng một kho.','Khi áp dụng cây tối ưu mới hoặc bấm Về cây chuẩn, các con mà cây cũ đã dùng được trả về kho; đánh dấu xong ở cây mới thì mới trừ lại.'],
+  en:['Fixed price comparison when optimizing again: stored Pokémon already used by the current tree (and removed from storage) are now counted, so the new and old trees are compared with the same storage.','Applying a new optimized tree or pressing Back to standard tree returns the Pokémon the old tree used to storage; they are removed again once you mark steps done in the new tree.']},
  {v:'1.6.0',date:'2026-12-12',
   vi:['Kết quả “Tạo cây tối ưu từ kho” liệt kê các con trong kho không được dùng và lý do (ví dụ giá cao hơn tự lai, không có chỉ số cây cần, khác nhóm trứng).','Thêm lựa chọn “Ưu tiên dùng con có sẵn trong kho”: đưa cả con đắt hơn tự lai vào cây, kèm cảnh báo khi cây đắt hơn cây chuẩn.','“Đã chi thực tế” tự cộng tiền item (Power item, Everstone, Incense) và chọn giới tính của mỗi lần lai khi đánh dấu xong.','Bật / tắt tự động cập nhật ở tab Thông tin (mặc định tắt). Khi tắt, app báo có bản mới để bạn chọn Cập nhật ngay hoặc Bỏ qua bản này, không tự tải về.'],
   en:['“Optimize from storage” now lists stored Pokémon it did not use and why (for example the price is higher than breeding, no stat the tree needs, no shared egg group).','New option “Prefer Pokémon already in storage”: puts stored Pokémon in the tree even when they cost more than breeding, with a warning when the tree costs more than the standard one.','“Actually spent” now adds item costs (Power items, Everstone, Incense) and gender selection for each breed you mark as done.','Turn auto-update on or off in the About tab (off by default). When off, the app tells you about a new version and lets you choose Update now or Skip this version instead of downloading it right away.']},
@@ -517,6 +520,7 @@ const I18N_RX=[
  [/giá (\S+) ¥ cao hơn tự lai một con (\d+)x31( \+ nature)? \(khoảng (\S+) ¥\)/g,'price $1 ¥ is more than breeding a $2x31$3 yourself (about $4 ¥)'],
  [/ · gồm (\S+) item/g,' · incl. $1 items'],
  [/^Đã bỏ qua bản (.+)$/g,'Skipped version $1'],
+ [/\. Đã trả (\d+) con về kho$/g,'. Returned $1 Pokémon to storage'],
  [/^Sẽ không báo lại bản (.+)$/g,'Version $1 will not be shown again'],
  [/^Có bản mới (\S+) \(đang dùng (\S+)\)\. Tự động cập nhật đang tắt, bạn chọn cập nhật hoặc bỏ qua bản này \(bật tự động ở tab Thông tin\)\.$/g,'New version $1 is out (you have $2). Auto-update is off: update now or skip this version (turn auto-update on in the About tab).'],
  [/^(\d+)\/(\d+) con$/g,'$1/$2 done'],
@@ -1451,6 +1455,15 @@ $('multiIn').onchange=async e=>{const fs=[...e.target.files];let ok=0;const miss
 /* Con trong kho đang được cây hiện tại dùng mà chưa bị lai mất */
 function reserved(){const r={},u=(S.prog[sig()]||{}).used||{};flat.forEach(n=>{if(n.inv&&!u[n.id])r[n.inv.id]=(r[n.inv.id]||0)+1});return r}
 /* Trừ con khỏi kho khi bước lai dùng nó đã xong (con lai ra từ nó được đánh dấu), trả lại khi bỏ đánh dấu */
+/* Con trong kho mà cây tối ưu đang dùng đã bị trừ (bước lai đã xong). Khi tối ưu lại hoặc thay cây khác,
+   coi như các con đó vẫn còn trong kho để so sánh đúng giá; khi thay cây thì trả chúng về kho. */
+function usedByTree(){if(!S.plan)return [];const u=(P().used)||{};return Object.values(u)}
+function invPool(){const m=new Map(S.inv.map(e=>[e.id,Object.assign({},e)]));
+  usedByTree().forEach(u=>{const e=m.get(u.id);if(e)e.qty=(e.qty|0)+1;else if(u.snap)m.set(u.id,Object.assign({},u.snap,{qty:1}))});
+  return [...m.values()]}
+function releaseUsed(){if(RO||!S.plan)return 0;const p=P(),u=p.used||{};let k=0;
+  for(const id in u){const x=u[id],e=S.inv.find(y=>y.id===x.id);if(e)e.qty=(e.qty|0)+1;else if(x.snap)S.inv.push(Object.assign({},x.snap,{qty:1}));k++}
+  p.used={};return k}
 function reconcileInv(){if(RO||!S.plan)return;const p=P();p.used=p.used||{};const want={};let minus=0,plus=0;
   flat.forEach(n=>{if(n.inv&&n.parent&&n.parent.ed&&!n.parent.skip)want[n.id]=n.inv});
   for(const id in want)if(!p.used[id]){const e=S.inv.find(x=>x.id===want[id].id);
@@ -1469,7 +1482,7 @@ const natOf=e=>e.nt||'';
 const keyOf=X=>X.slice().sort().join(',');
 function optimize0(useInv,minSz){minSz=minSz||{};const ep=e=>S.invPrefer?0:(e.price||0);
   const T=S.stats.slice(),pr=S.price,ord=x=>T.indexOf(x),srt=X=>X.slice().sort((a,b)=>ord(a)-ord(b));
-  const tgt=info(breedable(S.mon)),inv=useInv?S.inv:[],avail={};inv.forEach(e=>avail[e.id]=Math.max(0,e.qty|0));
+  const tgt=info(breedable(S.mon)),inv=useInv?invPool():[],avail={};inv.forEach(e=>avail[e.id]=Math.max(0,e.qty|0));
   /* Ràng buộc: dòng ♀ từ con cuối (giữ loài) phải đúng họ loài mục tiêu; giới tính con trong kho phải khớp vị trí; loài khác phải chung nhóm trứng */
   const ok=(e,X,nat,g,mT)=>{if(!X.every(k=>e.s.includes(k))||(nat&&natOf(e)!==S.nature))return false;if((minSz[e.id]||0)>X.length+(nat?1:0))return false;
     const i=info(e.sp),eg=e.g||(i&&i.gr===0?'m':i&&i.gr===8?'f':'');
@@ -1518,7 +1531,7 @@ function optimize0(useInv,minSz){minSz=minSz||{};const ep=e=>S.invPrefer?0:(e.pr
    dùng sớm ở một vị trí nhỏ (ví dụ làm con gốc 1x31) thay vì vị trí đáng giá hơn (F2, F3).
    Tìm cục bộ: thử chỉ cho mỗi con trong kho đứng ở vị trí từ s chỉ số trở lên (hoặc không dùng), giữ cách rẻ nhất. */
 function optimize(useInv){
-  if(!useInv||!S.inv.length)return optimize0(useInv,{});
+  const pool=useInv?invPool():[];if(!pool.length)return optimize0(useInv,{});
   const top=S.stats.length+2;let ms={},best=optimize0(true,ms),bc=planCost(best,true,true);
   for(let round=0;round<10;round++){let imp=null;
     const used={};(function w(o){if(o.inv)(used[o.inv.id]=used[o.inv.id]||[]).push(o.X.length+(o.nat?1:0));(o.kids||[]).forEach(w)})(best);
@@ -1530,7 +1543,7 @@ function optimize(useInv){
 function planCost(o,isRoot,eff){const pr=S.price;if(o.inv)return eff&&S.invPrefer?0:o.inv.price;if(!o.kids)return o.nat&&!o.X.length?pr.natb:pr.base;
   let c=(isRoot&&!S.gRoot)?0:pr.gender;o.kids.forEach(k=>{c+=planCost(k,false,eff)+(k.item==='ever'?pr.ever:k.item==='inc'?(pr.inc||0):pr.brace)});return c}
 function countInv(o){return (o.inv?1:0)+(o.kids||[]).reduce((a,k)=>a+countInv(k),0)}
-function applyPlan(o){if(RO)return;addHist();S.plan={id:Date.now().toString(36),tree:o};S.curHist=null;sel='r';const p=P();
+function applyPlan(o){if(RO)return;releaseUsed();addHist();S.plan={id:Date.now().toString(36),tree:o};S.curHist=null;sel='r';const p=P();
   const L=[];(function w(x,id){if(x.inv)L.push([id,x]);(x.kids||[]).forEach((k,i)=>w(k,id+i))})(o,'r');
   L.forEach(([id,x])=>{p.done[id]=1;if(x.inv.price)p.cost[id]=x.inv.price;p.iv[id]={s:x.inv.s.slice(),n:x.inv.n};if(x.inv.sp)p.sp[id]=x.inv.sp});
   compute();let conflict=0;
@@ -1544,7 +1557,7 @@ function selfCost(k,nat){const p=S.price,c=[0,p.base];for(let i=2;i<=k;i++)c[i]=
 /* Lý do một con trong kho không được dùng trong cây tối ưu */
 function invReasons(plan){const used={};(function w(o){if(o.inv)used[o.inv.id]=(used[o.inv.id]||0)+1;(o.kids||[]).forEach(w)})(plan);
   const t=info(breedable(S.mon)),out=[];
-  S.inv.forEach(e=>{if(!((e.qty|0)>0)||used[e.id])return;const i=info(e.sp),nm=e.sp?(i?i.n:e.sp):'Con chưa ghi loài';
+  invPool().forEach(e=>{if(!((e.qty|0)>0)||used[e.id])return;const i=info(e.sp),nm=e.sp?(i?i.n:e.sp):'Con chưa ghi loài';
     const fit=e.s.filter(k=>S.stats.includes(k)),nf=!!(S.nat&&natOf(e)&&natOf(e)===S.nature);let why;
     if(!fit.length&&!nf)why='không có chỉ số nào cây này cần';
     else if(i&&i.g.includes(15))why='thuộc nhóm Undiscovered, không lai được';
@@ -1582,7 +1595,7 @@ $('invAdd').onclick=()=>{const nv=$('invNat').value;if(!draft.s.length&&!nv){toa
   draft={s:[]};$('invNat').value='';$('invSp').value='';drawInvSp();$('invPrice').value='';$('invQty').value=1;$('invG').value='';save();drawInv();toast('Đã thêm vào kho')};
 $('invList').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const en=S.inv.find(x=>x.id===e.target.closest('[data-e]').dataset.e);if(!en)return;en[f]=Math.max(0,+e.target.value||0);save()});
 $('invList').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const id=e.target.closest('[data-e]').dataset.e;S.inv=S.inv.filter(x=>x.id!==id);save();drawInv()});
-$('optBtn').onclick=()=>{if(RO){toast('Đang xem lịch sử');return}if(!S.inv.length){toast('Kho đang trống, thêm Pokémon ở tab Kho trước');showTab('pInv');return}
+$('optBtn').onclick=()=>{if(RO){toast('Đang xem lịch sử');return}if(!invPool().length){toast('Kho đang trống, thêm Pokémon ở tab Kho trước');showTab('pInv');return}
   const o=optimize(true),c=planCost(o,true),n=countInv(o),sc=planCost(optimize(false),true);lastPlan=o;
   const why=invReasons(o),anyPrice=why.some(x=>x.price);
   $('optRes').innerHTML=`<div class="res"><div>Cây tối ưu: <b class="big">${fmt(c)} ¥</b><br>Cây chuẩn: ${fmt(sc)} ¥<br><b style="color:${sc-c>0?'var(--ok)':c>sc?'var(--red)':'var(--mute)'}">${sc-c>0?'Tiết kiệm '+fmt(sc-c)+' ¥':c>sc?'Đắt hơn cây chuẩn '+fmt(c-sc)+' ¥':'Không rẻ hơn cây chuẩn'}</b></div>
@@ -1594,7 +1607,7 @@ $('optBtn').onclick=()=>{if(RO){toast('Đang xem lịch sử');return}if(!S.inv.
   $('applyOpt').onclick=()=>{$('optRes').innerHTML='';applyPlan(lastPlan)}};
 $('goInv').onclick=()=>showTab('pInv');
 $('invPrefer').checked=!!S.invPrefer;$('invPrefer').onchange=e=>{S.invPrefer=e.target.checked;save();if($('optRes').innerHTML)$('optBtn').click()};
-$('planOff').onclick=()=>{if(RO)return;addHist();S.plan=null;S.curHist=null;sel='r';save();refresh();fit();drawInv();toast('Đã quay về cây chuẩn; cây tối ưu nằm trong lịch sử')};
+$('planOff').onclick=()=>{if(RO)return;const back=releaseUsed();addHist();S.plan=null;S.curHist=null;sel='r';save();refresh();fit();drawInv();toast('Đã quay về cây chuẩn; cây tối ưu nằm trong lịch sử'+(back?`. Đã trả ${back} con về kho`:''))};
 
 /* Lịch sử lai */
 const HKEY='pokemmo-breed-hist-v1';let HIST=[];
