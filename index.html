@@ -358,6 +358,7 @@ body.ro .side{opacity:.5;pointer-events:none}
     <div class="chips" id="invChips"></div>
     <div class="grid">
       <label>Loài (không bắt buộc)<input type="text" id="invSp" data-ac autocomplete="off" placeholder="Ví dụ: Dratini"></label>
+      <label>Nature<select id="invNat"></select></label>
       <label>Giới tính<select id="invG"><option value="">Bất kỳ</option><option value="m">♂ Đực</option><option value="f">♀ Cái</option></select></label>
       <label>Giá mỗi con (¥)<input type="number" id="invPrice" min="0" step="500" placeholder="0"></label>
       <label>Số lượng<input type="number" id="invQty" min="1" step="1" value="1"></label>
@@ -451,6 +452,9 @@ const gTxt=gr=>gr<0?'Vô giới':gr===0?'Chỉ ♂':gr===8?'Chỉ ♀':`♂ ${10
 const KEY='pokemmo-breed-v1';
 /* Phiên bản và lịch sử cập nhật: khi phát hành bản mới, thêm một mục lên ĐẦU danh sách này (và CHANGELOG.md) */
 const CHANGELOG=[
+ {v:'1.5.0',date:'2026-12-12',
+  vi:['Kho có danh sách nature riêng: chọn đúng nature của con đang có (hoặc không có nature) khi thêm vào kho, không còn phụ thuộc nature của cây hiện tại. Có thể bỏ sẵn vào kho những con chưa dùng tới.','Con trong kho có nature khác cây vẫn được dùng cho các nhánh chỉ cần chỉ số.','Sửa lỗi “Tạo cây tối ưu từ kho”: con trong kho (ví dụ Ditto 2x31) giờ được đặt vào vị trí tiết kiệm nhất như F2, F3, thay vì bị dùng sớm làm con gốc 1x31.'],
+  en:['Storage has its own nature list: pick the real nature of the Pokémon you own (or none) when adding it, no longer tied to the current tree. You can store Pokémon now and use them later.','Stored Pokémon with a different nature are still used for branches that only need IVs.','Fixed “Optimize from storage”: stored Pokémon (for example a 2x31 Ditto) now go to the slot that saves the most, such as F2 or F3, instead of being used early as a 1x31 base.']},
  {v:'1.4.0',date:'2026-12-12',
   vi:['Sửa lỗi Pokémon baby: chọn mục tiêu là Munchlax, Azurill, Happiny… thì cây dùng dạng trưởng thành (Snorlax, Marill, Chansey…) làm bố mẹ và con cuối nở ra đúng loài mục tiêu.','Lần lai cuối tự thêm Incense cần thiết (Full Incense, Sea Incense, Luck Incense…) kèm hình, giá và số lượng cần mua.','Baby không cần Incense (Pichu, Riolu, Togepi…) được ghi rõ: trứng của dạng trưởng thành tự nở ra baby.','Hàng “Cần chuẩn bị” và bảng giá có hình vật phẩm.','Giao diện tiếng Anh không còn bị đè chữ trên thẻ và cột trái.'],
   en:['Fixed baby Pokémon: targeting Munchlax, Azurill, Happiny… now uses the adult form (Snorlax, Marill, Chansey…) as parents and the final egg hatches as the target.','The last breed adds the needed incense (Full Incense, Sea Incense, Luck Incense…) with its picture, price and count.','Babies that need no incense (Pichu, Riolu, Togepi…) are explained: eggs from the adult form hatch as the baby.','The “You need” row and the price table now show item pictures.','English text no longer overlaps on cards and in the left column.']},
@@ -764,6 +768,10 @@ const I18N_PH=[
  ['Bất kỳ','Any'],
  ['Giá mỗi con (¥)','Price each (¥)'],
  ['Số lượng','Quantity'],
+ ['Bấm các ô chỉ số 31 của con này (hoặc chọn nature).','Press the 31 stats of this Pokémon (or pick a nature).'],
+ ['Chọn ít nhất một chỉ số 31 hoặc một nature','Choose at least one 31 stat or a nature'],
+ ['Không có / không cần','None / not needed'],
+ ['(khác nature của cây: chỉ dùng chỉ số)','(not the tree nature: only its IVs are used)'],
  ['Bấm các ô chỉ số 31 của con này.','Press the 31 stats of this Pokémon.'],
  ['Đang chọn:','Selected:'],
  ['Chọn ít nhất một chỉ số 31','Choose at least one 31 stat'],
@@ -1271,6 +1279,8 @@ function drawSide(){
 function refresh(){drawTree();reconcileInv();drawSide();drawSummary();drawDetail();if(!$('pImg').hidden)drawImg()}
 
 $('nature').innerHTML=NAT.map(([n,u,d])=>`<option value="${n}">${n}${u?` (+${SM[u].n} −${SM[d].n})`:' (trung tính)'}</option>`).join('');
+$('invNat').innerHTML='<option value="">Không có / không cần</option>'+NAT.map(([n,u,d])=>`<option value="${n}">${n}${u?` (+${SM[u].n} −${SM[d].n})`:' (trung tính)'}</option>`).join('');
+$('invNat').onchange=()=>drawInv();
 $('prices').innerHTML=PR.map(([k,l])=>`<label for="p-${k}" style="display:flex;align-items:center;gap:6px">${k==='brace'?itemPillImg('atk'):k==='ever'?itemPillImg('ever'):k==='inc'?`<img src="${INC_ICON}" alt="" style="width:20px;height:20px">`:''}<span>${l}</span></label><input type="number" min="0" step="500" id="p-${k}" data-p="${k}" value="${S.price[k]}">`).join('');
 
 $('statChips').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
@@ -1419,13 +1429,16 @@ function reconcileInv(){if(RO||!S.plan)return;const p=P();p.used=p.used||{};cons
 /* Kho & tối ưu: dựng cây với cách tách chỉ số tự do để dùng các con có sẵn.
    Lai con X từ A = X bỏ a (cầm brace b) và B = X bỏ b (cầm brace a), a, b bất kỳ trong X.
    Có nature: A = X bỏ x + nature (cầm Everstone), B = X (cầm brace x). Chọn cách tách rẻ nhất bằng quy hoạch động. */
-S.inv=S.inv||[];let draft={s:[],n:false};
+S.inv=S.inv||[];let draft={s:[]};
+/* Nature của con trong kho: lưu tên nature (nt). Dữ liệu cũ chỉ có n=true (nature của cây lúc thêm vào) */
+S.inv.forEach(e=>{if(e.nt===undefined){e.nt=e.n?S.nature:'';delete e.n}});
+const natOf=e=>e.nt||'';
 const keyOf=X=>X.slice().sort().join(',');
-function optimize(useInv){
+function optimize0(useInv,minSz){minSz=minSz||{};
   const T=S.stats.slice(),pr=S.price,ord=x=>T.indexOf(x),srt=X=>X.slice().sort((a,b)=>ord(a)-ord(b));
   const tgt=info(breedable(S.mon)),inv=useInv?S.inv:[],avail={};inv.forEach(e=>avail[e.id]=Math.max(0,e.qty|0));
   /* Ràng buộc: dòng ♀ từ con cuối (giữ loài) phải đúng họ loài mục tiêu; giới tính con trong kho phải khớp vị trí; loài khác phải chung nhóm trứng */
-  const ok=(e,X,nat,g,mT)=>{if(!X.every(k=>e.s.includes(k))||(nat&&!e.n))return false;
+  const ok=(e,X,nat,g,mT)=>{if(!X.every(k=>e.s.includes(k))||(nat&&natOf(e)!==S.nature))return false;if((minSz[e.id]||0)>X.length+(nat?1:0))return false;
     const i=info(e.sp),eg=e.g||(i&&i.gr===0?'m':i&&i.gr===8?'f':'');
     if(i&&i.g.includes(15))return false;
     if(i&&i.gr<0&&!i.g.includes(13))return false;
@@ -1437,7 +1450,8 @@ function optimize(useInv){
   /* thử cách tách của cây chuẩn trước (bỏ chỉ số đầu / cuối) để khi bằng giá thì giữ dáng cây quen thuộc */
   const pairs=n=>{const r=[[0,n-1]];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(!(i===0&&j===n-1))r.push([i,j]);return r};
   const K=(X,nat,g,mT)=>keyOf(X)+(nat?'N':'')+'|'+(g||'-')+(mT?'T':'');
-  function dp(){const M={};const roles=[['m',false],['f',false],['f',true],['',true]];
+  const memo={};
+  function dp(){const mk0=inv.map(e=>avail[e.id]).join(',');if(memo[mk0])return memo[mk0];const M={};const roles=[['m',false],['f',false],['f',true],['',true]];
     for(const nat of [false,true])for(const X of by){if(!nat&&!X.length)continue;
       for(const [g,mT] of roles){let best={c:Infinity};
         for(const e of inv)if(avail[e.id]>0&&(e.price||0)<best.c&&ok(e,X,nat,g,mT))best={c:e.price||0,e};
@@ -1451,9 +1465,9 @@ function optimize(useInv){
           for(const f of [0,1]){const gA=f===0?'f':'m',gB=f===1?'f':'m';
             const c=sub(A,true,gA,mT&&f===0)+sub(X,false,gB,mT&&f===1)+pr.ever+pr.brace+pr.gender;if(c<best.c)best={c,nsplit:[A,X,x],f}}}
         M[K(X,nat,g,mT)]=best}}
-    return M}
+    memo[mk0]=M;return M}
   function make(X,nat,item,g,mT){const b=dp()[K(X,nat,g,mT)];
-    if(b.e){avail[b.e.id]--;const e=b.e;return {X:srt(X),nat,item,inv:{id:e.id,price:e.price||0,s:e.s.slice(),n:!!e.n,g:e.g||'',sp:e.sp||''}}}
+    if(b.e){avail[b.e.id]--;const e=b.e;return {X:srt(X),nat,item,inv:{id:e.id,price:e.price||0,s:e.s.slice(),n:natOf(e)===S.nature,nt:natOf(e),g:e.g||'',sp:e.sp||''}}}
     if(b.leaf)return {X:srt(X),nat,item};
     const f=b.f;
     if(b.split){const [A,B,a,bb]=b.split,kA=make(A,false,a,f===0?'f':'m',mT&&f===0),kB=make(B,false,bb,f===1?'f':'m',mT&&f===1);return {X:srt(X),nat,item,f,kids:[kA,kB]}}
@@ -1467,6 +1481,19 @@ function optimize(useInv){
   const mk=(Y,n2,it,g2,t2)=>(!n2&&!Y.length)?{X:[],nat:false,item:it}:make(Y,n2,it,g2,t2);
   const kA=mk(best.A,best.nA,best.iA,best.gA,best.f===0),kB=mk(best.B,best.nB,best.iB,best.gB,best.f===1);
   return {X:srt(T),nat:S.nat,item:null,f:best.f,kids:[kA,kB]}}
+/* Kho có số lượng giới hạn: bảng DP coi mỗi con trong kho dùng được ở mọi chỗ, nên khi dựng cây, con đó có thể bị
+   dùng sớm ở một vị trí nhỏ (ví dụ làm con gốc 1x31) thay vì vị trí đáng giá hơn (F2, F3).
+   Tìm cục bộ: thử chỉ cho mỗi con trong kho đứng ở vị trí từ s chỉ số trở lên (hoặc không dùng), giữ cách rẻ nhất. */
+function optimize(useInv){
+  if(!useInv||!S.inv.length)return optimize0(useInv,{});
+  const top=S.stats.length+2;let ms={},best=optimize0(true,ms),bc=planCost(best,true);
+  for(let round=0;round<10;round++){let imp=null;
+    const used={};(function w(o){if(o.inv)(used[o.inv.id]=used[o.inv.id]||[]).push(o.X.length+(o.nat?1:0));(o.kids||[]).forEach(w)})(best);
+    for(const id in used){const ks=[...new Set([...used[id].map(u=>u+1),top])].filter(k=>k>(ms[id]||0));
+      for(const k of ks){const e={id};const m2=Object.assign({},ms,{[e.id]:k}),o=optimize0(true,m2),c=planCost(o,true);
+        if(c<bc&&(!imp||c<imp.c))imp={c,o,m2}}}
+    if(!imp)break;best=imp.o;bc=imp.c;ms=imp.m2}
+  return best}
 function planCost(o,isRoot){const pr=S.price;if(o.inv)return o.inv.price;if(!o.kids)return o.nat&&!o.X.length?pr.natb:pr.base;
   let c=(isRoot&&!S.gRoot)?0:pr.gender;o.kids.forEach(k=>{c+=planCost(k,false)+(k.item==='ever'?pr.ever:k.item==='inc'?(pr.inc||0):pr.brace)});return c}
 function countInv(o){return (o.inv?1:0)+(o.kids||[]).reduce((a,k)=>a+countInv(k),0)}
@@ -1481,8 +1508,8 @@ let lastPlan=null;
 function drawInv(){
   const pr=S.price,pair=2*pr.base+2*pr.brace+pr.gender;
   $('cmpTxt').innerHTML=`Tự lai một con 2x31 tốn khoảng <b>${fmt(pair)} ¥</b> (2 con 1x31 + 2 Power item + chọn giới tính, theo bảng giá ở tab Cây lai). Con F2 nào rẻ hơn mức này thì nên mua.`;
-  $('invChips').innerHTML=ST.map(s=>`<button class="chip" style="--c:${s.c};--t:${s.t}" data-ic="${s.k}" aria-pressed="${draft.s.includes(s.k)}">${s.n}</button>`).join('')+(S.nat?`<button class="chip" style="--c:var(--nat);--t:var(--natInk)" data-ic="nat" aria-pressed="${draft.n}">${esc(S.nature)}</button>`:'');
-  $('invHint').textContent=draft.s.length||draft.n?`Đang chọn: ${draft.s.length}x31${draft.n?' + '+S.nature:''}`:'Bấm các ô chỉ số 31 của con này.';
+  $('invChips').innerHTML=ST.map(s=>`<button class="chip" style="--c:${s.c};--t:${s.t}" data-ic="${s.k}" aria-pressed="${draft.s.includes(s.k)}">${s.n}</button>`).join('');
+  {const nv=$('invNat').value;$('invHint').textContent=draft.s.length||nv?`Đang chọn: ${draft.s.length}x31${nv?' + '+nv:''}`:'Bấm các ô chỉ số 31 của con này (hoặc chọn nature).'}
   if(!flat.length)compute();const RS=reserved();
   $('invList').innerHTML=S.inv.length?S.inv.map(e=>{const fit=e.s.filter(k=>S.stats.includes(k)),i=info(e.sp),im=imgSp(e.sp);
     const note=(()=>{const t=info(breedable(S.mon));if(!i||!t||i.g.includes(13))return '';if(i.g.includes(15)||!i.g.some(x=>t.g.includes(x)))return `<small style="color:var(--red)">(không chung nhóm trứng với ${esc(t.n)}, cây này không dùng được)</small>`;if(i.ch!==t.ch)return `<small style="color:var(--mute)">(khác loài mục tiêu: chỉ dùng ở vị trí ♂ / nhánh phụ)</small>`;return ''})();
@@ -1490,7 +1517,7 @@ function drawInv(){
      <div class="info">
       <div class="nm"><b>${e.sp?esc(i?i.n:e.sp):'<span style="color:var(--mute);font-weight:400">Chưa ghi loài</span>'}</b>${tyHtml(i,true)}${e.g?`<span class="gb g-${e.g}" style="width:24px;height:24px;font-size:16px">${e.g==='m'?'♂':'♀'}</span>`:''}</div>
       ${i?`<div class="nm">${i.g.map(x=>`<span class="egc">${EG[x]}</span>`).join('')}</div>`:''}
-      <div class="nm">${e.s.map(k=>`<span class="pill" style="--c:${SM[k].c};--t:${SM[k].t}">${SM[k].n}</span>`).join('')}${e.n?`<span class="pill" style="--c:var(--nat);color:var(--natInk)">${esc(S.nature)}</span>`:''}${RS[e.id]?`<span class="pill o" style="--c:var(--ok)">${RS[e.id]} con đang nằm trong cây hiện tại</span>`:''}</div>
+      <div class="nm">${e.s.map(k=>`<span class="pill" style="--c:${SM[k].c};--t:${SM[k].t}">${SM[k].n}</span>`).join('')}${natOf(e)?`<span class="pill" style="--c:var(--nat);color:var(--natInk)">${esc(natOf(e))}</span>`:''}${natOf(e)&&S.nat&&natOf(e)!==S.nature?`<small style="color:var(--mute)">(khác nature của cây: chỉ dùng chỉ số)</small>`:''}${RS[e.id]?`<span class="pill o" style="--c:var(--ok)">${RS[e.id]} con đang nằm trong cây hiện tại</span>`:''}</div>
       ${note||fit.length<e.s.length?`<div class="nm">${note}${fit.length<e.s.length?`<small style="color:var(--mute)">(cây này chỉ dùng ${fit.map(k=>SM[k].n).join(', ')||'không chỉ số nào'})</small>`:''}</div>`:''}
      </div>
       <div class="r"><label class="hint" style="margin:0">Giá</label><input type="number" min="0" step="500" data-f="price" value="${e.price||0}" aria-label="Giá"><label class="hint" style="margin:0">SL</label><input class="q" type="number" min="0" step="1" data-f="qty" value="${e.qty}" aria-label="Số lượng"><button class="mini" data-del>Xoá</button></div></div>`}).join('')
@@ -1500,10 +1527,10 @@ function drawInvSp(){const v=$('invSp').value.trim(),i=info(v),box=$('invSpInfo'
   const im=imgSp(i.n);box.hidden=false;
   box.innerHTML=`<div class="av">${im?`<img src="${im}" alt="">`:esc(i.n.slice(0,2))}</div><div class="meta"><div class="nm"><b>${esc(i.n)}</b> ${tyHtml(i,true)}</div><div class="nm">${i.g.map(x=>`<span class="egc">${EG[x]}</span>`).join(' ')} <small style="color:var(--mute)">${gTxt(i.gr)}</small></div></div>`}
 $('invSp').addEventListener('input',drawInvSp);$('invSp').addEventListener('change',drawInvSp);
-$('invChips').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;const k=b.dataset.ic;if(k==='nat')draft.n=!draft.n;else draft.s=draft.s.includes(k)?draft.s.filter(x=>x!==k):ST.map(x=>x.k).filter(x=>x===k||draft.s.includes(x));drawInv()};
-$('invAdd').onclick=()=>{if(!draft.s.length&&!draft.n){toast('Chọn ít nhất một chỉ số 31');return}const v=$('invSp').value.trim(),i=info(v);
-  S.inv.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),s:draft.s.slice(),n:draft.n,g:$('invG').value,sp:i?i.n:v,price:Math.max(0,+$('invPrice').value||0),qty:Math.max(1,+$('invQty').value||1)});
-  draft={s:[],n:false};$('invSp').value='';drawInvSp();$('invPrice').value='';$('invQty').value=1;$('invG').value='';save();drawInv();toast('Đã thêm vào kho')};
+$('invChips').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;const k=b.dataset.ic;draft.s=draft.s.includes(k)?draft.s.filter(x=>x!==k):ST.map(x=>x.k).filter(x=>x===k||draft.s.includes(x));drawInv()};
+$('invAdd').onclick=()=>{const nv=$('invNat').value;if(!draft.s.length&&!nv){toast('Chọn ít nhất một chỉ số 31 hoặc một nature');return}const v=$('invSp').value.trim(),i=info(v);
+  S.inv.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),s:draft.s.slice(),nt:nv,g:$('invG').value,sp:i?i.n:v,price:Math.max(0,+$('invPrice').value||0),qty:Math.max(1,+$('invQty').value||1)});
+  draft={s:[]};$('invNat').value='';$('invSp').value='';drawInvSp();$('invPrice').value='';$('invQty').value=1;$('invG').value='';save();drawInv();toast('Đã thêm vào kho')};
 $('invList').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const en=S.inv.find(x=>x.id===e.target.closest('[data-e]').dataset.e);if(!en)return;en[f]=Math.max(0,+e.target.value||0);save()});
 $('invList').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const id=e.target.closest('[data-e]').dataset.e;S.inv=S.inv.filter(x=>x.id!==id);save();drawInv()});
 $('optBtn').onclick=()=>{if(RO){toast('Đang xem lịch sử');return}if(!S.inv.length){toast('Kho đang trống, thêm Pokémon ở tab Kho trước');showTab('pInv');return}

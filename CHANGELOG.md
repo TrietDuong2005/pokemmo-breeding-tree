@@ -3,6 +3,18 @@
 Mỗi phiên bản có một mục `## [x.y.z] - ngày`, gồm phần tiếng Việt và phần tiếng Anh.
 Mục mới nhất nằm trên cùng. Nội dung của mục này được dùng làm ghi chú trên trang Releases của GitHub.
 
+## [1.5.0] - 2026-12-12
+
+### Tiếng Việt
+- **Kho có danh sách nature riêng:** chọn đúng nature của con đang có (hoặc không có nature) khi thêm vào kho, không còn phụ thuộc nature của cây hiện tại. Có thể bỏ sẵn vào kho những con chưa dùng tới.
+- Con trong kho có nature khác cây vẫn được dùng cho các nhánh chỉ cần chỉ số.
+- Sửa lỗi **Tạo cây tối ưu từ kho**: con trong kho (ví dụ Ditto 2x31) giờ được đặt vào vị trí tiết kiệm nhất như F2, F3, thay vì bị dùng sớm làm con gốc 1x31.
+
+### English
+- **Storage has its own nature list:** pick the real nature of the Pokémon you own (or none) when adding it, no longer tied to the current tree. You can store Pokémon now and use them later.
+- Stored Pokémon with a different nature are still used for branches that only need IVs.
+- Fixed **Optimize from storage**: stored Pokémon (for example a 2x31 Ditto) now go to the slot that saves the most, such as F2 or F3, instead of being used early as a 1x31 base.
+
 ## [1.4.0] - 2026-12-12
 
 ### Tiếng Việt
