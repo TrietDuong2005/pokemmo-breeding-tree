@@ -162,6 +162,7 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;border:1px
     <h2>Giá (PokéYen)</h2>
     <div class="prices" id="prices"></div>
     <span hidden></span>
+    <label class="sw" style="font-size:14px" id="natAnyRow"><input type="checkbox" id="natAny"> Con mang nature là ♂ khác loài hoặc Ditto (con cái đầu tiên không cần nature)</label>
     <label class="sw" style="font-size:14px"><input type="checkbox" id="gRoot"> Tính cả chọn giới tính cho con cuối</label>
     <p class="hint">Giá item và con gốc là số mẫu, sửa theo GTL. Chọn giới tính: tỉ lệ 1:1 là 5.000, 3:1 là 10.000.</p>
   </section>
@@ -449,7 +450,7 @@ const ST=[ /* màu theo icon item trong game: Weight xanh lá, Bracer đỏ, Bel
  {k:'spe',n:'Spe',item:'Power Anklet',c:'#4dbde0',t:'#073a4a'}];
 const SM=Object.fromEntries(ST.map(s=>[s.k,s]));
 const NAT=[['Hardy',''],['Lonely','atk','def'],['Brave','atk','spe'],['Adamant','atk','spa'],['Naughty','atk','spd'],['Bold','def','atk'],['Docile',''],['Relaxed','def','spe'],['Impish','def','spa'],['Lax','def','spd'],['Timid','spe','atk'],['Hasty','spe','def'],['Serious',''],['Jolly','spe','spa'],['Naive','spe','spd'],['Modest','spa','atk'],['Mild','spa','def'],['Quiet','spa','spe'],['Bashful',''],['Rash','spa','spd'],['Calm','spd','atk'],['Gentle','spd','def'],['Sassy','spd','spe'],['Careful','spd','spa'],['Quirky','']];
-const PR=[['brace','Power item (mỗi cái)',10000],['ever','Everstone',5000],['gender','Chọn giới tính (mỗi lần)',5000],['base','Con gốc 1x31',3000],['natb','Con gốc có nature',3000],['inc','Incense (mỗi cái)',5000]];
+const PR=[['brace','Power item (mỗi cái)',10000],['ever','Everstone',5000],['gender','Chọn giới tính (mỗi lần)',5000],['base','Con gốc 1x31',3000],['natb','Con gốc có nature (loài bất kỳ / Ditto)',3000],['natt','Con cái có nature đúng loài mục tiêu',3000],['inc','Incense (mỗi cái)',5000]];
 const EG=['','Monster','Water 1','Bug','Flying','Field','Fairy','Grass','Human-Like','Water 3','Mineral','Amorphous','Water 2','Ditto','Dragon','Undiscovered'];
 /* Tên loài, nhóm trứng, tỉ lệ giới tính (gender_rate: phần tám là cái, -1 vô giới), mã chuỗi tiến hoá; Gen 1–5, nguồn PokeAPI */
 const RAW="Bulbasaur:1.7:1:1:12.4;Ivysaur:1.7:1:1:12.4;Venusaur:1.7:1:1:12.4;Charmander:1.14:1:2:10;Charmeleon:1.14:1:2:10;Charizard:1.14:1:2:10.3;Squirtle:1.2:1:3:11;Wartortle:1.2:1:3:11;Blastoise:1.2:1:3:11;Caterpie:3:4:4:7;Metapod:3:4:4:7;Butterfree:3:4:4:7.3;Weedle:3:4:5:7.4;Kakuna:3:4:5:7.4;Beedrill:3:4:5:7.4;Pidgey:4:4:6:1.3;Pidgeotto:4:4:6:1.3;Pidgeot:4:4:6:1.3;Rattata:5:4:7:1;Raticate:5:4:7:1;Spearow:4:4:8:1.3;Fearow:4:4:8:1.3;Ekans:5.14:4:9:4;Arbok:5.14:4:9:4;Pikachu:5.6:4:10:13;Raichu:5.6:4:10:13;Sandshrew:5:4:11:5;Sandslash:5:4:11:5;Nidoran♀:1.5:8:12:4;Nidorina:15:8:12:4;Nidoqueen:15:8:12:4.5;Nidoran♂:1.5:0:13:4;Nidorino:1.5:0:13:4;Nidoking:1.5:0:13:4.5;Clefairy:6:6:14:1;Clefable:6:6:14:1;Vulpix:5:6:15:10;Ninetales:5:6:15:10;Jigglypuff:6:6:16:1;Wigglytuff:6:6:16:1;Zubat:4:4:17:4.3;Golbat:4:4:17:4.3;Oddish:7:4:18:12.4;Gloom:7:4:18:12.4;Vileplume:7:4:18:12.4;Paras:3.7:4:19:7.12;Parasect:3.7:4:19:7.12;Venonat:3:4:20:7.4;Venomoth:3:4:20:7.4;Diglett:5:4:21:5;Dugtrio:5:4:21:5;Meowth:5:4:22:1;Persian:5:4:22:1;Psyduck:2.5:4:23:11;Golduck:2.5:4:23:11;Mankey:5:4:24:2;Primeape:5:4:24:2;Growlithe:5:2:25:10;Arcanine:5:2:25:10;Poliwag:2:4:26:11;Poliwhirl:2:4:26:11;Poliwrath:2:4:26:11.2;Abra:8:2:27:14;Kadabra:8:2:27:14;Alakazam:8:2:27:14;Machop:8:2:28:2;Machoke:8:2:28:2;Machamp:8:2:28:2;Bellsprout:7:4:29:12.4;Weepinbell:7:4:29:12.4;Victreebel:7:4:29:12.4;Tentacool:9:4:30:11.4;Tentacruel:9:4:30:11.4;Geodude:10:4:31:6.5;Graveler:10:4:31:6.5;Golem:10:4:31:6.5;Ponyta:5:4:32:10;Rapidash:5:4:32:10;Slowpoke:1.2:4:33:11.14;Slowbro:1.2:4:33:11.14;Magnemite:10:-1:34:13.9;Magneton:10:-1:34:13.9;Farfetch’d:4.5:4:35:1.3;Doduo:4:4:36:1.3;Dodrio:4:4:36:1.3;Seel:2.5:4:37:11;Dewgong:2.5:4:37:11.15;Grimer:11:4:38:4;Muk:11:4:38:4;Shellder:9:4:39:11;Cloyster:9:4:39:11.15;Gastly:11:4:40:8.4;Haunter:11:4:40:8.4;Gengar:11:4:40:8.4;Onix:10:4:41:6.5;Drowzee:8:4:42:14;Hypno:8:4:42:14;Krabby:9:4:43:11;Kingler:9:4:43:11;Voltorb:10:-1:44:13;Electrode:10:-1:44:13;Exeggcute:7:4:45:12.14;Exeggutor:7:4:45:12.14;Cubone:1:4:46:5;Marowak:1:4:46:5;Hitmonlee:8:0:47:2;Hitmonchan:8:0:47:2;Lickitung:1:4:48:1;Koffing:11:4:49:4;Weezing:11:4:49:4;Rhyhorn:1.5:4:50:5.6;Rhydon:1.5:4:50:5.6;Chansey:6:8:51:1;Tangela:7:4:52:12;Kangaskhan:1:8:53:1;Horsea:2.14:4:54:11;Seadra:2.14:4:54:11;Goldeen:12:4:55:11;Seaking:12:4:55:11;Staryu:9:-1:56:11;Starmie:9:-1:56:11.14;Mr. Mime:8:4:57:14;Scyther:3:4:58:7.3;Jynx:8:8:59:15.14;Electabuzz:8:2:60:13;Magmar:8:2:61:10;Pinsir:3:4:62:7;Tauros:5:0:63:1;Magikarp:12.14:4:64:11;Gyarados:12.14:4:64:11.3;Lapras:1.2:4:65:11.15;Ditto:13:-1:66:1;Eevee:5:1:67:1;Vaporeon:5:1:67:11;Jolteon:5:1:67:13;Flareon:5:1:67:10;Porygon:10:-1:68:1;Omanyte:2.9:1:69:6.11;Omastar:2.9:1:69:6.11;Kabuto:2.9:1:70:6.11;Kabutops:2.9:1:70:6.11;Aerodactyl:4:1:71:6.3;Snorlax:1:1:72:1;Articuno:15:-1:73:15.3;Zapdos:15:-1:74:13.3;Moltres:15:-1:75:10.3;Dratini:2.14:4:76:16;Dragonair:2.14:4:76:16;Dragonite:2.14:4:76:16.3;Mewtwo:15:-1:77:14;Mew:15:-1:78:14;Chikorita:1.7:1:79:12;Bayleef:1.7:1:79:12;Meganium:1.7:1:79:12;Cyndaquil:5:1:80:10;Quilava:5:1:80:10;Typhlosion:5:1:80:10;Totodile:1.2:1:81:11;Croconaw:1.2:1:81:11;Feraligatr:1.2:1:81:11;Sentret:5:4:82:1;Furret:5:4:82:1;Hoothoot:4:4:83:1.3;Noctowl:4:4:83:1.3;Ledyba:3:4:84:7.3;Ledian:3:4:84:7.3;Spinarak:3:4:85:7.4;Ariados:3:4:85:7.4;Crobat:4:4:17:4.3;Chinchou:12:4:86:11.13;Lanturn:12:4:86:11.13;Pichu:15:4:10:13;Cleffa:15:6:14:1;Igglybuff:15:6:16:1;Togepi:15:1:87:1;Togetic:4.6:1:87:1.3;Natu:4:4:88:14.3;Xatu:4:4:88:14.3;Mareep:1.5:4:89:13;Flaaffy:1.5:4:89:13;Ampharos:1.5:4:89:13;Bellossom:7:4:18:12;Marill:2.6:4:90:11;Azumarill:2.6:4:90:11;Sudowoodo:10:4:91:6;Politoed:2:4:26:11;Hoppip:6.7:4:92:12.3;Skiploom:6.7:4:92:12.3;Jumpluff:6.7:4:92:12.3;Aipom:5:4:93:1;Sunkern:7:4:94:12;Sunflora:7:4:94:12;Yanma:3:4:95:7.3;Wooper:2.5:4:96:11.5;Quagsire:2.5:4:96:11.5;Espeon:5:1:67:14;Umbreon:5:1:67:17;Murkrow:4:4:97:17.3;Slowking:1.2:4:33:11.14;Misdreavus:11:4:98:8;Unown:15:-1:99:14;Wobbuffet:11:4:100:14;Girafarig:5:4:101:1.14;Pineco:3:4:102:7;Forretress:3:4:102:7.9;Dunsparce:5:4:103:1;Gligar:3:4:104:5.3;Steelix:10:4:41:9.5;Snubbull:5.6:6:105:1;Granbull:5.6:6:105:1;Qwilfish:12:4:106:11.4;Scizor:3:4:58:7.9;Shuckle:3:4:107:7.6;Heracross:3:4:108:7.2;Sneasel:5:4:109:17.15;Teddiursa:5:4:110:1;Ursaring:5:4:110:1;Slugma:11:4:111:10;Magcargo:11:4:111:10.6;Swinub:5:4:112:15.5;Piloswine:5:4:112:15.5;Corsola:2.9:6:113:11.6;Remoraid:2.12:4:114:11;Octillery:2.12:4:114:11;Delibird:2.5:4:115:15.3;Mantine:2:4:116:11.3;Skarmory:4:4:117:9.3;Houndour:5:4:118:17.10;Houndoom:5:4:118:17.10;Kingdra:2.14:4:54:11.16;Phanpy:5:4:119:5;Donphan:5:4:119:5;Porygon2:10:-1:68:1;Stantler:5:4:120:1;Smeargle:5:4:121:1;Tyrogue:15:0:47:2;Hitmontop:8:0:47:2;Smoochum:15:8:59:15.14;Elekid:15:2:60:13;Magby:15:2:61:10;Miltank:5:8:122:1;Blissey:6:8:51:1;Raikou:15:-1:123:13;Entei:15:-1:124:10;Suicune:15:-1:125:11;Larvitar:1:4:126:6.5;Pupitar:1:4:126:6.5;Tyranitar:1:4:126:6.17;Lugia:15:-1:127:14.3;Ho-Oh:15:-1:128:10.3;Celebi:15:-1:129:14.12;Treecko:1.14:1:130:12;Grovyle:1.14:1:130:12;Sceptile:1.14:1:130:12;Torchic:5:1:131:10;Combusken:5:1:131:10.2;Blaziken:5:1:131:10.2;Mudkip:1.2:1:132:11;Marshtomp:1.2:1:132:11.5;Swampert:1.2:1:132:11.5;Poochyena:5:4:133:17;Mightyena:5:4:133:17;Zigzagoon:5:4:134:1;Linoone:5:4:134:1;Wurmple:3:4:135:7;Silcoon:3:4:135:7;Beautifly:3:4:135:7.3;Cascoon:3:4:135:7;Dustox:3:4:135:7.4;Lotad:2.7:4:136:11.12;Lombre:2.7:4:136:11.12;Ludicolo:2.7:4:136:11.12;Seedot:5.7:4:137:12;Nuzleaf:5.7:4:137:12.17;Shiftry:5.7:4:137:12.17;Taillow:4:4:138:1.3;Swellow:4:4:138:1.3;Wingull:2.4:4:139:11.3;Pelipper:2.4:4:139:11.3;Ralts:8.11:4:140:14;Kirlia:8.11:4:140:14;Gardevoir:8.11:4:140:14;Surskit:2.3:4:141:7.11;Masquerain:2.3:4:141:7.3;Shroomish:6.7:4:142:12;Breloom:6.7:4:142:12.2;Slakoth:5:4:143:1;Vigoroth:5:4:143:1;Slaking:5:4:143:1;Nincada:3:4:144:7.5;Ninjask:3:4:144:7.3;Shedinja:10:-1:144:7.8;Whismur:1.5:4:145:1;Loudred:1.5:4:145:1;Exploud:1.5:4:145:1;Makuhita:8:2:146:2;Hariyama:8:2:146:2;Azurill:15:6:90:1;Nosepass:10:4:147:6;Skitty:5.6:6:148:1;Delcatty:5.6:6:148:1;Sableye:8:4:149:17.8;Mawile:5.6:4:150:9;Aron:1:4:151:9.6;Lairon:1:4:151:9.6;Aggron:1:4:151:9.6;Meditite:8:4:152:2.14;Medicham:8:4:152:2.14;Electrike:5:4:153:13;Manectric:5:4:153:13;Plusle:6:4:154:13;Minun:6:4:155:13;Volbeat:3.8:0:156:7;Illumise:3.8:8:157:7;Roselia:6.7:4:158:12.4;Gulpin:11:4:159:4;Swalot:11:4:159:4;Carvanha:12:4:160:11.17;Sharpedo:12:4:160:11.17;Wailmer:5.12:4:161:11;Wailord:5.12:4:161:11;Numel:5:4:162:10.5;Camerupt:5:4:162:10.5;Torkoal:5:4:163:10;Spoink:5:4:164:14;Grumpig:5:4:164:14;Spinda:5.8:4:165:1;Trapinch:3.14:4:166:5;Vibrava:3.14:4:166:5.16;Flygon:3.14:4:166:5.16;Cacnea:7.8:4:167:12;Cacturne:7.8:4:167:12.17;Swablu:4.14:4:168:1.3;Altaria:4.14:4:168:16.3;Zangoose:5:4:169:1;Seviper:5.14:4:170:4;Lunatone:10:-1:171:6.14;Solrock:10:-1:172:6.14;Barboach:12:4:173:11.5;Whiscash:12:4:173:11.5;Corphish:2.9:4:174:11;Crawdaunt:2.9:4:174:11.17;Baltoy:10:-1:175:5.14;Claydol:10:-1:175:5.14;Lileep:9:1:176:6.12;Cradily:9:1:176:6.12;Anorith:9:1:177:6.7;Armaldo:9:1:177:6.7;Feebas:2.14:4:178:11;Milotic:2.14:4:178:11;Castform:6.11:4:179:1;Kecleon:5:4:180:1;Shuppet:11:4:181:8;Banette:11:4:181:8;Duskull:11:4:182:8;Dusclops:11:4:182:8;Tropius:1.7:4:183:12.3;Chimecho:11:4:184:14;Absol:5:4:185:17;Wynaut:15:4:100:14;Snorunt:6.10:4:186:15;Glalie:6.10:4:186:15;Spheal:2.5:4:187:15.11;Sealeo:2.5:4:187:15.11;Walrein:2.5:4:187:15.11;Clamperl:2:4:188:11;Huntail:2:4:188:11;Gorebyss:2:4:188:11;Relicanth:2.12:1:189:11.6;Luvdisc:12:6:190:11;Bagon:14:4:191:16;Shelgon:14:4:191:16;Salamence:14:4:191:16.3;Beldum:10:-1:192:9.14;Metang:10:-1:192:9.14;Metagross:10:-1:192:9.14;Regirock:15:-1:193:6;Regice:15:-1:194:15;Registeel:15:-1:195:9;Latias:15:8:196:16.14;Latios:15:0:197:16.14;Kyogre:15:-1:198:11;Groudon:15:-1:199:5;Rayquaza:15:-1:200:16.3;Jirachi:15:-1:201:9.14;Deoxys:15:-1:202:14;Turtwig:1.7:1:203:12;Grotle:1.7:1:203:12;Torterra:1.7:1:203:12.5;Chimchar:5.8:1:204:10;Monferno:5.8:1:204:10.2;Infernape:5.8:1:204:10.2;Piplup:2.5:1:205:11;Prinplup:2.5:1:205:11;Empoleon:2.5:1:205:11.9;Starly:4:4:206:1.3;Staravia:4:4:206:1.3;Staraptor:4:4:206:1.3;Bidoof:2.5:4:207:1;Bibarel:2.5:4:207:1.11;Kricketot:3:4:208:7;Kricketune:3:4:208:7;Shinx:5:4:209:13;Luxio:5:4:209:13;Luxray:5:4:209:13;Budew:15:4:158:12.4;Roserade:6.7:4:158:12.4;Cranidos:1:1:211:6;Rampardos:1:1:211:6;Shieldon:1:1:212:6.9;Bastiodon:1:1:212:6.9;Burmy:3:4:213:7;Wormadam:3:8:213:7.12;Mothim:3:0:213:7.3;Combee:3:1:214:7.3;Vespiquen:3:8:214:7.3;Pachirisu:5.6:4:215:13;Buizel:2.5:4:216:11;Floatzel:2.5:4:216:11;Cherubi:6.7:4:217:12;Cherrim:6.7:4:217:12;Shellos:2.11:4:218:11;Gastrodon:2.11:4:218:11.5;Ambipom:5:4:93:1;Drifloon:11:4:219:8.3;Drifblim:11:4:219:8.3;Buneary:5.8:4:220:1;Lopunny:5.8:4:220:1;Mismagius:11:4:98:8;Honchkrow:4:4:97:17.3;Glameow:5:6:221:1;Purugly:5:6:221:1;Chingling:15:4:184:14;Stunky:5:4:223:4.17;Skuntank:5:4:223:4.17;Bronzor:10:-1:224:9.14;Bronzong:10:-1:224:9.14;Bonsly:15:4:91:6;Mime Jr.:15:4:57:14;Happiny:15:8:51:1;Chatot:4:4:228:1.3;Spiritomb:11:4:229:8.17;Gible:1.14:4:230:16.5;Gabite:1.14:4:230:16.5;Garchomp:1.14:4:230:16.5;Munchlax:15:1:72:1;Riolu:15:1:232:2;Lucario:5.8:1:232:2.9;Hippopotas:5:4:233:5;Hippowdon:5:4:233:5;Skorupi:3.9:4:234:4.7;Drapion:3.9:4:234:4.17;Croagunk:8:4:235:4.2;Toxicroak:8:4:235:4.2;Carnivine:7:4:236:12;Finneon:12:4:237:11;Lumineon:12:4:237:11;Mantyke:15:4:116:11.3;Snover:1.7:4:239:12.15;Abomasnow:1.7:4:239:12.15;Weavile:5:4:109:17.15;Magnezone:10:-1:34:13.9;Lickilicky:1:4:48:1;Rhyperior:1.5:4:50:5.6;Tangrowth:7:4:52:12;Electivire:8:2:60:13;Magmortar:8:2:61:10;Togekiss:4.6:1:87:1.3;Yanmega:3:4:95:7.3;Leafeon:5:1:67:12;Glaceon:5:1:67:15;Gliscor:3:4:104:5.3;Mamoswine:5:4:112:15.5;Porygon-Z:10:-1:68:1;Gallade:8.11:0:140:14.2;Probopass:10:4:147:6.9;Dusknoir:11:4:182:8;Froslass:6.10:8:186:15.8;Rotom:11:-1:240:13.8;Uxie:15:-1:241:14;Mesprit:15:-1:242:14;Azelf:15:-1:243:14;Dialga:15:-1:244:9.16;Palkia:15:-1:245:11.16;Heatran:15:4:246:10.9;Regigigas:15:-1:247:1;Giratina:15:-1:248:8.16;Cresselia:15:8:249:14;Phione:2.6:-1:250:11;Manaphy:2.6:-1:250:11;Darkrai:15:-1:252:17;Shaymin:15:-1:253:12;Arceus:15:-1:254:1;Victini:15:-1:255:14.10;Snivy:5.7:1:256:12;Servine:5.7:1:256:12;Serperior:5.7:1:256:12;Tepig:5:1:257:10;Pignite:5:1:257:10.2;Emboar:5:1:257:10.2;Oshawott:5:1:258:11;Dewott:5:1:258:11;Samurott:5:1:258:11;Patrat:5:4:259:1;Watchog:5:4:259:1;Lillipup:5:4:260:1;Herdier:5:4:260:1;Stoutland:5:4:260:1;Purrloin:5:4:261:17;Liepard:5:4:261:17;Pansage:5:1:262:12;Simisage:5:1:262:12;Pansear:5:1:263:10;Simisear:5:1:263:10;Panpour:5:1:264:11;Simipour:5:1:264:11;Munna:5:4:265:14;Musharna:5:4:265:14;Pidove:4:4:266:1.3;Tranquill:4:4:266:1.3;Unfezant:4:4:266:1.3;Blitzle:5:4:267:13;Zebstrika:5:4:267:13;Roggenrola:10:4:268:6;Boldore:10:4:268:6;Gigalith:10:4:268:6;Woobat:5.4:4:269:14.3;Swoobat:5.4:4:269:14.3;Drilbur:5:4:270:5;Excadrill:5:4:270:5.9;Audino:6:4:271:1;Timburr:8:2:272:2;Gurdurr:8:2:272:2;Conkeldurr:8:2:272:2;Tympole:2:4:273:11;Palpitoad:2:4:273:11.5;Seismitoad:2:4:273:11.5;Throh:8:0:274:2;Sawk:8:0:275:2;Sewaddle:3:4:276:7.12;Swadloon:3:4:276:7.12;Leavanny:3:4:276:7.12;Venipede:3:4:277:7.4;Whirlipede:3:4:277:7.4;Scolipede:3:4:277:7.4;Cottonee:7.6:4:278:12;Whimsicott:7.6:4:278:12;Petilil:7:8:279:12;Lilligant:7:8:279:12;Basculin:12:4:280:11;Sandile:5:4:281:5.17;Krokorok:5:4:281:5.17;Krookodile:5:4:281:5.17;Darumaka:5:4:282:10;Darmanitan:5:4:282:10;Maractus:7:4:283:12;Dwebble:3.10:4:284:7.6;Crustle:3.10:4:284:7.6;Scraggy:5.14:4:285:17.2;Scrafty:5.14:4:285:17.2;Sigilyph:4:4:286:14.3;Yamask:10.11:4:287:8;Cofagrigus:10.11:4:287:8;Tirtouga:2.9:1:288:11.6;Carracosta:2.9:1:288:11.6;Archen:4.9:1:289:6.3;Archeops:4.9:1:289:6.3;Trubbish:10:4:290:4;Garbodor:10:4:290:4;Zorua:5:1:291:17;Zoroark:5:1:291:17;Minccino:5:6:292:1;Cinccino:5:6:292:1;Gothita:8:6:293:14;Gothorita:8:6:293:14;Gothitelle:8:6:293:14;Solosis:11:4:294:14;Duosion:11:4:294:14;Reuniclus:11:4:294:14;Ducklett:2.4:4:295:11.3;Swanna:2.4:4:295:11.3;Vanillite:10:4:296:15;Vanillish:10:4:296:15;Vanilluxe:10:4:296:15;Deerling:5:4:297:1.12;Sawsbuck:5:4:297:1.12;Emolga:5:4:298:13.3;Karrablast:3:4:299:7;Escavalier:3:4:299:7.9;Foongus:7:4:300:12.4;Amoonguss:7:4:300:12.4;Frillish:11:4:301:11.8;Jellicent:11:4:301:11.8;Alomomola:2.12:4:302:11;Joltik:3:4:303:7.13;Galvantula:3:4:303:7.13;Ferroseed:7.10:4:304:12.9;Ferrothorn:7.10:4:304:12.9;Klink:10:-1:305:9;Klang:10:-1:305:9;Klinklang:10:-1:305:9;Tynamo:11:4:306:13;Eelektrik:11:4:306:13;Eelektross:11:4:306:13;Elgyem:8:4:307:14;Beheeyem:8:4:307:14;Litwick:11:4:308:8.10;Lampent:11:4:308:8.10;Chandelure:11:4:308:8.10;Axew:1.14:4:309:16;Fraxure:1.14:4:309:16;Haxorus:1.14:4:309:16;Cubchoo:5:4:310:15;Beartic:5:4:310:15;Cryogonal:10:-1:311:15;Shelmet:3:4:312:7;Accelgor:3:4:312:7;Stunfisk:2.11:4:313:5.13;Mienfoo:5.8:4:314:2;Mienshao:5.8:4:314:2;Druddigon:14.1:4:315:16;Golett:10:-1:316:5.8;Golurk:10:-1:316:5.8;Pawniard:8:4:317:17.9;Bisharp:8:4:317:17.9;Bouffalant:5:4:318:1;Rufflet:4:0:319:1.3;Braviary:4:0:319:1.3;Vullaby:4:8:320:17.3;Mandibuzz:4:8:320:17.3;Heatmor:5:4:321:10;Durant:3:4:322:7.9;Deino:14:4:323:17.16;Zweilous:14:4:323:17.16;Hydreigon:14:4:323:17.16;Larvesta:3:4:324:7.10;Volcarona:3:4:324:7.10;Cobalion:15:-1:325:9.2;Terrakion:15:-1:326:6.2;Virizion:15:-1:327:12.2;Tornadus:15:0:328:3;Thundurus:15:0:329:13.3;Reshiram:15:-1:330:16.10;Zekrom:15:-1:331:16.13;Landorus:15:0:332:5.3;Kyurem:15:-1:333:16.15;Keldeo:15:-1:334:11.2;Meloetta:15:-1:335:1.14;Genesect:15:-1:336:7.9";
@@ -467,6 +468,9 @@ const gTxt=gr=>gr<0?'Vô giới':gr===0?'Chỉ ♂':gr===8?'Chỉ ♀':`♂ ${10
 const KEY='pokemmo-breed-v1';
 /* Phiên bản và lịch sử cập nhật: khi phát hành bản mới, thêm một mục lên ĐẦU danh sách này (và CHANGELOG.md) */
 const CHANGELOG=[
+ {v:'1.7.1',date:'2026-12-12',
+  vi:['Thêm lựa chọn “Con mang nature là ♂ khác loài hoặc Ditto”: con cái đầu tiên chỉ cần 1x31 đúng loài, còn nature lấy từ một con ♂ khác loài (cùng nhóm trứng) hoặc Ditto cầm Everstone. Hợp với các loài mà con cái có nature đẹp rất đắt.','Bảng giá tách “Con gốc có nature (loài bất kỳ / Ditto)” và “Con cái có nature đúng loài mục tiêu”. “Tạo cây tối ưu từ kho” tự chọn cách rẻ hơn.'],
+  en:['New option “Nature comes from a ♂ of another species or Ditto”: the first female only needs to be a 1x31 of the target species, and the nature comes from a ♂ of another species (same egg group) or a Ditto holding the Everstone. Useful when females with a good nature are very expensive.','The price table now separates “Base with nature (any species / Ditto)” from “Female of the target species with nature”. “Optimize from storage” picks the cheaper setup by itself.']},
  {v:'1.7.0',date:'2026-12-12',
   vi:['Lai nhiều cây cùng lúc: mỗi cây nằm trong một tab riêng phía trên cây. Bấm “＋ Cây mới” để mở thêm cây, bấm vào tab để chuyển qua lại.','Lịch sử không còn tự lưu. Nhấn Ctrl+S hoặc “Lưu vào lịch sử” để lưu; khi đóng tab có thay đổi chưa lưu (dấu chấm cam), app hỏi bạn có muốn lưu không.','Đổi Pokémon mục tiêu không còn giữ lại các con của cây cũ; quay lại loài cũ thì tiến độ cũ hiện lại.','“Lai lại” trong Lịch sử mở cây trong một tab mới nếu tab đang mở đã có cây.','Không tính tiền chọn giới tính cho lần lai ra loài vô giới hoặc chỉ có một giới (không có bước chọn). Bảng chi phí của mỗi lần lai ghi rõ phần item và phần chọn giới tính.'],
   en:['Breed several trees at once: each tree has its own tab above the tree. Press “＋ New tree” to open another one and click a tab to switch.','History no longer saves by itself. Press Ctrl+S or “Save to history”; when you close a tab with unsaved changes (orange dot), the app asks whether to save it.','Changing the target Pokémon no longer keeps the Pokémon of the old tree; switching back brings its progress back.','“Breed again” in History opens the tree in a new tab if the current tab already has a tree.','No gender selection cost for breeds that hatch a genderless or single-gender species (there is no choice to make). Each breed’s cost panel shows the item part and the gender selection part separately.']},
@@ -745,7 +749,10 @@ const I18N_PH=[
  ['Power item (mỗi cái)','Power item (each)'],
  ['Chọn giới tính (mỗi lần)','Gender selection (each)'],
  ['Con gốc 1x31','Base 1x31'],
- ['Con gốc có nature','Base with nature'],
+ ['Con gốc có nature (loài bất kỳ / Ditto)','Base with nature (any species / Ditto)'],
+ ['Con cái có nature đúng loài mục tiêu','Female of the target species with nature'],
+ ['Con mang nature là ♂ khác loài hoặc Ditto (con cái đầu tiên không cần nature)','Nature comes from a ♂ of another species or Ditto (the first female needs no nature)'],
+ ['(loài bất kỳ / Ditto)','(any species / Ditto)'],
  ['Tính cả chọn giới tính cho con cuối','Include gender selection for the final'],
  ['Lưu vào lịch sử','Save to history'],
  ['Sao chép danh sách mua','Copy shopping list'],
@@ -978,7 +985,7 @@ const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
 const $=id=>document.getElementById(id);
 
 let S={stats:['hp','atk','def','spa','spe'],nat:true,nature:'Adamant',mon:'',gRoot:false,hide:false,theme:'auto',ui:1,price:Object.fromEntries(PR.map(p=>[p[0],p[2]])),prog:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s,{price:Object.assign(S.price,s.price||{})})}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){S=Object.assign(S,s,{price:Object.assign(S.price,s.price||{})});if(!s.price||s.price.natt==null)S.price.natt=S.price.natb}}catch(e){}
 let RO=null,BACK=null;
 /* Từ 1.7.0: tiến độ gắn với loài mục tiêu (đổi loài không còn giữ con của cây cũ) */
 if(!S.progV){const m='@'+(S.mon||''),np={};for(const k in (S.prog||{}))np[k.includes('@')?k:k+m]=S.prog[k];S.prog=np;if(S.curHist&&S.curHist.sig&&!S.curHist.sig.includes('@'))S.curHist.sig+=m;S.progV=2}
@@ -1024,7 +1031,7 @@ const itemPillImg=k=>{const m=itemMeta(k);return m.img?`<img src="${m.img}" alt=
 let EXP=false,Z=1;
 let sel='r',zoom=1,tree=null,flat=[],resetArm=false;
 
-const sig=()=>S.stats.join('-')+(S.nat?'+N':'')+(INC()&&!S.plan?'+I':'')+(S.plan?'#'+S.plan.id:'')+'@'+(S.mon||'');
+const sig=()=>S.stats.join('-')+(S.nat?'+N':'')+(INC()&&!S.plan?'+I':'')+(S.nat&&S.natAny&&!S.plan?'+A':'')+(S.plan?'#'+S.plan.id:'')+'@'+(S.mon||'');
 const P=()=>{const k=sig(),p=S.prog[k]||(S.prog[k]={});p.done=p.done||{};p.names=p.names||{};p.flips=p.flips||{};p.sp=p.sp||{};p.ha=p.ha||{};p.mv=p.mv||{};p.cost=p.cost||{};p.buy=p.buy||{};p.iv=p.iv||{};return p};
 const HA=.6,pct=x=>Math.round(x*100)+'%';
 
@@ -1033,7 +1040,7 @@ const HA=.6,pct=x=>Math.round(x*100)+'%';
    Có nature: A = X bỏ chỉ số cuối + nature (cầm Everstone), B = X đủ, không nature (cầm brace chỉ số cuối). */
 function build(X,nat,id,item,depth){
   const n={id,X,nat,item,depth,kids:[]};
-  if(nat){if(X.length){const x=X[X.length-1];n.kids=[build(X.slice(0,-1),true,id+'0','ever',depth+1),build(X,false,id+'1',x,depth+1)]}}
+  if(nat){if(X.length){const x=X[X.length-1];n.kids=[build(X.slice(0,-1),true,id+'0','ever',depth+1),build(X,false,id+'1',x,depth+1)];if(X.length===1&&S.natAny)n.pf=1}}
   else if(X.length>1){n.kids=[build(X.slice(0,-1),false,id+'0',X[0],depth+1),build(X.slice(1),false,id+'1',X[X.length-1],depth+1)]}
   return n}
 /* Cây chuẩn; nếu loài mục tiêu cần Incense, lần lai cuối có một bên cầm Incense nên không truyền được chỉ số:
@@ -1096,17 +1103,17 @@ function compute(){
 
 function stats(){
   const leaves=flat.filter(n=>!n.kids.length),inner=flat.filter(n=>n.kids.length);
-  const per={};S.stats.forEach(k=>per[k]=0);let natBase=0;
-  let invN=0,invCost=0,anyBase=0;leaves.forEach(l=>{if(l.inv){invN++;invCost+=l.inv.price||0}else if(l.nat&&!l.X.length)natBase++;else if(l.X.length===1)per[l.X[0]]++;else if(!l.X.length)anyBase++});
+  const per={};S.stats.forEach(k=>per[k]=0);let natBase=0,natT=0;
+  let invN=0,invCost=0,anyBase=0;leaves.forEach(l=>{if(l.inv){invN++;invCost+=l.inv.price||0}else if(l.nat&&!l.X.length){natBase++;if(l.fc)natT++}else if(l.X.length===1)per[l.X[0]]++;else if(!l.X.length)anyBase++});
   const brace={};S.stats.forEach(k=>brace[k]=0);let ever=0;
   let inc=0;flat.forEach(n=>{if(!n.item)return;if(n.item==='ever')ever++;else if(n.item==='inc')inc++;else brace[n.item]++});
   const braceN=Object.values(brace).reduce((a,b)=>a+b,0);
   const gender=inner.filter(n=>(n.parent||S.gRoot)&&needsGender(n)).length;
   const p=S.price,baseN=leaves.length-natBase-invN;
-  const cost=braceN*p.brace+ever*p.ever+(inc*(p.inc||0))+gender*p.gender+baseN*p.base+natBase*p.natb+invCost;
+  const cost=braceN*p.brace+ever*p.ever+(inc*(p.inc||0))+gender*p.gender+baseN*p.base+(natBase-natT)*p.natb+natT*(p.natt??p.natb)+invCost;
   const bad=inner.filter(n=>n.chk&&n.chk.ok===false).length;
   const itemSpent=flat.filter(n=>n.kids.length&&n.ed&&!n.skip&&!n.buy).reduce((a,n)=>a+breedEst(n),0),ivBad=flat.filter(n=>n.ivBad).length,actual=flat.filter(n=>!n.skip).reduce((a,n)=>a+n.cost,0)+itemSpent,bought=flat.filter(n=>n.buy&&!n.skip).length;
-  return {leaves,inner,per,natBase,brace,braceN,ever,inc,anyBase,gender,baseN,cost,bad,actual,itemSpent,bought,ivBad,invN,invCost}}
+  return {leaves,inner,per,natBase,natT,brace,braceN,ever,inc,anyBase,gender,baseN,cost,bad,actual,itemSpent,bought,ivBad,invN,invCost}}
 
 function pieSvg(n,R){
   if(!n.X.length)return `<circle r="${R}" fill="var(--empty)"/>`;
@@ -1332,7 +1339,7 @@ function toggle(id){if(RO){toast('Đang xem lịch sử nên không sửa đư�
 function drawSummary(){
   const r=stats(),total=flat.length,dn=flat.filter(n=>n.ed).length;
   $('sum').innerHTML=`<div><b>${r.inner.length}</b><small>lần lai</small></div><div><b>${r.leaves.length}</b><small>con gốc</small></div><div><b>${r.braceN}</b><small>Power item</small></div><div><b>${r.ever}</b><small>Everstone</small></div><div><b>${r.gender}</b><small>lần chọn giới tính</small></div>${r.bad?`<div class="bad"><b>${r.bad}</b><small>cặp lai có vấn đề</small></div>`:''}${r.ivBad?`<div class="bad"><b>${r.ivBad}</b><small>con lệch IV</small></div>`:''}${tree.ha>0?`<div><b class="ha">${GEMH}${pct(tree.ha)}</b><small>tỉ lệ con cuối có HA</small></div>`:''}${tree.mv.length?`<div><b style="color:#0f8b8d">${tree.mv.length}</b><small>chiêu trứng ở con cuối</small></div>`:''}<div class="act"><b>${fmt(r.actual)}</b><small>đã chi thực tế${r.itemSpent?` · gồm ${fmt(r.itemSpent)} item`:''}${r.bought?` · ${r.bought} con mua thẳng`:''}</small></div><div class="big"><b>${fmt(r.cost)}</b><small>tổng chi phí ước tính</small></div>`;
-  $('need').innerHTML=`<span class="lab">Cần chuẩn bị:</span>`+S.stats.filter(k=>r.per[k]).map(k=>`<span class="pill" style="--c:${SM[k].c};--t:${SM[k].t}">${r.per[k]} × 1x31 ${SM[k].n}</span>`).join('')+(r.natBase?`<span class="pill" style="--c:var(--nat);color:var(--natInk)">${r.natBase} × ${esc(S.nature)}</span>`:'')+(r.invN?`<span class="pill" style="--c:#a0731a">${r.invN} con từ kho</span>`:'')+(r.anyBase?`<span class="pill" style="--c:var(--empty);color:var(--ink)">${r.anyBase} × con bất kỳ</span>`:'')+
+  $('need').innerHTML=`<span class="lab">Cần chuẩn bị:</span>`+S.stats.filter(k=>r.per[k]).map(k=>`<span class="pill" style="--c:${SM[k].c};--t:${SM[k].t}">${r.per[k]} × 1x31 ${SM[k].n}</span>`).join('')+(r.natT?`<span class="pill" style="--c:var(--nat);color:var(--natInk)">${r.natT} × ♀ ${esc(breedable(S.mon)||'')} ${esc(S.nature)}</span>`:'')+(r.natBase-r.natT?`<span class="pill" style="--c:var(--nat);color:var(--natInk)">${r.natBase-r.natT} × ${esc(S.nature)} (loài bất kỳ / Ditto)</span>`:'')+(r.invN?`<span class="pill" style="--c:#a0731a">${r.invN} con từ kho</span>`:'')+(r.anyBase?`<span class="pill" style="--c:var(--empty);color:var(--ink)">${r.anyBase} × con bất kỳ</span>`:'')+
    `<span class="lab" style="margin-left:8px">Item:</span>`+S.stats.filter(k=>r.brace[k]).map(k=>`<span class="pill o" style="--c:${SM[k].c};--t:${SM[k].t}">${itemPillImg(k)}${r.brace[k]} × ${SM[k].item}</span>`).join('')+(r.ever?`<span class="pill o" style="--c:var(--nat)">${itemPillImg('ever')}${r.ever} × Everstone</span>`:'')+(r.inc?`<span class="pill o" style="--c:#7b4a9e">${itemPillImg('inc')}${r.inc} × ${esc(itemMeta('inc').name)}</span>`:'');
   $('progTxt').textContent=`Tiến độ: ${dn}/${total} con`;$('progBar').style.width=(total?dn/total*100:0)+'%'}
 
@@ -1351,7 +1358,7 @@ function drawSide(){
   {const inv=S.inv||[],tot=inv.reduce((a,e)=>a+(e.qty|0),0),res=reserved();const rn=Object.values(res).reduce((a,b)=>a+b,0);
    $('invSum').textContent=inv.length?`Kho có ${tot} con (${inv.length} loại IV)${rn?`, ${rn} con đang nằm trong cây này`:''}.`:'Kho đang trống. Thêm các con có sẵn hoặc định mua ở tab Kho.'}
   $('planNote').hidden=!S.plan;if(S.plan)$('planTxt').textContent=`Dùng ${flat.filter(n=>n.inv).length} con từ kho. Đổi chỉ số, thứ tự hoặc nature sẽ quay về cây chuẩn.`;
-  $('natOn').checked=S.nat;$('nature').disabled=!S.nat;$('nature').value=S.nature;$('gRoot').checked=S.gRoot;$('hideOn').checked=S.hide;
+  $('natOn').checked=S.nat;$('nature').disabled=!S.nat;$('nature').value=S.nature;$('gRoot').checked=S.gRoot;$('natAny').checked=!!S.natAny;$('natAnyRow').hidden=!S.nat||!!S.plan;$('hideOn').checked=S.hide;
   if(document.activeElement!==$('mon'))$('mon').value=S.mon;
   $('monInfo').innerHTML=S.mon?tyHtml(info(S.mon),true)+spInfoHtml(S.mon).replace(/pill o/g,'x')+babyNote():''}
 
@@ -1374,6 +1381,7 @@ $('haNeed').onchange=e=>{const p=P();
   if(e.target.checked){const leaf=flat.find(n=>!n.kids.length&&n.fc);if(leaf){p.ha[leaf.id]=1;toast('Đã đặt HA cho con gốc dòng ♀. Đưa HA vào gần con cuối hơn sẽ dễ giữ được HA.')}}
   else{p.ha={};}save();refresh()};
 $('gRoot').onchange=e=>{S.gRoot=e.target.checked;save();drawSummary()};
+$('natAny').onchange=e=>{S.natAny=e.target.checked;sel='r';save();refresh();fit()};
 $('prices').oninput=e=>{const k=e.target.dataset.p;if(!k)return;S.price[k]=Math.max(0,+e.target.value||0);save();drawSummary()};
 $('zIn').onclick=()=>{zoom=Math.min(2.5,zoom*1.2);applyZoom()};
 $('zOut').onclick=()=>{zoom=Math.max(.3,zoom/1.2);applyZoom()};
@@ -1408,7 +1416,7 @@ $('resetBtn').onclick=()=>{const b=$('resetBtn');
 $('copyBtn').onclick=async()=>{const r=stats(),b=$('copyBtn');
   const lv=r.leaves.map(l=>`- ${l.g==='m'?'♂':l.g==='f'?'♀':''} ${l.sp||'(chưa chọn loài)'}: ${label(l)}`);
   const lines=[`Cây lai: ${S.mon||'Pokémon'} ${S.stats.length}x31 (${S.stats.map(k=>SM[k].n).join('/')})${S.nat?' + '+S.nature:''}`,'',
-   'Con gốc:',...S.stats.map(k=>`- ${r.per[k]} con 1x31 ${SM[k].n}`),...(r.natBase?[`- ${r.natBase} con ${S.nature}`]:[]),'',
+   'Con gốc:',...S.stats.map(k=>`- ${r.per[k]} con 1x31 ${SM[k].n}`),...(r.natT?[`- ${r.natT} con ♀ ${breedable(S.mon)||''} ${S.nature}`]:[]),...(r.natBase-r.natT?[`- ${r.natBase-r.natT} con ${S.nature} (loài bất kỳ / Ditto)`]:[]),'',
    'Danh sách từng con gốc:',...lv,'','Item:',
    ...S.stats.filter(k=>r.brace[k]).map(k=>`- ${r.brace[k]} ${SM[k].item} (${SM[k].n})`),...(r.ever?[`- ${r.ever} Everstone`]:[]),...(r.inc?[`- ${r.inc} ${itemMeta('inc').name}`]:[]),'',
    `Số lần lai: ${r.inner.length}, chọn giới tính: ${r.gender} lần`,`Tổng chi phí ước tính: ${fmt(r.cost)}`,`Đã chi thực tế: ${fmt(r.actual)}`];
@@ -1544,7 +1552,7 @@ function optimize0(useInv,minSz){minSz=minSz||{};const ep=e=>S.invPrefer?0:(e.pr
       for(const [g,mT] of roles){let best={c:Infinity};
         for(const e of inv)if(avail[e.id]>0&&ep(e)<best.c&&ok(e,X,nat,g,mT))best={c:ep(e),e};
         if(!nat&&X.length===1&&pr.base<best.c)best={c:pr.base,leaf:true};
-        if(nat&&!X.length&&pr.natb<best.c)best={c:pr.natb,leaf:true};
+        {const nb=mT?(pr.natt??pr.natb):pr.natb;if(nat&&!X.length&&nb<best.c)best={c:nb,leaf:true}}
         const sub=(Y,n2,g2,t2)=>M[K(Y,n2,g2,t2)].c;
         if(!nat&&X.length>=2)for(const [i,j] of pairs(X.length)){const A=X.filter(x=>x!==X[j]),B=X.filter(x=>x!==X[i]);
           for(const f of [1,0]){const gA=f===0?'f':'m',gB=f===1?'f':'m';
@@ -1582,7 +1590,7 @@ function optimize(useInv){
         if(c<bc&&(!imp||c<imp.c))imp={c,o,m2}}}
     if(!imp)break;best=imp.o;bc=imp.c;ms=imp.m2}
   return best}
-function planCost(o,isRoot,eff,tl){const pr=S.price;if(tl===undefined)tl=true;if(o.inv)return eff&&S.invPrefer?0:o.inv.price;if(!o.kids)return o.nat&&!o.X.length?pr.natb:pr.base;
+function planCost(o,isRoot,eff,tl){const pr=S.price;if(tl===undefined)tl=true;if(o.inv)return eff&&S.invPrefer?0:o.inv.price;if(!o.kids)return o.nat&&!o.X.length?(tl?(pr.natt??pr.natb):pr.natb):pr.base;
   const ti=info(breedable(S.mon)),tg=!ti||(ti.gr>0&&ti.gr<8);
   let c=((isRoot&&!S.gRoot)||(tl&&!tg))?0:pr.gender;o.kids.forEach((k,i)=>{c+=planCost(k,false,eff,tl&&i===(o.f===undefined?(o.nat?0:1):o.f))+(k.item==='ever'?pr.ever:k.item==='inc'?(pr.inc||0):pr.brace)});return c}
 function countInv(o){return (o.inv?1:0)+(o.kids||[]).reduce((a,k)=>a+countInv(k),0)}
@@ -1596,7 +1604,7 @@ async function applyPlan(o){if(RO)return;if(!(await leavePlan('Áp dụng cây t
 let lastPlan=null;
 /* Chi phí tự lai một con k chỉ số (có nature hoặc không) theo cây chuẩn và bảng giá */
 function selfCost(k,nat){const p=S.price,c=[0,p.base];for(let i=2;i<=k;i++)c[i]=2*c[i-1]+2*p.brace+p.gender;
-  if(!nat)return c[k]||0;let cn=p.natb;for(let i=1;i<=k;i++)cn=cn+c[i]+p.ever+p.brace+p.gender;return cn}
+  if(!nat)return c[k]||0;let cn=Math.min(p.natt??p.natb,p.natb);for(let i=1;i<=k;i++)cn=cn+c[i]+p.ever+p.brace+p.gender;return cn}
 /* Lý do một con trong kho không được dùng trong cây tối ưu */
 function invReasons(plan){const used={};(function w(o){if(o.inv)used[o.inv.id]=(used[o.inv.id]||0)+1;(o.kids||[]).forEach(w)})(plan);
   const t=info(breedable(S.mon)),out=[];
@@ -1657,7 +1665,7 @@ const HKEY='pokemmo-breed-hist-v1';let HIST=[];
 try{HIST=JSON.parse(localStorage.getItem(HKEY)||'[]')||[]}catch(e){HIST=[]}
 const saveHist=()=>{try{localStorage.setItem(HKEY,JSON.stringify(HIST))}catch(e){toast('Bộ nhớ trình duyệt đã đầy, xoá bớt lịch sử hoặc ảnh.')}};
 function addHist(){if(RO)return;const r=stats(),k=sig();
-  const h={id:Date.now().toString(36),at:Date.now(),name:`${S.mon||'Pokémon'} ${S.stats.length}x31${S.nat?' '+S.nature:''}`,stats:S.stats.slice(),nat:S.nat,nature:S.nature,mon:S.mon,gRoot:S.gRoot,price:Object.assign({},S.price),plan:S.plan?JSON.parse(JSON.stringify(S.plan)):null,
+  const h={id:Date.now().toString(36),at:Date.now(),name:`${S.mon||'Pokémon'} ${S.stats.length}x31${S.nat?' '+S.nature:''}`,stats:S.stats.slice(),nat:S.nat,nature:S.nature,mon:S.mon,gRoot:S.gRoot,natAny:!!S.natAny,price:Object.assign({},S.price),plan:S.plan?JSON.parse(JSON.stringify(S.plan)):null,
     prog:JSON.parse(JSON.stringify(P())),cost:r.cost,actual:r.actual,total:flat.length,done:flat.filter(n=>n.ed).length,complete:!!tree.ed,ha:tree.ha,mv:tree.mv.slice()};
   const cur=S.curHist&&S.curHist.sig===k?HIST.findIndex(x=>x.id===S.curHist.id):-1;
   if(cur>=0){h.id=HIST[cur].id;HIST.splice(cur,1)}
@@ -1670,7 +1678,7 @@ function drawHist(){
     <div class="pg"><i style="width:${h.total?h.done/h.total*100:0}%"></i></div></div>
     <div class="acts"><button class="btn pri" data-a="view">Xem cây</button><button class="btn" data-a="use">Lai lại</button><button class="btn warn" data-a="del">Xoá</button></div></div>`}).join('')
    :'<p style="color:var(--mute)">Chưa có cây nào trong lịch sử. Bấm “Lưu vào lịch sử” ở tab Cây lai hoặc nhấn Ctrl+S.</p>'}
-function applyHist(h,keepDone){S.plan=h.plan?JSON.parse(JSON.stringify(h.plan)):null;S.stats=h.stats.slice();S.nat=h.nat;S.nature=h.nature;S.mon=h.mon;S.gRoot=h.gRoot;S.price=Object.assign({},S.price,h.price);
+function applyHist(h,keepDone){S.plan=h.plan?JSON.parse(JSON.stringify(h.plan)):null;S.stats=h.stats.slice();S.nat=h.nat;S.nature=h.nature;S.mon=h.mon;S.gRoot=h.gRoot;S.natAny=!!h.natAny;S.price=Object.assign({},S.price,h.price);
   const pr=JSON.parse(JSON.stringify(h.prog));if(!keepDone)pr.done={};S.prog[sig()]=pr;sel='r'}
 function viewHist(id){const h=HIST.find(x=>x.id===id);if(!h)return;if(!RO)BACK=JSON.stringify(S);RO=h;S=JSON.parse(BACK);applyHist(h,true);
   document.body.classList.add('ro');$('roBar').hidden=false;$('roName').textContent=h.name;$('roDate').textContent='· '+new Date(h.at).toLocaleString(LOC);showTab('pTree');refresh();fit()}
@@ -1684,11 +1692,11 @@ $('hList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
     delArm=null;HIST=HIST.filter(x=>x.id!==id);if(RO&&RO.id===id)exitView();saveHist();drawHist()}});
 $('histBtn').onclick=()=>saveTab();
 /* ===== Nhiều cây lai cùng lúc (tab) ===== */
-const TK=['stats','nat','nature','mon','gRoot','plan','prog','curHist'];
-const freshTree=()=>({stats:['hp','atk','def','spa','spe'],nat:true,nature:'Adamant',mon:'',gRoot:false,plan:null,prog:{},curHist:null});
+const TK=['stats','nat','nature','mon','gRoot','natAny','plan','prog','curHist'];
+const freshTree=()=>({stats:['hp','atk','def','spa','spe'],nat:true,nature:'Adamant',mon:'',gRoot:false,natAny:false,plan:null,prog:{},curHist:null});
 const snapTree=()=>JSON.parse(JSON.stringify(Object.fromEntries(TK.map(k=>[k,S[k]===undefined?null:S[k]]))));
 function cleanProg(pg){const o={};for(const k in (pg||{})){const v=pg[k]||{},w={};for(const f in v){const x=v[f];if(x&&typeof x==='object'&&Object.keys(x).length)w[f]=x}if(Object.keys(w).length)o[k]=w}return o}
-const treeHash=t=>JSON.stringify([t.stats,t.nat,t.nat?t.nature:'',t.mon||'',!!t.gRoot,t.plan?t.plan.id:'',cleanProg(t.prog)]);
+const treeHash=t=>JSON.stringify([t.stats,t.nat,t.nat?t.nature:'',t.mon||'',!!t.gRoot,!!t.natAny,t.plan?t.plan.id:'',cleanProg(t.prog)]);
 const hasContent=t=>!!(t&&(t.mon||t.plan||Object.keys(cleanProg(t.prog)).length));
 const curTab=()=>S.tabs.find(x=>x.id===S.tab);
 const tabTree=t=>t.id===S.tab?snapTree():t.t;

@@ -1,7 +1,7 @@
 {
   "name": "pokemmo-breeding-tree",
   "productName": "PBTC",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "PBTC - PokeMMO Breeding Tree Calculator: công cụ lên kế hoạch lai tạo IV và nature cho PokeMMO",
   "main": "electron/main.js",
   "author": "Trietduogn2005",

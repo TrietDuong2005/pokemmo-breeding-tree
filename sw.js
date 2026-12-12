@@ -1,6 +1,6 @@
 // Cho phép cài app từ GitHub Pages (nút "Cài đặt" trên Chrome/Edge) và dùng khi không có mạng.
 // Trang chính lấy bản mới nhất khi có mạng; ảnh được lưu lại sau lần tải đầu.
-const CACHE = 'pbtc-v1.7.0';
+const CACHE = 'pbtc-v1.7.1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

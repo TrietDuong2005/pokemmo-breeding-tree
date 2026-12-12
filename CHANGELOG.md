@@ -3,6 +3,16 @@
 Mỗi phiên bản có một mục `## [x.y.z] - ngày`, gồm phần tiếng Việt và phần tiếng Anh.
 Mục mới nhất nằm trên cùng. Nội dung của mục này được dùng làm ghi chú trên trang Releases của GitHub.
 
+## [1.7.1] - 2026-12-12
+
+### Tiếng Việt
+- Thêm lựa chọn **Con mang nature là ♂ khác loài hoặc Ditto**: con cái đầu tiên chỉ cần 1x31 đúng loài, còn nature lấy từ một con ♂ khác loài (cùng nhóm trứng) hoặc Ditto cầm Everstone. Hợp với các loài mà con cái có nature đẹp rất đắt.
+- Bảng giá tách **Con gốc có nature (loài bất kỳ / Ditto)** và **Con cái có nature đúng loài mục tiêu**. **Tạo cây tối ưu từ kho** tự chọn cách rẻ hơn.
+
+### English
+- New option **Nature comes from a ♂ of another species or Ditto**: the first female only needs to be a 1x31 of the target species, and the nature comes from a ♂ of another species (same egg group) or a Ditto holding the Everstone. Useful when females with a good nature are very expensive.
+- The price table now separates **Base with nature (any species / Ditto)** from **Female of the target species with nature**. **Optimize from storage** picks the cheaper setup by itself.
+
 ## [1.7.0] - 2026-12-12
 
 ### Tiếng Việt
