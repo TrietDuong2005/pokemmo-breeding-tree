@@ -3,6 +3,22 @@
 Mỗi phiên bản có một mục `## [x.y.z] - ngày`, gồm phần tiếng Việt và phần tiếng Anh.
 Mục mới nhất nằm trên cùng. Nội dung của mục này được dùng làm ghi chú trên trang Releases của GitHub.
 
+## [1.7.0] - 2026-12-12
+
+### Tiếng Việt
+- **Lai nhiều cây cùng lúc:** mỗi cây nằm trong một tab riêng phía trên cây. Bấm **＋ Cây mới** để mở thêm cây, bấm vào tab để chuyển qua lại.
+- Lịch sử không còn tự lưu. Nhấn **Ctrl+S** hoặc **Lưu vào lịch sử** để lưu; khi đóng tab có thay đổi chưa lưu (dấu chấm cam), app hỏi bạn có muốn lưu không.
+- Đổi Pokémon mục tiêu không còn giữ lại các con của cây cũ; quay lại loài cũ thì tiến độ cũ hiện lại.
+- **Lai lại** trong Lịch sử mở cây trong một tab mới nếu tab đang mở đã có cây.
+- Không tính tiền chọn giới tính cho lần lai ra loài vô giới hoặc chỉ có một giới (không có bước chọn). Bảng chi phí của mỗi lần lai ghi rõ phần item và phần chọn giới tính.
+
+### English
+- **Breed several trees at once:** each tree has its own tab above the tree. Press **＋ New tree** to open another one and click a tab to switch.
+- History no longer saves by itself. Press **Ctrl+S** or **Save to history**; when you close a tab with unsaved changes (orange dot), the app asks whether to save it.
+- Changing the target Pokémon no longer keeps the Pokémon of the old tree; switching back brings its progress back.
+- **Breed again** in History opens the tree in a new tab if the current tab already has a tree.
+- No gender selection cost for breeds that hatch a genderless or single-gender species (there is no choice to make). Each breed’s cost panel shows the item part and the gender selection part separately.
+
 ## [1.6.1] - 2026-12-12
 
 ### Tiếng Việt
