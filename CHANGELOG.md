@@ -3,6 +3,22 @@
 Mỗi phiên bản có một mục `## [x.y.z] - ngày`, gồm phần tiếng Việt và phần tiếng Anh.
 Mục mới nhất nằm trên cùng. Nội dung của mục này được dùng làm ghi chú trên trang Releases của GitHub.
 
+## [1.4.0] - 2026-12-12
+
+### Tiếng Việt
+- **Sửa lỗi Pokémon baby:** chọn mục tiêu là Munchlax, Azurill, Happiny… thì cây dùng dạng trưởng thành (Snorlax, Marill, Chansey…) làm bố mẹ, và con cuối nở ra đúng loài mục tiêu.
+- Lần lai cuối tự thêm Incense cần thiết (Full Incense, Sea Incense, Luck Incense…) kèm hình, giá và số lượng cần mua.
+- Baby không cần Incense (Pichu, Riolu, Togepi…) được ghi rõ: trứng của dạng trưởng thành tự nở ra baby.
+- Hàng **Cần chuẩn bị** và bảng giá có hình vật phẩm.
+- Giao diện tiếng Anh không còn bị đè chữ trên thẻ và cột trái.
+
+### English
+- **Fixed baby Pokémon:** targeting Munchlax, Azurill, Happiny… now uses the adult form (Snorlax, Marill, Chansey…) as parents, and the final egg hatches as the target.
+- The last breed adds the needed incense (Full Incense, Sea Incense, Luck Incense…) with its picture, price and count.
+- Babies that need no incense (Pichu, Riolu, Togepi…) are explained: eggs from the adult form hatch as the baby.
+- The **You need** row and the price table now show item pictures.
+- English text no longer overlaps on cards and in the left column.
+
 ## [1.3.0] - 2026-12-12
 
 ### Tiếng Việt
