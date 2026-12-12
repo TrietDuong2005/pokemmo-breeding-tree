@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('pbtc', {
   readImage: (rel) => ipcRenderer.invoke('pbtc:read-image', rel),
   info: () => ipcRenderer.invoke('pbtc:info'),
   checkUpdate: () => ipcRenderer.invoke('pbtc:check-update'),
+  downloadUpdate: () => ipcRenderer.invoke('pbtc:download-update'),
   installUpdate: () => ipcRenderer.invoke('pbtc:install-update'),
   onUpdate: (cb) => {
     const h = (_e, payload) => cb(payload);

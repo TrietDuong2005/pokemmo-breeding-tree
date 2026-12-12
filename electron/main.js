@@ -47,9 +47,10 @@ function setupAutoUpdate() {
   } catch {
     return;
   }
-  updater.autoDownload = true;
+  // Không tự tải: báo cho trang biết có bản mới, trang hỏi người dùng (hoặc tự tải nếu đã bật Tự động cập nhật)
+  updater.autoDownload = false;
   updater.autoInstallOnAppQuit = true;
-  updater.on('update-available', (i) => sendUpdate({ state: 'downloading', version: i.version, percent: 0 }));
+  updater.on('update-available', (i) => sendUpdate({ state: 'available', version: i.version }));
   updater.on('download-progress', (p) => sendUpdate({ state: 'downloading', percent: Math.round(p.percent || 0) }));
   updater.on('update-downloaded', (i) => sendUpdate({ state: 'ready', version: i.version }));
   updater.on('update-not-available', () => sendUpdate({ state: 'latest' }));
@@ -61,6 +62,16 @@ function setupAutoUpdate() {
 ipcMain.handle('pbtc:check-update', async () => {
   if (!updater) return false;
   try { await updater.checkForUpdates(); return true; } catch { return false; }
+});
+let downloading = false;
+ipcMain.handle('pbtc:download-update', async () => {
+  if (!updater || downloading) return false;
+  downloading = true;
+  sendUpdate({ state: 'downloading', percent: 0 });
+  try { await updater.downloadUpdate(); return true; } catch (err) {
+    sendUpdate({ state: 'error', message: String((err && err.message) || err) });
+    return false;
+  } finally { downloading = false; }
 });
 ipcMain.handle('pbtc:install-update', () => {
   if (updater) setImmediate(() => updater.quitAndInstall(false, true));

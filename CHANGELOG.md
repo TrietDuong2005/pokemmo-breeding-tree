@@ -3,6 +3,20 @@
 Mỗi phiên bản có một mục `## [x.y.z] - ngày`, gồm phần tiếng Việt và phần tiếng Anh.
 Mục mới nhất nằm trên cùng. Nội dung của mục này được dùng làm ghi chú trên trang Releases của GitHub.
 
+## [1.6.0] - 2026-12-12
+
+### Tiếng Việt
+- Kết quả **Tạo cây tối ưu từ kho** liệt kê các con trong kho không được dùng và lý do (ví dụ giá cao hơn tự lai, không có chỉ số cây cần, khác nhóm trứng).
+- Thêm lựa chọn **Ưu tiên dùng con có sẵn trong kho**: đưa cả con đắt hơn tự lai vào cây, kèm cảnh báo khi cây đắt hơn cây chuẩn.
+- **Đã chi thực tế** tự cộng tiền item (Power item, Everstone, Incense) và chọn giới tính của mỗi lần lai khi đánh dấu xong.
+- Bật / tắt **tự động cập nhật** ở tab Thông tin (mặc định tắt). Khi tắt, app báo có bản mới để bạn chọn **Cập nhật ngay** hoặc **Bỏ qua bản này**, không tự tải về. Thay đổi này có hiệu lực từ bản 1.6.0 trở đi.
+
+### English
+- **Optimize from storage** now lists stored Pokémon it did not use and why (for example the price is higher than breeding, no stat the tree needs, no shared egg group).
+- New option **Prefer Pokémon already in storage**: puts stored Pokémon in the tree even when they cost more than breeding, with a warning when the tree costs more than the standard one.
+- **Actually spent** now adds item costs (Power items, Everstone, Incense) and gender selection for each breed you mark as done.
+- Turn **auto-update** on or off in the About tab (off by default). When off, the app tells you about a new version and lets you choose **Update now** or **Skip this version** instead of downloading it right away. This applies from version 1.6.0 on.
+
 ## [1.5.1] - 2026-12-12
 
 ### Tiếng Việt

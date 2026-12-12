@@ -58,7 +58,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .upbar .pg{display:inline-block;width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;vertical-align:middle;margin-left:8px}
 .upbar .pg i{display:block;height:100%;background:#fff}
 </style>
-<div class="upbar" id="upBar" role="status" hidden><span id="upTxt"></span><a class="btn ghost" id="upNotes" target="_blank" rel="noopener" hidden>Xem thay đổi</a><button class="btn" id="upBtn" hidden></button><button class="x" id="upX" aria-label="Ẩn thông báo">×</button></div>
+<div class="upbar" id="upBar" role="status" hidden><span id="upTxt"></span><a class="btn ghost" id="upNotes" target="_blank" rel="noopener" hidden>Xem thay đổi</a><button class="btn" id="upBtn" hidden></button><button class="btn ghost" id="upSkip" hidden>Bỏ qua bản này</button><button class="x" id="upX" aria-label="Ẩn thông báo">×</button></div>
 <style>
 .acl{position:fixed;z-index:20;max-width:92vw;overflow-x:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:4px;max-height:330px;overflow:auto}
 .acl button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 10px;min-height:40px}
@@ -142,6 +142,7 @@ input[type=text],input[type=number],select{width:100%;min-height:44px;border:1px
     <h2>Kho Pokémon</h2>
     <p class="hint" id="invSum" style="margin:0 0 10px"></p>
     <div class="row" style="flex-wrap:wrap"><button class="btn pri" id="optBtn">Tạo cây tối ưu từ kho</button><button class="btn" id="goInv">Mở kho</button></div>
+    <label class="sw" style="font-size:14px;margin-top:8px"><input type="checkbox" id="invPrefer"> Ưu tiên dùng con có sẵn trong kho, kể cả khi giá cao hơn tự lai</label>
     <div id="optRes" style="margin-top:10px"></div>
   </section>
   <section class="plannote" id="planNote" hidden><b>Đang dùng cây tối ưu theo kho</b><span id="planTxt" style="color:var(--mute)"></span><button class="btn" id="planOff">Về cây chuẩn</button></section>
@@ -395,7 +396,7 @@ body.ro .side{opacity:.5;pointer-events:none}
   <div class="agrid">
     <div class="acard">
       <h2>Về ứng dụng</h2>
-      <dl><dt>Phiên bản</dt><dd id="verTxt2"></dd><dt>Cập nhật</dt><dd><span id="upState">Chưa kiểm tra</span> <button class="mini" id="upCheck">Kiểm tra cập nhật</button></dd><dt>Tác giả</dt><dd><a href="https://github.com/Trietduogn2005" target="_blank" rel="noopener">Trietduogn2005</a></dd><dt>Mã nguồn</dt><dd><a id="repoLink" target="_blank" rel="noopener"></a></dd></dl>
+      <dl><dt>Phiên bản</dt><dd id="verTxt2"></dd><dt>Cập nhật</dt><dd><span id="upState">Chưa kiểm tra</span> <button class="mini" id="upCheck">Kiểm tra cập nhật</button><label class="sw" id="upAutoRow" style="font-size:14px;margin-top:6px" hidden><input type="checkbox" id="upAuto"> Tự động tải và cài bản mới</label></dd><dt>Tác giả</dt><dd><a href="https://github.com/Trietduogn2005" target="_blank" rel="noopener">Trietduogn2005</a></dd><dt>Mã nguồn</dt><dd><a id="repoLink" target="_blank" rel="noopener"></a></dd></dl>
       <p>PBTC là sản phẩm phi lợi nhuận, làm ra để phục vụ cộng đồng người chơi PokeMMO. App miễn phí và mở mã nguồn trên GitHub.</p>
       <p>App được xây dựng với sự hỗ trợ của AI (Claude của Anthropic).</p>
       <p class="sub">Dữ liệu loài, nhóm trứng và hệ (Gen 1–5) lấy từ PokeAPI. Pokémon và các tên liên quan thuộc về Nintendo, Game Freak và The Pokémon Company. PBTC không liên quan đến PokeMMO.</p>
@@ -452,6 +453,9 @@ const gTxt=gr=>gr<0?'Vô giới':gr===0?'Chỉ ♂':gr===8?'Chỉ ♀':`♂ ${10
 const KEY='pokemmo-breed-v1';
 /* Phiên bản và lịch sử cập nhật: khi phát hành bản mới, thêm một mục lên ĐẦU danh sách này (và CHANGELOG.md) */
 const CHANGELOG=[
+ {v:'1.6.0',date:'2026-12-12',
+  vi:['Kết quả “Tạo cây tối ưu từ kho” liệt kê các con trong kho không được dùng và lý do (ví dụ giá cao hơn tự lai, không có chỉ số cây cần, khác nhóm trứng).','Thêm lựa chọn “Ưu tiên dùng con có sẵn trong kho”: đưa cả con đắt hơn tự lai vào cây, kèm cảnh báo khi cây đắt hơn cây chuẩn.','“Đã chi thực tế” tự cộng tiền item (Power item, Everstone, Incense) và chọn giới tính của mỗi lần lai khi đánh dấu xong.','Bật / tắt tự động cập nhật ở tab Thông tin (mặc định tắt). Khi tắt, app báo có bản mới để bạn chọn Cập nhật ngay hoặc Bỏ qua bản này, không tự tải về.'],
+  en:['“Optimize from storage” now lists stored Pokémon it did not use and why (for example the price is higher than breeding, no stat the tree needs, no shared egg group).','New option “Prefer Pokémon already in storage”: puts stored Pokémon in the tree even when they cost more than breeding, with a warning when the tree costs more than the standard one.','“Actually spent” now adds item costs (Power items, Everstone, Incense) and gender selection for each breed you mark as done.','Turn auto-update on or off in the About tab (off by default). When off, the app tells you about a new version and lets you choose Update now or Skip this version instead of downloading it right away.']},
  {v:'1.5.1',date:'2026-12-12',
   vi:['Thêm hình cho 9 loại Incense (Full, Sea, Lax, Odd, Luck, Wave, Rose, Pure, Rock Incense).'],
   en:['Added pictures for the 9 incense items (Full, Sea, Lax, Odd, Luck, Wave, Rose, Pure, Rock Incense).']},
@@ -508,6 +512,13 @@ const I18N_RX=[
  [/Ước tính (.+?) ¥/g,'Estimate $1 ¥'],
  [/Thực tế (.+?) ¥/g,'Actual $1 ¥'],
  [/Tiết kiệm (.+?) ¥/g,'Saves $1 ¥'],
+ [/Đắt hơn cây chuẩn (.+?) ¥/g,'Costs $1 ¥ more than the standard tree'],
+ [/không chung nhóm trứng với (\S+)/g,'shares no egg group with $1'],
+ [/giá (\S+) ¥ cao hơn tự lai một con (\d+)x31( \+ nature)? \(khoảng (\S+) ¥\)/g,'price $1 ¥ is more than breeding a $2x31$3 yourself (about $4 ¥)'],
+ [/ · gồm (\S+) item/g,' · incl. $1 items'],
+ [/^Đã bỏ qua bản (.+)$/g,'Skipped version $1'],
+ [/^Sẽ không báo lại bản (.+)$/g,'Version $1 will not be shown again'],
+ [/^Có bản mới (\S+) \(đang dùng (\S+)\)\. Tự động cập nhật đang tắt, bạn chọn cập nhật hoặc bỏ qua bản này \(bật tự động ở tab Thông tin\)\.$/g,'New version $1 is out (you have $2). Auto-update is off: update now or skip this version (turn auto-update on in the About tab).'],
  [/^(\d+)\/(\d+) con$/g,'$1/$2 done'],
  [/Đưa (\w+) lên trước/g,'Move $1 earlier'],
  [/Đưa (\w+) ra sau/g,'Move $1 later'],
@@ -784,6 +795,24 @@ const I18N_PH=[
  ['(khác loài mục tiêu: chỉ dùng ở vị trí ♂ / nhánh phụ)','(different species: only used in ♂ / side branches)'],
  ['không chỉ số nào','no stats'],
  ['Cây tối ưu:','Optimized tree:'],
+ ['Ưu tiên dùng con có sẵn trong kho, kể cả khi giá cao hơn tự lai','Prefer Pokémon already in storage, even when they cost more than breeding'],
+ ['Con trong kho không được dùng:','Stored Pokémon not used:'],
+ ['Bật “Ưu tiên dùng con có sẵn trong kho” để vẫn đưa các con này vào cây.','Turn on “Prefer Pokémon already in storage” to put them in the tree anyway.'],
+ ['Cây này dùng con trong kho có giá cao hơn tự lai. Nếu bạn đã có sẵn con đó thì vẫn nên dùng; nếu chưa mua thì tự lai sẽ rẻ hơn.','This tree uses stored Pokémon that cost more than breeding them. If you already own them, using them is still worth it; if not, breeding is cheaper.'],
+ ['không có chỉ số nào cây này cần','has no stat this tree needs'],
+ ['thuộc nhóm Undiscovered, không lai được','is in the Undiscovered group and cannot breed'],
+ ['các vị trí hợp với nó đã dùng con khác rẻ hơn, hoặc không hợp giới tính / loài','the slots it fits already use a cheaper Pokémon, or its gender / species does not fit'],
+ ['Con chưa ghi loài','Unnamed Pokémon'],
+ ['Chi phí khác cho lần lai này, ngoài item (¥)','Other cost for this breed, besides items (¥)'],
+ ['Item và chọn giới tính cho lần lai này:','Items and gender selection for this breed:'],
+ ['(theo bảng giá).','(from the price table).'],
+ ['Đã cộng vào “đã chi thực tế”.','Already added to “actually spent”.'],
+ ['Tự cộng vào “đã chi thực tế” khi đánh dấu con này đã lai.','Added to “actually spent” once you mark this one as bred.'],
+ ['Bỏ qua bản này','Skip this version'],
+ ['Tự động tải và cài bản mới','Download and install new versions automatically'],
+ ['Tự động cập nhật đang bật','Auto-update is on'],
+ ['Tự động cập nhật đang tắt','Auto-update is off'],
+ ['Cập nhật ngay','Update now'],
  ['Cây chuẩn:','Standard tree:'],
  ['Không rẻ hơn cây chuẩn','Not cheaper than the standard tree'],
  ['(không con nào rẻ hơn tự lai)','(none is cheaper than breeding yourself)'],
@@ -1035,8 +1064,8 @@ function stats(){
   const p=S.price,baseN=leaves.length-natBase-invN;
   const cost=braceN*p.brace+ever*p.ever+(inc*(p.inc||0))+gender*p.gender+baseN*p.base+natBase*p.natb+invCost;
   const bad=inner.filter(n=>n.chk&&n.chk.ok===false).length;
-  const ivBad=flat.filter(n=>n.ivBad).length,actual=flat.filter(n=>!n.skip).reduce((a,n)=>a+n.cost,0),bought=flat.filter(n=>n.buy&&!n.skip).length;
-  return {leaves,inner,per,natBase,brace,braceN,ever,inc,anyBase,gender,baseN,cost,bad,actual,bought,ivBad,invN,invCost}}
+  const itemSpent=flat.filter(n=>n.kids.length&&n.ed&&!n.skip&&!n.buy).reduce((a,n)=>a+breedEst(n),0),ivBad=flat.filter(n=>n.ivBad).length,actual=flat.filter(n=>!n.skip).reduce((a,n)=>a+n.cost,0)+itemSpent,bought=flat.filter(n=>n.buy&&!n.skip).length;
+  return {leaves,inner,per,natBase,brace,braceN,ever,inc,anyBase,gender,baseN,cost,bad,actual,itemSpent,bought,ivBad,invN,invCost}}
 
 function pieSvg(n,R){
   if(!n.X.length)return `<circle r="${R}" fill="var(--empty)"/>`;
@@ -1220,7 +1249,8 @@ function costBox(n,R){const p=P(),leaf=!n.kids.length,v=p.cost[n.id]||'';
   const est=breedEst(n);
   return `<div class="sk"><h4>Chi phí thực tế</h4>
   ${leaf?'':`<label class="sw" style="font-size:15px"><input type="checkbox" id="buyChk"${n.buy?' checked':''}${R}> Mua trực tiếp con này (bỏ qua các con phía trước)</label>`}
-  <label for="costIn" style="font-size:13px;color:var(--mute)">${leaf||n.buy?'Giá đã mua (¥)':'Chi phí đã bỏ ra cho lần lai này (¥)'}</label>
+  ${!leaf&&!n.buy?`<p class="note" style="margin:0">Item và chọn giới tính cho lần lai này: <b>${fmt(est)} ¥</b> (theo bảng giá). ${n.ed?'Đã cộng vào “đã chi thực tế”.':'Tự cộng vào “đã chi thực tế” khi đánh dấu con này đã lai.'}</p>`:''}
+  <label for="costIn" style="font-size:13px;color:var(--mute)">${leaf||n.buy?'Giá đã mua (¥)':'Chi phí khác cho lần lai này, ngoài item (¥)'}</label>
   <input type="number" id="costIn" min="0" step="500" inputmode="numeric" placeholder="0" value="${v}"${R}>
   ${!leaf&&!n.buy?`<button class="mini" id="estBtn"${R}>Điền theo giá item: ${fmt(est)} ¥</button>`:''}
   <p class="note">Để trống thì tính là 0. ${leaf?'Nhập giá mua con gốc này.':n.buy?'Các con phía trước không cần lai nữa nên không tính tiền.':'Ví dụ tiền Power item, Everstone, chọn giới tính đã dùng.'}</p></div>`}
@@ -1255,7 +1285,7 @@ function toggle(id){if(RO){toast('Đang xem lịch sử nên không sửa đư�
 
 function drawSummary(){
   const r=stats(),total=flat.length,dn=flat.filter(n=>n.ed).length;
-  $('sum').innerHTML=`<div><b>${r.inner.length}</b><small>lần lai</small></div><div><b>${r.leaves.length}</b><small>con gốc</small></div><div><b>${r.braceN}</b><small>Power item</small></div><div><b>${r.ever}</b><small>Everstone</small></div><div><b>${r.gender}</b><small>lần chọn giới tính</small></div>${r.bad?`<div class="bad"><b>${r.bad}</b><small>cặp lai có vấn đề</small></div>`:''}${r.ivBad?`<div class="bad"><b>${r.ivBad}</b><small>con lệch IV</small></div>`:''}${tree.ha>0?`<div><b class="ha">${GEMH}${pct(tree.ha)}</b><small>tỉ lệ con cuối có HA</small></div>`:''}${tree.mv.length?`<div><b style="color:#0f8b8d">${tree.mv.length}</b><small>chiêu trứng ở con cuối</small></div>`:''}<div class="act"><b>${fmt(r.actual)}</b><small>đã chi thực tế${r.bought?` · ${r.bought} con mua thẳng`:''}</small></div><div class="big"><b>${fmt(r.cost)}</b><small>tổng chi phí ước tính</small></div>`;
+  $('sum').innerHTML=`<div><b>${r.inner.length}</b><small>lần lai</small></div><div><b>${r.leaves.length}</b><small>con gốc</small></div><div><b>${r.braceN}</b><small>Power item</small></div><div><b>${r.ever}</b><small>Everstone</small></div><div><b>${r.gender}</b><small>lần chọn giới tính</small></div>${r.bad?`<div class="bad"><b>${r.bad}</b><small>cặp lai có vấn đề</small></div>`:''}${r.ivBad?`<div class="bad"><b>${r.ivBad}</b><small>con lệch IV</small></div>`:''}${tree.ha>0?`<div><b class="ha">${GEMH}${pct(tree.ha)}</b><small>tỉ lệ con cuối có HA</small></div>`:''}${tree.mv.length?`<div><b style="color:#0f8b8d">${tree.mv.length}</b><small>chiêu trứng ở con cuối</small></div>`:''}<div class="act"><b>${fmt(r.actual)}</b><small>đã chi thực tế${r.itemSpent?` · gồm ${fmt(r.itemSpent)} item`:''}${r.bought?` · ${r.bought} con mua thẳng`:''}</small></div><div class="big"><b>${fmt(r.cost)}</b><small>tổng chi phí ước tính</small></div>`;
   $('need').innerHTML=`<span class="lab">Cần chuẩn bị:</span>`+S.stats.filter(k=>r.per[k]).map(k=>`<span class="pill" style="--c:${SM[k].c};--t:${SM[k].t}">${r.per[k]} × 1x31 ${SM[k].n}</span>`).join('')+(r.natBase?`<span class="pill" style="--c:var(--nat);color:var(--natInk)">${r.natBase} × ${esc(S.nature)}</span>`:'')+(r.invN?`<span class="pill" style="--c:#a0731a">${r.invN} con từ kho</span>`:'')+(r.anyBase?`<span class="pill" style="--c:var(--empty);color:var(--ink)">${r.anyBase} × con bất kỳ</span>`:'')+
    `<span class="lab" style="margin-left:8px">Item:</span>`+S.stats.filter(k=>r.brace[k]).map(k=>`<span class="pill o" style="--c:${SM[k].c};--t:${SM[k].t}">${itemPillImg(k)}${r.brace[k]} × ${SM[k].item}</span>`).join('')+(r.ever?`<span class="pill o" style="--c:var(--nat)">${itemPillImg('ever')}${r.ever} × Everstone</span>`:'')+(r.inc?`<span class="pill o" style="--c:#7b4a9e">${itemPillImg('inc')}${r.inc} × ${esc(itemMeta('inc').name)}</span>`:'');
   $('progTxt').textContent=`Tiến độ: ${dn}/${total} con`;$('progBar').style.width=(total?dn/total*100:0)+'%'}
@@ -1437,7 +1467,7 @@ S.inv=S.inv||[];let draft={s:[]};
 S.inv.forEach(e=>{if(e.nt===undefined){e.nt=e.n?S.nature:'';delete e.n}});
 const natOf=e=>e.nt||'';
 const keyOf=X=>X.slice().sort().join(',');
-function optimize0(useInv,minSz){minSz=minSz||{};
+function optimize0(useInv,minSz){minSz=minSz||{};const ep=e=>S.invPrefer?0:(e.price||0);
   const T=S.stats.slice(),pr=S.price,ord=x=>T.indexOf(x),srt=X=>X.slice().sort((a,b)=>ord(a)-ord(b));
   const tgt=info(breedable(S.mon)),inv=useInv?S.inv:[],avail={};inv.forEach(e=>avail[e.id]=Math.max(0,e.qty|0));
   /* Ràng buộc: dòng ♀ từ con cuối (giữ loài) phải đúng họ loài mục tiêu; giới tính con trong kho phải khớp vị trí; loài khác phải chung nhóm trứng */
@@ -1457,7 +1487,7 @@ function optimize0(useInv,minSz){minSz=minSz||{};
   function dp(){const mk0=inv.map(e=>avail[e.id]).join(',');if(memo[mk0])return memo[mk0];const M={};const roles=[['m',false],['f',false],['f',true],['',true]];
     for(const nat of [false,true])for(const X of by){if(!nat&&!X.length)continue;
       for(const [g,mT] of roles){let best={c:Infinity};
-        for(const e of inv)if(avail[e.id]>0&&(e.price||0)<best.c&&ok(e,X,nat,g,mT))best={c:e.price||0,e};
+        for(const e of inv)if(avail[e.id]>0&&ep(e)<best.c&&ok(e,X,nat,g,mT))best={c:ep(e),e};
         if(!nat&&X.length===1&&pr.base<best.c)best={c:pr.base,leaf:true};
         if(nat&&!X.length&&pr.natb<best.c)best={c:pr.natb,leaf:true};
         const sub=(Y,n2,g2,t2)=>M[K(Y,n2,g2,t2)].c;
@@ -1489,16 +1519,16 @@ function optimize0(useInv,minSz){minSz=minSz||{};
    Tìm cục bộ: thử chỉ cho mỗi con trong kho đứng ở vị trí từ s chỉ số trở lên (hoặc không dùng), giữ cách rẻ nhất. */
 function optimize(useInv){
   if(!useInv||!S.inv.length)return optimize0(useInv,{});
-  const top=S.stats.length+2;let ms={},best=optimize0(true,ms),bc=planCost(best,true);
+  const top=S.stats.length+2;let ms={},best=optimize0(true,ms),bc=planCost(best,true,true);
   for(let round=0;round<10;round++){let imp=null;
     const used={};(function w(o){if(o.inv)(used[o.inv.id]=used[o.inv.id]||[]).push(o.X.length+(o.nat?1:0));(o.kids||[]).forEach(w)})(best);
     for(const id in used){const ks=[...new Set([...used[id].map(u=>u+1),top])].filter(k=>k>(ms[id]||0));
-      for(const k of ks){const e={id};const m2=Object.assign({},ms,{[e.id]:k}),o=optimize0(true,m2),c=planCost(o,true);
+      for(const k of ks){const e={id};const m2=Object.assign({},ms,{[e.id]:k}),o=optimize0(true,m2),c=planCost(o,true,true);
         if(c<bc&&(!imp||c<imp.c))imp={c,o,m2}}}
     if(!imp)break;best=imp.o;bc=imp.c;ms=imp.m2}
   return best}
-function planCost(o,isRoot){const pr=S.price;if(o.inv)return o.inv.price;if(!o.kids)return o.nat&&!o.X.length?pr.natb:pr.base;
-  let c=(isRoot&&!S.gRoot)?0:pr.gender;o.kids.forEach(k=>{c+=planCost(k,false)+(k.item==='ever'?pr.ever:k.item==='inc'?(pr.inc||0):pr.brace)});return c}
+function planCost(o,isRoot,eff){const pr=S.price;if(o.inv)return eff&&S.invPrefer?0:o.inv.price;if(!o.kids)return o.nat&&!o.X.length?pr.natb:pr.base;
+  let c=(isRoot&&!S.gRoot)?0:pr.gender;o.kids.forEach(k=>{c+=planCost(k,false,eff)+(k.item==='ever'?pr.ever:k.item==='inc'?(pr.inc||0):pr.brace)});return c}
 function countInv(o){return (o.inv?1:0)+(o.kids||[]).reduce((a,k)=>a+countInv(k),0)}
 function applyPlan(o){if(RO)return;addHist();S.plan={id:Date.now().toString(36),tree:o};S.curHist=null;sel='r';const p=P();
   const L=[];(function w(x,id){if(x.inv)L.push([id,x]);(x.kids||[]).forEach((k,i)=>w(k,id+i))})(o,'r');
@@ -1508,6 +1538,22 @@ function applyPlan(o){if(RO)return;addHist();S.plan={id:Date.now().toString(36),
     const sib=n.parent.kids.find(k=>k!==n);if(sib.inv&&sib.inv.g&&sib.inv.g===x.inv.g){conflict++;return}p.flips[n.parent.id]=p.flips[n.parent.id]?0:1;compute()});
   save();showTab('pTree');refresh();fit();toast(conflict?`Đã áp dụng cây tối ưu. ${conflict} cặp có 2 con cùng giới tính, cần chọn lại.`:'Đã áp dụng cây tối ưu theo kho; cây cũ nằm trong lịch sử.')}
 let lastPlan=null;
+/* Chi phí tự lai một con k chỉ số (có nature hoặc không) theo cây chuẩn và bảng giá */
+function selfCost(k,nat){const p=S.price,c=[0,p.base];for(let i=2;i<=k;i++)c[i]=2*c[i-1]+2*p.brace+p.gender;
+  if(!nat)return c[k]||0;let cn=p.natb;for(let i=1;i<=k;i++)cn=cn+c[i]+p.ever+p.brace+p.gender;return cn}
+/* Lý do một con trong kho không được dùng trong cây tối ưu */
+function invReasons(plan){const used={};(function w(o){if(o.inv)used[o.inv.id]=(used[o.inv.id]||0)+1;(o.kids||[]).forEach(w)})(plan);
+  const t=info(breedable(S.mon)),out=[];
+  S.inv.forEach(e=>{if(!((e.qty|0)>0)||used[e.id])return;const i=info(e.sp),nm=e.sp?(i?i.n:e.sp):'Con chưa ghi loài';
+    const fit=e.s.filter(k=>S.stats.includes(k)),nf=!!(S.nat&&natOf(e)&&natOf(e)===S.nature);let why;
+    if(!fit.length&&!nf)why='không có chỉ số nào cây này cần';
+    else if(i&&i.g.includes(15))why='thuộc nhóm Undiscovered, không lai được';
+    else if(i&&t&&!i.g.includes(13)&&!i.g.some(x=>t.g.includes(x)))why=`không chung nhóm trứng với ${t.n}`;
+    else{const sc=selfCost(fit.length,nf);
+      if(!S.invPrefer&&(e.price||0)>sc)why=`giá ${fmt(e.price||0)} ¥ cao hơn tự lai một con ${fit.length}x31${nf?' + nature':''} (khoảng ${fmt(sc)} ¥)`;
+      else why='các vị trí hợp với nó đã dùng con khác rẻ hơn, hoặc không hợp giới tính / loài';}
+    out.push({nm,why,price:!S.invPrefer&&/^giá /.test(why)})});
+  return out}
 function drawInv(){
   const pr=S.price,pair=2*pr.base+2*pr.brace+pr.gender;
   $('cmpTxt').innerHTML=`Tự lai một con 2x31 tốn khoảng <b>${fmt(pair)} ¥</b> (2 con 1x31 + 2 Power item + chọn giới tính, theo bảng giá ở tab Cây lai). Con F2 nào rẻ hơn mức này thì nên mua.`;
@@ -1538,12 +1584,16 @@ $('invList').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)retur
 $('invList').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const id=e.target.closest('[data-e]').dataset.e;S.inv=S.inv.filter(x=>x.id!==id);save();drawInv()});
 $('optBtn').onclick=()=>{if(RO){toast('Đang xem lịch sử');return}if(!S.inv.length){toast('Kho đang trống, thêm Pokémon ở tab Kho trước');showTab('pInv');return}
   const o=optimize(true),c=planCost(o,true),n=countInv(o),sc=planCost(optimize(false),true);lastPlan=o;
-  $('optRes').innerHTML=`<div class="res"><div>Cây tối ưu: <b class="big">${fmt(c)} ¥</b><br>Cây chuẩn: ${fmt(sc)} ¥<br><b style="color:${sc-c>0?'var(--ok)':'var(--mute)'}">${sc-c>0?'Tiết kiệm '+fmt(sc-c)+' ¥':'Không rẻ hơn cây chuẩn'}</b></div>
+  const why=invReasons(o),anyPrice=why.some(x=>x.price);
+  $('optRes').innerHTML=`<div class="res"><div>Cây tối ưu: <b class="big">${fmt(c)} ¥</b><br>Cây chuẩn: ${fmt(sc)} ¥<br><b style="color:${sc-c>0?'var(--ok)':c>sc?'var(--red)':'var(--mute)'}">${sc-c>0?'Tiết kiệm '+fmt(sc-c)+' ¥':c>sc?'Đắt hơn cây chuẩn '+fmt(c-sc)+' ¥':'Không rẻ hơn cây chuẩn'}</b></div>
+   ${c>sc&&n?`<div class="hint" style="margin:0;color:var(--red)">Cây này dùng con trong kho có giá cao hơn tự lai. Nếu bạn đã có sẵn con đó thì vẫn nên dùng; nếu chưa mua thì tự lai sẽ rẻ hơn.</div>`:''}
+   ${why.length?`<div class="hint" style="margin:0"><b>Con trong kho không được dùng:</b><br>${why.map(x=>`- ${esc(x.nm)}: ${esc(x.why)}.`).join('<br>')}${anyPrice?'<br>Bật “Ưu tiên dùng con có sẵn trong kho” để vẫn đưa các con này vào cây.':''}</div>`:''}
    <div class="hint" style="margin:0">Dùng ${n} con từ kho${n?'':' (không con nào rẻ hơn tự lai)'}. Tính theo giá trong kho và bảng giá ở tab Cây lai.</div>
-   <div class="row" style="flex-wrap:wrap"><button class="btn pri" id="applyOpt"${n?'':' disabled'}>Áp dụng cây này</button><button class="btn" id="dropOpt">Bỏ qua</button></div></div>`;
+   <div class="row" style="flex-wrap:wrap"><button class="btn pri" id="applyOpt"${n?'':' disabled'}>Áp dụng cây này</button><button class="btn" id="dropOpt">Đóng</button></div></div>`;
   $('dropOpt').onclick=()=>{$('optRes').innerHTML=''};
   $('applyOpt').onclick=()=>{$('optRes').innerHTML='';applyPlan(lastPlan)}};
 $('goInv').onclick=()=>showTab('pInv');
+$('invPrefer').checked=!!S.invPrefer;$('invPrefer').onchange=e=>{S.invPrefer=e.target.checked;save();if($('optRes').innerHTML)$('optBtn').click()};
 $('planOff').onclick=()=>{if(RO)return;addHist();S.plan=null;S.curHist=null;sel='r';save();refresh();fit();drawInv();toast('Đã quay về cây chuẩn; cây tối ưu nằm trong lịch sử')};
 
 /* Lịch sử lai */
@@ -1682,7 +1732,8 @@ const GH_API=REPO_URL.replace('https://github.com/','https://api.github.com/repo
 const verNum=v=>String(v||'').replace(/^v/,'').split('.').map(n=>parseInt(n,10)||0);
 const newer=(a,b)=>{const x=verNum(a),y=verNum(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
 let UPD={mode:'none',hidden:false};
-function showUp(text,btn,onBtn,notes,progress){const bar=$('upBar');if(UPD.hidden&&!UPD.force)return;
+function showUp(text,btn,onBtn,notes,progress,skipVer){const bar=$('upBar');if(UPD.hidden&&!UPD.force)return;
+  const sk=$('upSkip');sk.hidden=!skipVer;if(skipVer)sk.onclick=()=>{S.skipVer=skipVer;save();bar.hidden=true;setUpState('Đã bỏ qua bản '+skipVer);toast('Sẽ không báo lại bản '+skipVer)};
   $('upTxt').innerHTML=esc(text)+(progress!=null?`<span class="pg"><i style="width:${progress}%"></i></span>`:'');
   const b=$('upBtn');b.hidden=!btn;if(btn){b.textContent=btn;b.onclick=onBtn}
   const n=$('upNotes');n.hidden=!notes;if(notes)n.href=notes;bar.hidden=false}
@@ -1699,13 +1750,23 @@ async function checkGitHub(manual){
     const assets=rel.assets||[],pick=re=>(assets.find(a=>re.test(a.name))||{}).browser_download_url;
     const url=(NATIVE?pick(/\.apk$/i):pick(/Portable.*\.exe$/i))||rel.html_url;
     setUpState('Có bản mới '+v);UPD.force=manual;
-    showUp(`Có bản mới ${v} (đang dùng ${APP_VERSION}).`,NATIVE?'Tải bản mới (APK)':'Tải bản mới',()=>{openExternal(url);if(NATIVE)toast('Tải xong, mở file để cài đè lên bản cũ. Dữ liệu được giữ nguyên.')},rel.html_url)}
+    if(!manual&&S.skipVer===v){setUpState('Đã bỏ qua bản '+v);return}
+    showUp(`Có bản mới ${v} (đang dùng ${APP_VERSION}).`,NATIVE?'Tải bản mới (APK)':'Tải bản mới',()=>{openExternal(url);if(NATIVE)toast('Tải xong, mở file để cài đè lên bản cũ. Dữ liệu được giữ nguyên.')},rel.html_url,null,v)}
   catch(e){setUpState('Không kiểm tra được (kiểm tra kết nối mạng)');if(manual)toast('Không kiểm tra được cập nhật')}}
 async function initUpdates(){
   if(window.pbtc&&pbtc.info){let inf={};try{inf=await pbtc.info()}catch(e){}
-    if(inf.autoUpdate&&pbtc.onUpdate){UPD.mode='electron';setUpState('Tự động cập nhật');
+    if(inf.autoUpdate&&pbtc.onUpdate){UPD.mode='electron';setUpState(S.autoUpd?'Tự động cập nhật đang bật':'Tự động cập nhật đang tắt');
+      $('upAutoRow').hidden=false;$('upAuto').checked=!!S.autoUpd;
+      $('upAuto').onchange=e=>{S.autoUpd=e.target.checked;save();setUpState(S.autoUpd?'Tự động cập nhật đang bật':'Tự động cập nhật đang tắt');
+        if(S.autoUpd&&UPD.avail&&pbtc.downloadUpdate){UPD.hidden=false;pbtc.downloadUpdate()}};
       pbtc.onUpdate(u=>{
-        if(u.state==='downloading'){setUpState('Đang tải bản '+(u.version||UPD.v||''));if(u.version)UPD.v=u.version;showUp(`Đang tải bản mới ${UPD.v||''}…`,null,null,null,u.percent||0)}
+        if(u.state==='available'){const v=u.version;UPD.v=v;UPD.avail=v;
+          if(!pbtc.downloadUpdate){return}
+          if(S.autoUpd){pbtc.downloadUpdate();return}
+          if(!UPD.force&&S.skipVer===v){setUpState('Đã bỏ qua bản '+v);return}
+          setUpState('Có bản mới '+v);
+          showUp(`Có bản mới ${v} (đang dùng ${APP_VERSION}). Tự động cập nhật đang tắt, bạn chọn cập nhật hoặc bỏ qua bản này (bật tự động ở tab Thông tin).`,'Cập nhật ngay',()=>{UPD.hidden=false;UPD.force=true;pbtc.downloadUpdate();showUp(`Đang tải bản mới ${v}…`,null,null,null,0)},REPO_URL+'/releases/tag/v'+v,null,v)}
+        else if(u.state==='downloading'){setUpState('Đang tải bản '+(u.version||UPD.v||''));if(u.version)UPD.v=u.version;showUp(`Đang tải bản mới ${UPD.v||''}…`,null,null,null,u.percent||0)}
         else if(u.state==='ready'){UPD.v=u.version;setUpState('Bản '+u.version+' đã sẵn sàng');UPD.force=true;
           showUp(`Bản ${u.version} đã tải xong. Khởi động lại để cập nhật, dữ liệu được giữ nguyên.`,'Khởi động lại để cập nhật',()=>pbtc.installUpdate(),REPO_URL+'/releases/tag/v'+u.version)}
         else if(u.state==='latest'){setUpState('Đang dùng bản mới nhất')}
@@ -1716,7 +1777,7 @@ async function initUpdates(){
   else{setUpState('Bản web luôn là bản mới nhất');$('upCheck').hidden=true;return}
   let last=0;try{last=+localStorage.getItem('pbtc-update-check')||0}catch(e){}
   if(Date.now()-last>3*60*60*1000)setTimeout(()=>checkGitHub(false),2500)}
-$('upCheck').onclick=()=>{UPD.hidden=false;if(UPD.mode==='electron'){setUpState('Đang kiểm tra…');pbtc.checkUpdate().then(ok=>{if(!ok)setUpState('Không kiểm tra được (kiểm tra kết nối mạng)')})}else checkGitHub(true)};
+$('upCheck').onclick=()=>{UPD.hidden=false;UPD.force=true;if(UPD.mode==='electron'){setUpState('Đang kiểm tra…');pbtc.checkUpdate().then(ok=>{if(!ok)setUpState('Không kiểm tra được (kiểm tra kết nối mạng)')})}else checkGitHub(true)};
 initUpdates();
 
 applyTheme();applyUI();
