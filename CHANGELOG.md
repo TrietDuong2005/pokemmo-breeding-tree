@@ -3,6 +3,14 @@
 Mỗi phiên bản có một mục `## [x.y.z] - ngày`, gồm phần tiếng Việt và phần tiếng Anh.
 Mục mới nhất nằm trên cùng. Nội dung của mục này được dùng làm ghi chú trên trang Releases của GitHub.
 
+## [1.7.2] - 2026-12-12
+
+### Tiếng Việt
+- Tên nhóm trứng đổi theo đúng cách gọi trong PokeMMO: Water A, Water B, Water C, Plant, Humanoid, Chaos, Cannot Breed (thay cho Water 1/2/3, Grass, Human-Like, Amorphous, Undiscovered).
+
+### English
+- Egg group names now match PokeMMO: Water A, Water B, Water C, Plant, Humanoid, Chaos, Cannot Breed (instead of Water 1/2/3, Grass, Human-Like, Amorphous, Undiscovered).
+
 ## [1.7.1] - 2026-12-12
 
 ### Tiếng Việt
