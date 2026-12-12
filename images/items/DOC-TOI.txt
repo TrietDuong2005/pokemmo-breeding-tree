@@ -8,4 +8,17 @@ spd.png   = Power Band (truyền SpD)
 spe.png   = Power Anklet (truyền Spe)
 ever.png  = Everstone
 
-Dùng được .png, .gif hoặc .webp. File này có thể xoá.
+Incense (để trứng nở ra dạng baby):
+full-incense.png  = Full Incense (Munchlax)
+sea-incense.png   = Sea Incense (Azurill)
+lax-incense.png   = Lax Incense (Wynaut)
+odd-incense.png   = Odd Incense (Mime Jr.)
+luck-incense.png  = Luck Incense (Happiny)
+wave-incense.png  = Wave Incense (Mantyke)
+rose-incense.png  = Rose Incense (Budew)
+pure-incense.png  = Pure Incense (Chingling)
+rock-incense.png  = Rock Incense (Bonsly)
+
+Dùng được .png, .gif hoặc .webp. Tên viết thường, nối bằng dấu gạch ngang.
+Thiếu ảnh Incense nào thì app dùng hình lư hương màu tím tự vẽ.
+File này có thể xoá.

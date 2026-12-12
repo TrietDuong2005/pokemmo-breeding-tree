@@ -3,6 +3,14 @@
 Mỗi phiên bản có một mục `## [x.y.z] - ngày`, gồm phần tiếng Việt và phần tiếng Anh.
 Mục mới nhất nằm trên cùng. Nội dung của mục này được dùng làm ghi chú trên trang Releases của GitHub.
 
+## [1.5.1] - 2026-12-12
+
+### Tiếng Việt
+- Thêm hình cho 9 loại Incense (Full, Sea, Lax, Odd, Luck, Wave, Rose, Pure, Rock Incense).
+
+### English
+- Added pictures for the 9 incense items (Full, Sea, Lax, Odd, Luck, Wave, Rose, Pure, Rock Incense).
+
 ## [1.5.0] - 2026-12-12
 
 ### Tiếng Việt

@@ -452,6 +452,9 @@ const gTxt=gr=>gr<0?'Vô giới':gr===0?'Chỉ ♂':gr===8?'Chỉ ♀':`♂ ${10
 const KEY='pokemmo-breed-v1';
 /* Phiên bản và lịch sử cập nhật: khi phát hành bản mới, thêm một mục lên ĐẦU danh sách này (và CHANGELOG.md) */
 const CHANGELOG=[
+ {v:'1.5.1',date:'2026-12-12',
+  vi:['Thêm hình cho 9 loại Incense (Full, Sea, Lax, Odd, Luck, Wave, Rose, Pure, Rock Incense).'],
+  en:['Added pictures for the 9 incense items (Full, Sea, Lax, Odd, Luck, Wave, Rose, Pure, Rock Incense).']},
  {v:'1.5.0',date:'2026-12-12',
   vi:['Kho có danh sách nature riêng: chọn đúng nature của con đang có (hoặc không có nature) khi thêm vào kho, không còn phụ thuộc nature của cây hiện tại. Có thể bỏ sẵn vào kho những con chưa dùng tới.','Con trong kho có nature khác cây vẫn được dùng cho các nhánh chỉ cần chỉ số.','Sửa lỗi “Tạo cây tối ưu từ kho”: con trong kho (ví dụ Ditto 2x31) giờ được đặt vào vị trí tiết kiệm nhất như F2, F3, thay vì bị dùng sớm làm con gốc 1x31.'],
   en:['Storage has its own nature list: pick the real nature of the Pokémon you own (or none) when adding it, no longer tied to the current tree. You can store Pokémon now and use them later.','Stored Pokémon with a different nature are still used for branches that only need IVs.','Fixed “Optimize from storage”: stored Pokémon (for example a 2x31 Ditto) now go to the slot that saves the most, such as F2 or F3, instead of being used early as a 1x31 base.']},
